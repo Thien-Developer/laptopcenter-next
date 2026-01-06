@@ -30,3 +30,4 @@ export default async function Home() {
   // Truyền dữ liệu xuống Client Component
   return <HomeClient initialProducts={finalProducts} />;
 }
+123

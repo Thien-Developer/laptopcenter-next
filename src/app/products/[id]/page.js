@@ -226,8 +226,7 @@ const ProductDetail = ({ addToCart }) => {
       </div>
     </div>
   );
-};
-
+}
 // Component phụ giữ nguyên...
 const SpecRow = ({ label, value, detail, icon }) => (
   <div style={specRowItem}>
