@@ -218,7 +218,7 @@ export default function HomeClient({ initialProducts }) {
           flex-shrink: 0;
         }
         .badge-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
-        .badge-desc { font-size: 0.8rem; color: #64748b; }
+        .badge-desc { font-size: 0.8rem; color: #fff; }
 
         /* CATEGORY SCROLL */
         .category-scroll {
