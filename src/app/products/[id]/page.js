@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { 
   ShoppingCart, ShieldCheck, Truck, Settings, Cpu, 
   Monitor, HardDrive, Battery, Weight, ArrowLeft, 
   CreditCard, Keyboard, Globe, Info, Box, CheckCircle,
-  Zap, Laptop, Layers, Maximize, ChevronRight
+  Zap, Laptop, Layers, ChevronRight
 } from 'lucide-react';
 
 const ProductDetail = ({ addToCart }) => {
@@ -23,15 +23,10 @@ const ProductDetail = ({ addToCart }) => {
 
   const API_IMAGE_BASE = "/uploads/";
 
-  // 1. QUAN TRỌNG: Ép cuộn lên đầu ngay khi Component vừa được khởi tạo
-  // Việc đặt ở đây giúp trang mới luôn xuất hiện từ đỉnh, bất kể trang trước đó ở vị trí nào.
+  // 1. Khởi tạo & Cuộn trang
   useEffect(() => {
     setMounted(true);
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'instant' 
-    });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
   // 2. Fetch dữ liệu sản phẩm
@@ -59,12 +54,21 @@ const ProductDetail = ({ addToCart }) => {
     fetchProductDetail();
   }, [id]);
 
-  // 3. Đảm bảo cuộn lên đầu một lần nữa sau khi dữ liệu đã nạp xong (phòng trường hợp Layout thay đổi chiều cao)
+  // 3. Đảm bảo cuộn lên đầu sau khi nạp dữ liệu xong
   useEffect(() => {
     if (!loading && product) {
       window.scrollTo(0, 0);
     }
   }, [loading, product]);
+
+  // Tính toán giá bằng useMemo để tối ưu hiệu suất
+  const { basePrice, finalPrice } = useMemo(() => {
+    const base = Number(product?.price) || 0;
+    return {
+      basePrice: base,
+      finalPrice: Math.max(0, base - discount)
+    };
+  }, [product?.price, discount]);
 
   const applyVoucher = (amount, code) => {
     if (appliedCode === code) {
@@ -73,24 +77,9 @@ const ProductDetail = ({ addToCart }) => {
     } else {
       setDiscount(amount);
       setAppliedCode(code);
-      // Chỉ cuộn nhẹ đến vùng giá khi áp dụng voucher, không làm giật cả trang
-      const priceElement = document.getElementById('price-section');
-      if (priceElement) {
-        priceElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      document.getElementById('price-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
-
-  if (!mounted) return null;
-  if (loading) return (
-    <div style={loadingCenter}>
-      <div className="animate-pulse">Đang kết nối cơ sở dữ liệu...</div>
-    </div>
-  );
-  if (!product) return <div style={loadingCenter}>Sản phẩm không tồn tại hoặc lỗi kết nối!</div>;
-
-  const basePrice = Number(product.price) || 0;
-  const finalPrice = Math.max(0, basePrice - discount);
 
   const handleBuyNow = () => {
     if (product) {
@@ -104,9 +93,25 @@ const ProductDetail = ({ addToCart }) => {
     }
   };
 
+  if (!mounted) return null;
+
+  if (loading) return (
+    <div style={loadingCenter}>
+      <div style={spinnerStyle}></div>
+      <p style={{ marginTop: '15px', fontWeight: '500' }}>Đang nạp thông số kỹ thuật...</p>
+    </div>
+  );
+
+  if (!product) return (
+    <div style={loadingCenter}>
+      <div style={{ fontSize: '48px', marginBottom: '20px' }}>📦</div>
+      <h2 style={{ color: '#1e293b' }}>Sản phẩm không tồn tại</h2>
+      <button onClick={() => router.push('/products')} style={backBtn}>Quay lại cửa hàng</button>
+    </div>
+  );
+
   return (
     <div style={containerStyle}>
-      {/* Nút quay lại */}
       <button onClick={() => router.back()} style={backBtn}>
         <ArrowLeft size={16} /> Quay lại danh sách
       </button>
@@ -215,12 +220,12 @@ const ProductDetail = ({ addToCart }) => {
           <h2 style={sectionTitle}><CreditCard size={22} color="#d32f2f" /> Ưu đãi độc quyền</h2>
           <div style={voucherContainer}>
             <VoucherItem 
-                code="LAPTOP2024" 
+                code="LAPTOP2026" 
                 amount={500000} 
                 title="MÃ GIẢM GIÁ HÈ"
                 desc="Giảm trực tiếp 500.000₫ cho dòng Laptop Gaming."
-                applied={appliedCode === 'LAPTOP2024'}
-                onApply={() => applyVoucher(500000, 'LAPTOP2024')}
+                applied={appliedCode === 'LAPTOP2026'}
+                onApply={() => applyVoucher(500000, 'LAPTOP2026')}
             />
             <VoucherItem 
                 code="SVDIGITAL" 
@@ -237,7 +242,7 @@ const ProductDetail = ({ addToCart }) => {
   );
 }
 
-// --- Các Component phụ và Styles giữ nguyên như bản gốc của bạn ---
+// --- Các Component phụ ---
 const SpecRow = ({ label, value, detail, icon }) => (
   <div style={specRowItem}>
     <div style={specLabelCol}>
@@ -252,7 +257,15 @@ const SpecRow = ({ label, value, detail, icon }) => (
 );
 
 const VoucherItem = ({ code, amount, title, desc, applied, onApply }) => (
-  <div style={{...voucherItemStyle, borderColor: applied ? '#27ae60' : '#e2e8f0', backgroundColor: applied ? '#f0fff4' : '#fff'}} onClick={onApply}>
+  <div 
+    style={{
+      ...voucherItemStyle, 
+      borderColor: applied ? '#27ae60' : '#e2e8f0', 
+      backgroundColor: applied ? '#f0fff4' : '#fff',
+      transform: applied ? 'scale(1.02)' : 'scale(1)'
+    }} 
+    onClick={onApply}
+  >
     <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: '10px'}}>
       <span style={{...voucherBadge, background: applied ? '#27ae60' : '#d32f2f'}}>{title}</span>
       {applied && <CheckCircle size={18} color="#27ae60" />}
@@ -268,9 +281,10 @@ const VoucherItem = ({ code, amount, title, desc, applied, onApply }) => (
 // --- HỆ THỐNG STYLES ---
 const SYSTEM_FONTS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const containerStyle = { maxWidth: '1240px', margin: '0 auto', padding: '40px 20px', fontFamily: SYSTEM_FONTS, color: '#1e293b' };
-const loadingCenter = { textAlign: 'center', padding: '100px', fontSize: '18px', color: '#64748b' };
-const backBtn = { border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '25px', fontWeight: '600', fontSize: '14px' };
-const mainGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '50px', marginBottom: '60px' };
+const loadingCenter = { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', color: '#64748b' };
+const spinnerStyle = { width: '40px', height: '40px', border: '4px solid #f3f3f3', borderTop: '4px solid #d32f2f', borderRadius: '50%', animation: 'spin 1s linear infinite' };
+const backBtn = { border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '25px', fontWeight: '600', fontSize: '14px', transition: '0.2s' };
+const mainGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '50px', marginBottom: '60px' };
 const imageWrapper = { border: '1px solid #f1f5f9', borderRadius: '24px', padding: '40px', backgroundColor: '#fff', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' };
 const mainImage = { width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'contain' };
 const featuredBadge = { position: 'absolute', top: '20px', left: '20px', background: '#d32f2f', color: '#fff', padding: '6px 16px', borderRadius: '30px', fontSize: '11px', fontWeight: '800', letterSpacing: '1px' };
@@ -287,8 +301,8 @@ const stockInfo = { margin: '20px 0', paddingBottom: '20px', borderBottom: '1px 
 const policyBox = { marginBottom: '30px' };
 const policyItem = { display: 'flex', alignItems: 'center', gap: '12px', fontSize: '15px', marginBottom: '15px', color: '#475569', fontWeight: '500' };
 const actionRow = { display: 'flex', gap: '15px' };
-const buyBtn = { flex: '1.2', padding: '20px', background: '#1e293b', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '10px', transition: '0.2s' };
-const buyNowBtn = { flex: '1', padding: '20px', background: '#d32f2f', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', transition: '0.2s' };
+const buyBtn = { flex: '1.2', padding: '18px', background: '#1e293b', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '10px', transition: '0.2s' };
+const buyNowBtn = { flex: '1', padding: '18px', background: '#d32f2f', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', transition: '0.2s' };
 const detailsGrid = { display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '50px', borderTop: '1px solid #f1f5f9', paddingTop: '50px' };
 const sectionTitle = { fontSize: '24px', fontWeight: '800', marginBottom: '30px', display: 'flex', alignItems: 'center', gap: '12px', color: '#0f172a' };
 const specsListContainer = { background: '#fff', border: '1px solid #edf2f7', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' };
@@ -308,7 +322,7 @@ const voucherBadge = { color: '#fff', padding: '4px 12px', borderRadius: '6px', 
 const voucherCodeText = { fontSize: '24px', fontWeight: '900', color: '#0f172a', marginBottom: '8px', letterSpacing: '1px' };
 const voucherDescText = { fontSize: '14px', color: '#64748b', lineHeight: '1.5', marginBottom: '15px' };
 const applyBtn = { fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' };
-const specsColumn = { minWidth: '350px' };
-const descColumn = { minWidth: '300px' };
+const specsColumn = { minWidth: '320px' };
+const descColumn = { minWidth: '280px' };
 
 export default ProductDetail;

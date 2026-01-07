@@ -5,27 +5,27 @@ import {
   ShoppingCart, Eye, Cpu, HardDrive, Search, 
   ChevronLeft, ChevronRight 
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 // --- COMPONENT CON: PRODUCT CARD ---
-const ProductCard = ({ p, onDetail }) => {
+// Đã chuyển sang sử dụng Link để hỗ trợ Prefetching
+const ProductCard = ({ p }) => {
   const [hover, setHover] = useState(false);
-  const FALLBACK_IMAGE = "https://placehold.co/600x400?text=No+Image";
 
   return (
-    <div 
+    <Link 
+      href={`/products/${p.id}`}
+      prefetch={true} // Kỹ thuật cốt lõi để xóa bỏ độ trễ khi click
       className={`bg-white rounded-2xl overflow-hidden shadow-md border border-gray-100 transition-all duration-500 cursor-pointer flex flex-col h-full ${hover ? '-translate-y-2 shadow-xl border-red-100' : ''}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onClick={onDetail}
     >
       <div className="relative overflow-hidden bg-white p-6 h-56 flex items-center justify-center">
         <img 
-          src={p.image_main || FALLBACK_IMAGE} 
+          src={p.display_image} 
           alt={p.name} 
-          loading="eager" // Tải ảnh ngay lập tức để không bị nháy trắng
+          loading="lazy"
           className={`max-h-full object-contain transition-transform duration-700 ${hover ? 'scale-110' : 'scale-100'}`}
-          onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
         />
         {p.old_price > p.price && (
           <div className="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-lg text-[10px] font-black z-10 shadow-lg">
@@ -54,32 +54,23 @@ const ProductCard = ({ p, onDetail }) => {
             {Number(p.price).toLocaleString()}₫
           </div>
           <div className="flex gap-2">
-             <button className="p-2 rounded-xl bg-slate-900 text-white hover:bg-red-600 transition-all shadow-md active:scale-90">
+             <div className="p-2 rounded-xl bg-slate-900 text-white hover:bg-red-600 transition-all shadow-md active:scale-90">
                 <ShoppingCart size={18}/>
-             </button>
+             </div>
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 
 // --- COMPONENT CHÍNH ---
 export default function ProductsClient({ initialProducts }) {
-  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [sortBy, setSortBy] = useState('default');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-
-  // HÀM CHUYỂN TRANG KHÔNG GIẬT
-  const handleGoToDetail = (id) => {
-    // 1. Cuộn lên đầu trang ngay lập tức
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    // 2. Chuyển hướng
-    router.push(`/products/${id}`);
-  };
 
   const brands = useMemo(() => ['All', ...new Set(initialProducts.map(p => p.brand))], [initialProducts]);
 
@@ -102,8 +93,6 @@ export default function ProductsClient({ initialProducts }) {
   }, [filteredData, currentPage]);
 
   useEffect(() => { 
-    // Khi đổi trang phân trang, cũng nên cuộn lên đầu danh sách cho mượt
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setCurrentPage(1); 
   }, [searchTerm, selectedBrand, sortBy]);
 
@@ -153,11 +142,7 @@ export default function ProductsClient({ initialProducts }) {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {currentItems.map((p) => (
-                <ProductCard 
-                  key={p.id} 
-                  p={p} 
-                  onDetail={() => handleGoToDetail(p.id)} 
-                />
+                <ProductCard key={p.id} p={p} />
               ))}
             </div>
 

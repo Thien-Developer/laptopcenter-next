@@ -1,11 +1,12 @@
 import { supabase } from '@/lib/supabase';
 import ProductsClient from '@/components/ProductsClient';
 
-// Tối ưu: Cập nhật dữ liệu mỗi 60 giây, trang sẽ được phục vụ từ Cache cực nhanh
+// Tối ưu: Cập nhật dữ liệu mỗi 60 giây (ISR)
 export const revalidate = 60; 
 
 export default async function ProductsPage() {
-  const { data: products, error } = await supabase
+  // 1. Fetch dữ liệu từ Supabase tại Server (Tận dụng tốc độ mạng nội bộ)
+  const { data: rawProducts, error } = await supabase
     .from('products')
     .select('*')
     .order('id', { ascending: false });
@@ -18,5 +19,16 @@ export default async function ProductsPage() {
     );
   }
 
-  return <ProductsClient initialProducts={products || []} />;
+  // 2. Xử lý logic ảnh chuẩn hóa ngay tại Server
+  const processedProducts = (rawProducts || []).map(p => {
+    let finalImageUrl = "https://placehold.co/600x400?text=No+Image";
+    if (p.image_main) {
+      finalImageUrl = p.image_main.startsWith('http') 
+        ? p.image_main 
+        : `https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/${p.image_main}`;
+    }
+    return { ...p, display_image: finalImageUrl };
+  });
+
+  return <ProductsClient initialProducts={processedProducts} />;
 }

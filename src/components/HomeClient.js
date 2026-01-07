@@ -8,11 +8,12 @@ import {
 } from 'lucide-react';
 
 export default function HomeClient({ initialProducts }) {
+  // Hàm định dạng tiền tệ Việt Nam
   const formatPrice = (price) => {
     return new Intl.NumberFormat('vi-VN', { 
       style: 'currency', 
       currency: 'VND' 
-    }).format(price);
+    }).format(price || 0);
   };
 
   return (
@@ -44,6 +45,7 @@ export default function HomeClient({ initialProducts }) {
             <div className="flex flex-wrap gap-5">
               <Link 
                 href="/products" 
+                prefetch={true}
                 className="bg-red-600 hover:bg-white hover:text-red-600 text-white font-bold py-4 px-10 rounded-xl transition-all duration-300 shadow-xl shadow-red-600/20 active:scale-95 text-center"
               >
                 Mua ngay
@@ -112,6 +114,7 @@ export default function HomeClient({ initialProducts }) {
             </div>
             <Link 
               href="/products"
+              prefetch={true}
               className="group flex items-center gap-2 font-bold text-slate-900 hover:text-red-600 transition-colors uppercase text-sm tracking-widest"
             >
               Xem tất cả <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
@@ -122,7 +125,8 @@ export default function HomeClient({ initialProducts }) {
             {initialProducts.map(prod => (
               <Link 
                 key={prod.id} 
-                href={`/products/${prod.id}`} // Sử dụng Link chuẩn để Next.js xử lý
+                href={`/products/${prod.id}`}
+                prefetch={true} 
                 className="group hover:-translate-y-3 transition-all duration-500 bg-white p-4 rounded-3xl shadow-lg flex flex-col h-full border border-transparent hover:border-red-100"
               >
                 <div className="w-full h-48 relative mb-4 overflow-hidden rounded-2xl bg-slate-50 flex items-center justify-center">
