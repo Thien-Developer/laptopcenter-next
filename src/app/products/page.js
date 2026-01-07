@@ -1,11 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import ProductsClient from '@/components/ProductsClient';
 
-// Tối ưu: Cập nhật dữ liệu mới mỗi 60 giây mà không cần build lại trang
+// Tối ưu: Cập nhật dữ liệu mỗi 60 giây, trang sẽ được phục vụ từ Cache cực nhanh
 export const revalidate = 60; 
 
 export default async function ProductsPage() {
-  // Lấy dữ liệu trực tiếp từ Server
   const { data: products, error } = await supabase
     .from('products')
     .select('*')
@@ -19,6 +18,5 @@ export default async function ProductsPage() {
     );
   }
 
-  // Truyền dữ liệu tĩnh vào Component Client
   return <ProductsClient initialProducts={products || []} />;
 }

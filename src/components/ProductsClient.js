@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
   ShoppingCart, Eye, Cpu, HardDrive, Search, 
-  X, ChevronLeft, ChevronRight 
+  ChevronLeft, ChevronRight 
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -23,7 +23,7 @@ const ProductCard = ({ p, onDetail }) => {
         <img 
           src={p.image_main || FALLBACK_IMAGE} 
           alt={p.name} 
-          loading="lazy"
+          loading="eager" // Tải ảnh ngay lập tức để không bị nháy trắng
           className={`max-h-full object-contain transition-transform duration-700 ${hover ? 'scale-110' : 'scale-100'}`}
           onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
         />
@@ -50,18 +50,10 @@ const ProductCard = ({ p, onDetail }) => {
         </div>
 
         <div className="mt-auto flex justify-between items-center">
-          <div>
-            <div className="text-red-600 text-lg font-black leading-none">
-              {Number(p.price).toLocaleString()}₫
-            </div>
+          <div className="text-red-600 text-lg font-black leading-none">
+            {Number(p.price).toLocaleString()}₫
           </div>
           <div className="flex gap-2">
-             <button 
-                onClick={(e) => { e.stopPropagation(); onDetail(); }}
-                className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-             >
-                <Eye size={18}/>
-             </button>
              <button className="p-2 rounded-xl bg-slate-900 text-white hover:bg-red-600 transition-all shadow-md active:scale-90">
                 <ShoppingCart size={18}/>
              </button>
@@ -80,6 +72,14 @@ export default function ProductsClient({ initialProducts }) {
   const [sortBy, setSortBy] = useState('default');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
+
+  // HÀM CHUYỂN TRANG KHÔNG GIẬT
+  const handleGoToDetail = (id) => {
+    // 1. Cuộn lên đầu trang ngay lập tức
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // 2. Chuyển hướng
+    router.push(`/products/${id}`);
+  };
 
   const brands = useMemo(() => ['All', ...new Set(initialProducts.map(p => p.brand))], [initialProducts]);
 
@@ -101,7 +101,11 @@ export default function ProductsClient({ initialProducts }) {
     return filteredData.slice(start, start + itemsPerPage);
   }, [filteredData, currentPage]);
 
-  useEffect(() => { setCurrentPage(1); }, [searchTerm, selectedBrand, sortBy]);
+  useEffect(() => { 
+    // Khi đổi trang phân trang, cũng nên cuộn lên đầu danh sách cho mượt
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setCurrentPage(1); 
+  }, [searchTerm, selectedBrand, sortBy]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] px-4 py-12 md:px-10 lg:px-20">
@@ -149,7 +153,11 @@ export default function ProductsClient({ initialProducts }) {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {currentItems.map((p) => (
-                <ProductCard key={p.id} p={p} onDetail={() => router.push(`/products/${p.id}`)} />
+                <ProductCard 
+                  key={p.id} 
+                  p={p} 
+                  onDetail={() => handleGoToDetail(p.id)} 
+                />
               ))}
             </div>
 
@@ -157,7 +165,10 @@ export default function ProductsClient({ initialProducts }) {
               <div className="flex justify-center items-center gap-3 mt-20">
                 <button 
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(p => p - 1)}
+                  onClick={() => {
+                    setCurrentPage(p => p - 1);
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                  }}
                   className="w-12 h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm"
                 >
                   <ChevronLeft size={20} />
@@ -166,7 +177,10 @@ export default function ProductsClient({ initialProducts }) {
                 {[...Array(totalPages)].map((_, i) => (
                   <button
                     key={i + 1}
-                    onClick={() => setCurrentPage(i + 1)}
+                    onClick={() => {
+                      setCurrentPage(i + 1);
+                      window.scrollTo({ top: 0, behavior: 'instant' });
+                    }}
                     className={`w-12 h-12 rounded-2xl font-bold transition-all ${
                       currentPage === i + 1 
                       ? 'bg-red-600 text-white shadow-xl shadow-red-200 scale-110' 
@@ -179,7 +193,10 @@ export default function ProductsClient({ initialProducts }) {
 
                 <button 
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(p => p + 1)}
+                  onClick={() => {
+                    setCurrentPage(p => p + 1);
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                  }}
                   className="w-12 h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm"
                 >
                   <ChevronRight size={20} />
