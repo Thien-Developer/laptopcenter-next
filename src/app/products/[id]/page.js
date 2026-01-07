@@ -7,7 +7,7 @@ import {
   ShoppingCart, ShieldCheck, Truck, Settings, Cpu, 
   Monitor, HardDrive, Battery, Weight, ArrowLeft, 
   CreditCard, Keyboard, Globe, Info, Box, CheckCircle,
-  Zap, Laptop, Layers, ChevronRight
+  Zap, Laptop, Layers, ChevronRight, Star, Heart
 } from 'lucide-react';
 
 const ProductDetail = ({ addToCart }) => {
@@ -23,13 +23,11 @@ const ProductDetail = ({ addToCart }) => {
 
   const API_IMAGE_BASE = "/uploads/";
 
-  // 1. Khởi tạo & Cuộn trang
   useEffect(() => {
     setMounted(true);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
-  // 2. Fetch dữ liệu sản phẩm
   useEffect(() => {
     const fetchProductDetail = async () => {
       if (!id) return;
@@ -54,14 +52,12 @@ const ProductDetail = ({ addToCart }) => {
     fetchProductDetail();
   }, [id]);
 
-  // 3. Đảm bảo cuộn lên đầu sau khi nạp dữ liệu xong
   useEffect(() => {
     if (!loading && product) {
       window.scrollTo(0, 0);
     }
   }, [loading, product]);
 
-  // Tính toán giá bằng useMemo để tối ưu hiệu suất
   const { basePrice, finalPrice } = useMemo(() => {
     const base = Number(product?.price) || 0;
     return {
@@ -96,233 +92,265 @@ const ProductDetail = ({ addToCart }) => {
   if (!mounted) return null;
 
   if (loading) return (
-    <div style={loadingCenter}>
-      <div style={spinnerStyle}></div>
-      <p style={{ marginTop: '15px', fontWeight: '500' }}>Đang nạp thông số kỹ thuật...</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white text-slate-500">
+      <div className="w-12 h-12 border-4 border-slate-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+      <p className="font-semibold tracking-wide uppercase text-xs">Đang tải cấu hình thiết bị...</p>
     </div>
   );
 
   if (!product) return (
-    <div style={loadingCenter}>
-      <div style={{ fontSize: '48px', marginBottom: '20px' }}>📦</div>
-      <h2 style={{ color: '#1e293b' }}>Sản phẩm không tồn tại</h2>
-      <button onClick={() => router.push('/products')} style={backBtn}>Quay lại cửa hàng</button>
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+        <Box size={40} className="text-slate-300" />
+      </div>
+      <h2 className="text-2xl font-bold text-slate-800 mb-4">Sản phẩm không khả dụng</h2>
+      <button onClick={() => router.push('/products')} className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all">
+        <ArrowLeft size={18} /> Quay lại cửa hàng
+      </button>
     </div>
   );
 
   return (
-    <div style={containerStyle}>
-      <button onClick={() => router.back()} style={backBtn}>
-        <ArrowLeft size={16} /> Quay lại danh sách
-      </button>
+    <div className="bg-[#fcfcfd] min-h-screen pb-20 font-sans text-slate-900 antialiased">
+      {/* Breadcrumb & Navigation */}
+      <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-6">
+        <button onClick={() => router.back()} className="group flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-colors font-bold text-xs uppercase tracking-widest">
+          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Quay lại
+        </button>
+      </div>
 
-      <div style={mainGrid}>
-        {/* KHỐI ẢNH SẢN PHẨM */}
-        <div style={imageWrapper}>
-          <img 
-            src={product.image_url} 
-            alt={product.name} 
-            style={mainImage}
-            onError={(e) => { e.target.src = '/no-image.png'; }} 
-          />
-          {product.is_featured === 1 && <div style={featuredBadge}>SẢN PHẨM HOT</div>}
+      <main className="max-w-[1400px] mx-auto px-4 md:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+          
+          {/* CỘT TRÁI: HÌNH ẢNH */}
+          <div className="lg:col-span-7 xl:col-span-7">
+            <div className="sticky top-10 space-y-4">
+              <div className="relative aspect-square md:aspect-[4/3] bg-white border border-slate-100 rounded-[2.5rem] p-8 md:p-12 flex items-center justify-center overflow-hidden shadow-sm">
+                <img 
+                  src={product.image_url} 
+                  alt={product.name} 
+                  className="w-full h-full object-contain hover:scale-105 transition-transform duration-700 ease-out"
+                  onError={(e) => { e.target.src = '/no-image.png'; }} 
+                />
+                {product.is_featured === 1 && (
+                  <span className="absolute top-6 left-6 bg-red-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-200">
+                    Hot Pick
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* CỘT PHẢI: THÔNG TIN VÀ GIÁ */}
+          <div className="lg:col-span-5 xl:col-span-5" id="price-section">
+            <div className="flex flex-col h-full">
+              <div className="space-y-6">
+                <div className="flex gap-2">
+                  <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">{product.brand || 'Premium'}</span>
+                  <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-md text-[10px] font-bold uppercase tracking-wider">{product.category_name}</span>
+                </div>
+
+                <h1 className="text-3xl md:text-4xl xl:text-5xl font-black text-slate-900 leading-tight tracking-tight uppercase">
+                  {product.name}
+                </h1>
+
+                <div className="flex items-center gap-4">
+                   <div className="flex text-amber-400"><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/></div>
+                   <span className="text-xs font-bold text-slate-400 border-l pl-4 uppercase tracking-widest leading-none">5.0 (24 Đánh giá)</span>
+                </div>
+
+                <div className="p-6 md:p-8 bg-white border border-slate-100 rounded-[2rem] shadow-sm space-y-2">
+                  {discount > 0 && (
+                    <p className="text-emerald-600 text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                      <CheckCircle size={14}/> Tiết kiệm -{discount.toLocaleString()}₫ ({appliedCode})
+                    </p>
+                  )}
+                  <div className="flex items-baseline gap-4 flex-wrap">
+                    <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">
+                      {finalPrice.toLocaleString()}<span className="text-2xl ml-1">₫</span>
+                    </span>
+                    {(Number(product.old_price) > finalPrice) && (
+                      <span className="text-lg md:text-xl text-slate-300 line-through font-medium italic">
+                        {Number(product.old_price).toLocaleString()}₫
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 px-2">
+                  <div className={`w-2.5 h-2.5 rounded-full ${product.stock_quantity > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
+                  <span className={`text-sm font-bold uppercase tracking-widest ${product.stock_quantity > 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {product.stock_quantity > 0 ? `Trong kho còn ${product.stock_quantity} máy` : "Liên hệ đặt hàng"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <Truck size={20} className="text-slate-400" />
+                    <span className="text-[10px] font-bold text-slate-500 uppercase leading-tight">Miễn phí<br/>Vận chuyển</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <ShieldCheck size={20} className="text-slate-400" />
+                    <span className="text-[10px] font-bold text-slate-500 uppercase leading-tight">Bảo hành<br/>24 tháng</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  <button 
+                    disabled={product.stock_quantity <= 0}
+                    onClick={() => addToCart && addToCart({...product, price: finalPrice})}
+                    className="flex-1 group relative flex items-center justify-center gap-3 bg-slate-900 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-[0.15em] transition-all hover:bg-black active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
+                  >
+                    <ShoppingCart size={20} /> Thêm giỏ hàng
+                  </button>
+                  <button 
+                    disabled={product.stock_quantity <= 0}
+                    onClick={handleBuyNow}
+                    className="flex-1 bg-red-600 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-[0.15em] transition-all hover:bg-red-700 hover:shadow-xl hover:shadow-red-100 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
+                  >
+                    Mua ngay
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* KHỐI THÔNG TIN THANH TOÁN */}
-        <div style={infoWrapper} id="price-section">
-          <div style={badgeRow}>
-            <span style={brandTag}>{product.brand || 'CHÍNH HÃNG'}</span>
-            <span style={categoryTag}>{product.category_name || 'LAPTOP'}</span>
-          </div>
+        {/* THÔNG SỐ KỸ THUẬT VÀ MÔ TẢ */}
+        <div className="mt-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 border-t border-slate-100 pt-20">
           
-          <h1 style={productName}>{product.name}</h1>
-          
-          <div style={priceRow}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {discount > 0 && (
-                <span style={appliedText}>
-                   Tiết kiệm: -{discount.toLocaleString()}₫ ({appliedCode})
-                </span>
-              )}
-              <span style={currentPrice}>{finalPrice.toLocaleString()}₫</span>
-            </div>
-            {(Number(product.old_price) > finalPrice) && (
-              <span style={oldPrice}>{Number(product.old_price).toLocaleString()}₫</span>
+          <div className="lg:col-span-8 space-y-16">
+            <section>
+              <h2 className="text-2xl font-black text-slate-900 mb-10 flex items-center gap-4 uppercase tracking-tighter">
+                <Settings size={28} className="text-red-600" /> Cấu hình chi tiết
+              </h2>
+              
+              <div className="bg-white border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-sm divide-y divide-slate-50">
+                <SpecGroup title="Vi xử lý & Hiệu năng">
+                  <SpecRow label="CPU" value={product.cpu} detail={product.cpu_detail} icon={<Cpu size={18}/>} />
+                  <SpecRow label="Đồ họa (GPU)" value={product.vga} detail={product.vga_detail} icon={<Zap size={18}/>} />
+                </SpecGroup>
+
+                <SpecGroup title="Lưu trữ & Đa nhiệm">
+                  <SpecRow label="Bộ nhớ RAM" value={product.ram} detail={product.ram_detail} icon={<Layers size={18}/>} />
+                  <SpecRow label="Ổ cứng (SSD/HDD)" value={product.storage} detail={product.storage_detail} icon={<HardDrive size={18}/>} />
+                </SpecGroup>
+
+                <SpecGroup title="Hiển thị & Kết nối">
+                  <SpecRow label="Màn hình" value={product.screen} detail={product.screen_detail} icon={<Monitor size={18}/>} />
+                  <SpecRow label="Cổng giao tiếp" value={product.ports} icon={<Globe size={18}/>} />
+                </SpecGroup>
+
+                <SpecGroup title="Thông số khác">
+                  <SpecRow label="Bàn phím" value={product.keyboard} icon={<Keyboard size={18}/>} />
+                  <SpecRow label="Hệ điều hành" value={product.os} icon={<Laptop size={18}/>} />
+                  <SpecRow label="Dung lượng Pin" value={product.battery} icon={<Battery size={18}/>} />
+                  <SpecRow label="Trọng lượng" value={product.weight_size} icon={<Weight size={18}/>} />
+                </SpecGroup>
+              </div>
+            </section>
+
+            {product.description && (
+              <section className="animate-in fade-in duration-1000">
+                <h2 className="text-2xl font-black text-slate-900 mb-8 flex items-center gap-4 uppercase tracking-tighter">
+                  <Info size={28} className="text-red-600" /> Mô tả sản phẩm
+                </h2>
+                <div className="bg-white p-8 md:p-12 border border-slate-100 rounded-[2.5rem] shadow-sm">
+                   <div className="prose prose-slate prose-lg max-w-none text-slate-600 leading-relaxed whitespace-pre-line font-medium">
+                    {product.description}
+                  </div>
+                </div>
+              </section>
             )}
           </div>
 
-          <div style={stockInfo}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Box size={18} color={product.stock_quantity > 0 ? "#27ae60" : "#ef4444"} />
-              <span style={{ color: product.stock_quantity > 0 ? "#27ae60" : "#ef4444", fontWeight: '700' }}>
-                {product.stock_quantity > 0 ? `Sẵn hàng: ${product.stock_quantity}` : "Tạm hết hàng"}
-              </span>
+          {/* SIDEBAR ƯU ĐÃI */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-10 space-y-8">
+              <h2 className="text-2xl font-black text-slate-900 flex items-center gap-4 uppercase tracking-tighter">
+                <CreditCard size={28} className="text-red-600" /> Đặc quyền mua hàng
+              </h2>
+              
+              <div className="flex flex-col gap-4">
+                <VoucherCard 
+                    code="LAPTOP2026" 
+                    title="Summer Sale"
+                    desc="Giảm trực tiếp 500.000₫ cho sinh viên ngành công nghệ."
+                    applied={appliedCode === 'LAPTOP2026'}
+                    onApply={() => applyVoucher(500000, 'LAPTOP2026')}
+                />
+                <VoucherCard 
+                    code="SVDIGITAL" 
+                    title="Edu Discount"
+                    desc="Ưu đãi thêm 200.000₫ khi thanh toán qua ví điện tử."
+                    applied={appliedCode === 'SVDIGITAL'}
+                    onApply={() => applyVoucher(200000, 'SVDIGITAL')}
+                />
+              </div>
+
+              <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden">
+                <div className="relative z-10">
+                  <h3 className="font-black uppercase tracking-widest text-xs text-slate-400 mb-4">Hỗ trợ kỹ thuật</h3>
+                  <p className="text-xl font-bold leading-tight mb-6">Bạn cần tư vấn thêm về cấu hình này?</p>
+                  <button className="w-full bg-white text-slate-900 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-colors">Chat với chuyên gia</button>
+                </div>
+                <div className="absolute -right-4 -bottom-4 opacity-10">
+                  <Settings size={120} />
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div style={policyBox}>
-            <div style={policyItem}><Truck size={18} /> Giao hàng nhanh miễn phí toàn quốc</div>
-            <div style={policyItem}><ShieldCheck size={18} /> Bảo hành chính hãng 24 tháng</div>
-          </div>
-
-          <div style={actionRow}>
-            <button 
-                style={{...buyBtn, opacity: product.stock_quantity <= 0 ? 0.5 : 1}} 
-                onClick={() => addToCart && addToCart({...product, price: finalPrice})}
-                disabled={product.stock_quantity <= 0}
-            >
-              <ShoppingCart size={20} /> THÊM GIỎ HÀNG
-            </button>
-            <button 
-                style={{...buyNowBtn, opacity: product.stock_quantity <= 0 ? 0.5 : 1}} 
-                onClick={handleBuyNow}
-                disabled={product.stock_quantity <= 0}
-            >
-                MUA NGAY
-            </button>
-          </div>
+          </aside>
         </div>
-      </div>
-
-      <div style={detailsGrid}>
-        <div style={specsColumn}>
-          <h2 style={sectionTitle}><Settings size={22} color="#d32f2f" /> Thông số kỹ thuật chi tiết</h2>
-          
-          <div style={specsListContainer}>
-            <div style={specGroupTitle}>Vi xử lý & Đồ họa</div>
-            <SpecRow label="CPU" value={product.cpu} detail={product.cpu_detail} icon={<Cpu size={16}/>} />
-            <SpecRow label="Card đồ họa" value={product.vga} detail={product.vga_detail} icon={<Zap size={16}/>} />
-            
-            <div style={specGroupTitle}>Bộ nhớ & Lưu trữ</div>
-            <SpecRow label="RAM" value={product.ram} detail={product.ram_detail} icon={<Layers size={16}/>} />
-            <SpecRow label="Ổ cứng" value={product.storage} detail={product.storage_detail} icon={<HardDrive size={16}/>} />
-            
-            <div style={specGroupTitle}>Màn hình & Kết nối</div>
-            <SpecRow label="Màn hình" value={product.screen} detail={product.screen_detail} icon={<Monitor size={16}/>} />
-            <SpecRow label="Cổng kết nối" value={product.ports} icon={<Globe size={16}/>} />
-            
-            <div style={specGroupTitle}>Thông tin chung</div>
-            <SpecRow label="Bàn phím" value={product.keyboard} icon={<Keyboard size={16}/>} />
-            <SpecRow label="Hệ điều hành" value={product.os} icon={<Laptop size={16}/>} />
-            <SpecRow label="Pin" value={product.battery} icon={<Battery size={16}/>} />
-            <SpecRow label="Trọng lượng" value={product.weight_size} icon={<Weight size={16}/>} />
-          </div>
-
-          {product.description && (
-            <div style={descriptionBox}>
-              <h2 style={sectionTitle}><Info size={22} color="#d32f2f" /> Đặc điểm nổi bật</h2>
-              <div style={descContent}>{product.description}</div>
-            </div>
-          )}
-        </div>
-
-        <div style={descColumn}>
-          <h2 style={sectionTitle}><CreditCard size={22} color="#d32f2f" /> Ưu đãi độc quyền</h2>
-          <div style={voucherContainer}>
-            <VoucherItem 
-                code="LAPTOP2026" 
-                amount={500000} 
-                title="MÃ GIẢM GIÁ HÈ"
-                desc="Giảm trực tiếp 500.000₫ cho dòng Laptop Gaming."
-                applied={appliedCode === 'LAPTOP2026'}
-                onApply={() => applyVoucher(500000, 'LAPTOP2026')}
-            />
-            <VoucherItem 
-                code="SVDIGITAL" 
-                amount={200000} 
-                title="ƯU ĐÃI SINH VIÊN"
-                desc="Giảm thêm 200.000₫ dành cho học sinh, sinh viên."
-                applied={appliedCode === 'SVDIGITAL'}
-                onApply={() => applyVoucher(200000, 'SVDIGITAL')}
-            />
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
 
-// --- Các Component phụ ---
+// Components bổ trợ
+const SpecGroup = ({ title, children }) => (
+  <div className="flex flex-col">
+    <div className="bg-slate-50/50 px-8 py-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50">
+      {title}
+    </div>
+    {children}
+  </div>
+);
+
 const SpecRow = ({ label, value, detail, icon }) => (
-  <div style={specRowItem}>
-    <div style={specLabelCol}>
-      <span style={specIconStyle}>{icon}</span>
-      <span style={specLabelText}>{label}</span>
+  <div className="group flex flex-col md:flex-row md:items-center py-6 px-8 hover:bg-slate-50/80 transition-colors">
+    <div className="md:w-1/3 flex items-center gap-4 mb-2 md:mb-0">
+      <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 group-hover:text-red-600 group-hover:border-red-100 transition-all">
+        {icon}
+      </div>
+      <span className="text-xs font-black text-slate-500 uppercase tracking-widest leading-none">{label}</span>
     </div>
-    <div style={specValueCol}>
-      <div style={specValueMain}>{value || 'Đang cập nhật'}</div>
-      {detail && <div style={specValueDetail}>{detail}</div>}
+    <div className="md:w-2/3 md:pl-8">
+      <div className="text-sm font-bold text-slate-800 leading-tight">{value || 'Theo tiêu chuẩn'}</div>
+      {detail && <div className="text-[11px] font-medium text-slate-400 mt-1 italic leading-tight">{detail}</div>}
     </div>
   </div>
 );
 
-const VoucherItem = ({ code, amount, title, desc, applied, onApply }) => (
+const VoucherCard = ({ code, title, desc, applied, onApply }) => (
   <div 
-    style={{
-      ...voucherItemStyle, 
-      borderColor: applied ? '#27ae60' : '#e2e8f0', 
-      backgroundColor: applied ? '#f0fff4' : '#fff',
-      transform: applied ? 'scale(1.02)' : 'scale(1)'
-    }} 
     onClick={onApply}
+    className={`p-6 rounded-[2rem] border-2 cursor-pointer transition-all duration-500 relative overflow-hidden group ${
+      applied ? 'border-emerald-500 bg-emerald-50/30 ring-4 ring-emerald-500/5' : 'border-slate-100 bg-white hover:border-slate-300'
+    }`}
   >
-    <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: '10px'}}>
-      <span style={{...voucherBadge, background: applied ? '#27ae60' : '#d32f2f'}}>{title}</span>
-      {applied && <CheckCircle size={18} color="#27ae60" />}
+    <div className="flex justify-between items-start mb-4 relative z-10">
+      <span className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${applied ? 'bg-emerald-600 text-white' : 'bg-red-50 text-red-600'}`}>
+        {title}
+      </span>
+      {applied && <CheckCircle size={20} className="text-emerald-600 animate-in zoom-in duration-300" />}
     </div>
-    <div style={voucherCodeText}>{code}</div>
-    <div style={voucherDescText}>{desc}</div>
-    <div style={{...applyBtn, color: applied ? '#27ae60' : '#3182ce'}}>
-      {applied ? 'Đã áp dụng' : 'Áp dụng ngay'} <ChevronRight size={14} />
+    <h4 className="text-2xl font-black text-slate-900 mb-1 tracking-tighter uppercase relative z-10">{code}</h4>
+    <p className="text-xs font-medium text-slate-400 leading-relaxed mb-6 relative z-10">{desc}</p>
+    <div className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest transition-colors ${applied ? 'text-emerald-600' : 'text-blue-600'}`}>
+      {applied ? '✓ Đã áp dụng thành công' : 'Áp dụng mã này'} <ChevronRight size={14} className={applied ? 'hidden' : 'block group-hover:translate-x-1 transition-transform'} />
     </div>
+    <div className={`absolute -right-6 -bottom-6 w-24 h-24 rounded-full transition-colors ${applied ? 'bg-emerald-100/50' : 'bg-slate-50 group-hover:bg-slate-100/80'}`} />
   </div>
 );
-
-// --- HỆ THỐNG STYLES ---
-const SYSTEM_FONTS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-const containerStyle = { maxWidth: '1240px', margin: '0 auto', padding: '40px 20px', fontFamily: SYSTEM_FONTS, color: '#1e293b' };
-const loadingCenter = { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', color: '#64748b' };
-const spinnerStyle = { width: '40px', height: '40px', border: '4px solid #f3f3f3', borderTop: '4px solid #d32f2f', borderRadius: '50%', animation: 'spin 1s linear infinite' };
-const backBtn = { border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '25px', fontWeight: '600', fontSize: '14px', transition: '0.2s' };
-const mainGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '50px', marginBottom: '60px' };
-const imageWrapper = { border: '1px solid #f1f5f9', borderRadius: '24px', padding: '40px', backgroundColor: '#fff', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' };
-const mainImage = { width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'contain' };
-const featuredBadge = { position: 'absolute', top: '20px', left: '20px', background: '#d32f2f', color: '#fff', padding: '6px 16px', borderRadius: '30px', fontSize: '11px', fontWeight: '800', letterSpacing: '1px' };
-const infoWrapper = { display: 'flex', flexDirection: 'column', justifyContent: 'center' };
-const badgeRow = { display: 'flex', gap: '10px', marginBottom: '15px' };
-const brandTag = { background: '#1e293b', color: '#fff', padding: '6px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' };
-const categoryTag = { background: '#f1f5f9', color: '#475569', padding: '6px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' };
-const productName = { fontSize: '36px', fontWeight: '800', margin: '0 0 20px 0', lineHeight: '1.2', color: '#0f172a', letterSpacing: '-0.5px' };
-const priceRow = { display: 'flex', alignItems: 'flex-end', gap: '20px', margin: '20px 0' };
-const currentPrice = { fontSize: '42px', fontWeight: '900', color: '#d32f2f', letterSpacing: '-1.5px' };
-const oldPrice = { fontSize: '22px', color: '#94a3b8', textDecoration: 'line-through', marginBottom: '8px' };
-const appliedText = { fontSize: '14px', color: '#10b981', fontWeight: '700', marginBottom: '4px' };
-const stockInfo = { margin: '20px 0', paddingBottom: '20px', borderBottom: '1px solid #f1f5f9' };
-const policyBox = { marginBottom: '30px' };
-const policyItem = { display: 'flex', alignItems: 'center', gap: '12px', fontSize: '15px', marginBottom: '15px', color: '#475569', fontWeight: '500' };
-const actionRow = { display: 'flex', gap: '15px' };
-const buyBtn = { flex: '1.2', padding: '18px', background: '#1e293b', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '10px', transition: '0.2s' };
-const buyNowBtn = { flex: '1', padding: '18px', background: '#d32f2f', color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer', transition: '0.2s' };
-const detailsGrid = { display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '50px', borderTop: '1px solid #f1f5f9', paddingTop: '50px' };
-const sectionTitle = { fontSize: '24px', fontWeight: '800', marginBottom: '30px', display: 'flex', alignItems: 'center', gap: '12px', color: '#0f172a' };
-const specsListContainer = { background: '#fff', border: '1px solid #edf2f7', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' };
-const specGroupTitle = { padding: '14px 24px', background: '#f8fafc', color: '#64748b', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.1em', borderBottom: '1px solid #edf2f7' };
-const specRowItem = { display: 'flex', alignItems: 'flex-start', padding: '20px 24px', borderBottom: '1px solid #f1f5f9' };
-const specLabelCol = { flex: '0 0 35%', display: 'flex', alignItems: 'center', gap: '15px' };
-const specIconStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '10px', background: '#fff1f1', color: '#d32f2f' };
-const specLabelText = { fontSize: '14px', fontWeight: '700', color: '#475569' };
-const specValueCol = { flex: '1', paddingLeft: '10px' };
-const specValueMain = { fontSize: '15px', fontWeight: '600', color: '#1e293b', lineHeight: '1.4' };
-const specValueDetail = { fontSize: '13px', color: '#94a3b8', marginTop: '4px', fontWeight: '400' };
-const descriptionBox = { marginTop: '50px' };
-const descContent = { fontSize: '16px', lineHeight: '1.8', color: '#475569', whiteSpace: 'pre-line' };
-const voucherContainer = { display: 'flex', flexDirection: 'column', gap: '20px' };
-const voucherItemStyle = { padding: '25px', borderRadius: '20px', border: '1px solid', cursor: 'pointer', transition: 'all 0.3s ease', position: 'relative' };
-const voucherBadge = { color: '#fff', padding: '4px 12px', borderRadius: '6px', fontSize: '10px', fontWeight: '800' };
-const voucherCodeText = { fontSize: '24px', fontWeight: '900', color: '#0f172a', marginBottom: '8px', letterSpacing: '1px' };
-const voucherDescText = { fontSize: '14px', color: '#64748b', lineHeight: '1.5', marginBottom: '15px' };
-const applyBtn = { fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' };
-const specsColumn = { minWidth: '320px' };
-const descColumn = { minWidth: '280px' };
 
 export default ProductDetail;

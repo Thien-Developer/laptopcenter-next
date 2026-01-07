@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { 
   ChevronRight, Laptop, Smartphone, Headphones, 
-  Watch, MousePointer2, Zap, ShieldCheck, Truck, RefreshCw 
+  Watch, MousePointer2, Zap, ShieldCheck, Truck, RefreshCw,
+  Star, ArrowUpRight, Cpu, Activity
 } from 'lucide-react';
 
 export default function HomeClient({ initialProducts }) {
@@ -16,67 +17,110 @@ export default function HomeClient({ initialProducts }) {
   };
 
   return (
-    <main className="home-wrapper">
+    <main className="bg-white min-h-screen font-sans antialiased text-slate-900 selection:bg-red-100 selection:text-red-600">
       
-      {/* 1. HERO SECTION - Sử dụng Viewport Units để luôn vừa màn hình */}
-      <section className="hero-section">
-        <div className="hero-bg-wrapper">
+      {/* 1. PREMIUM HERO SECTION */}
+      <section className="relative min-h-[600px] h-[90vh] flex items-center overflow-hidden bg-slate-950">
+        {/* Background Elements */}
+        <div className="absolute inset-0 z-0">
           <img 
-            src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=1600" 
-            alt="Hero" 
-            className="hero-image" 
+            src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=2000" 
+            alt="Gaming Environment" 
+            className="w-full h-full object-cover opacity-40 scale-105 animate-slow-zoom" 
           />
-          <div className="hero-overlay"></div>
+          <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-950/80 to-transparent"></div>
+          {/* Animated Glow */}
+          <div className="absolute top-1/4 -left-20 w-96 h-96 bg-red-600/20 rounded-full blur-[120px] animate-pulse"></div>
         </div>
         
-        <div className="container-custom relative z-10">
-          <div className="hero-content">
-            <span className="badge-new">
-              New Arrival 2026
-            </span>
-            <h1 className="hero-title">
-              LAPTOP <span className="text-red-500">GAMING</span> <br/> 
-              THẾ HỆ MỚI
+        <div className="container mx-auto px-[5%] relative z-10">
+          <div className="max-w-[900px]">
+            <div className="flex items-center gap-3 mb-6 translate-y-4 animate-fade-in-up">
+              <span className="h-[1px] w-8 bg-red-500"></span>
+              <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">
+                The Future of Gaming
+              </span>
+            </div>
+            
+            <h1 className="text-[clamp(2.8rem,8vw,5.5rem)] font-black text-white leading-[1] tracking-tight mb-8 animate-fade-in-up [animation-delay:200ms]">
+              VƯỢT MỌI <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">
+                GIỚI HẠN
+              </span>
             </h1>
-            <p className="hero-description">
-              Trải nghiệm hiệu năng đỉnh cao với chip Intel Core Ultra và RTX 50-Series. Sức mạnh dẫn đầu mọi cuộc chơi.
+            
+            <p className="text-slate-400 text-[clamp(1rem,1.5vw,1.2rem)] mb-12 max-w-xl leading-relaxed font-medium animate-fade-in-up [animation-delay:400ms]">
+              Trang bị vi xử lý <span className="text-white">Intel Core Ultra 9</span> và đồ họa <span className="text-white">RTX 5090</span>. 
+              Định nghĩa lại tốc độ và sự mượt mà trong từng khung hình.
             </p>
-            <div className="hero-actions">
-              <Link href="/products" prefetch={true} className="btn-primary">
-                Mua ngay
+            
+            <div className="flex flex-wrap gap-5 animate-fade-in-up [animation-delay:600ms]">
+              <Link 
+                href="/products" 
+                className="group relative overflow-hidden bg-red-600 text-white font-bold py-5 px-10 rounded-2xl transition-all duration-300 shadow-2xl shadow-red-600/30 hover:shadow-red-600/50 active:scale-95"
+              >
+                <div className="relative z-10 flex items-center gap-2">
+                  Khám phá ngay <ArrowUpRight size={20} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 opacity-10"></div>
               </Link>
-              <button className="btn-secondary">
-                Xem trả góp
+              
+              <button className="group bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-red-500/50 text-white font-bold py-5 px-10 rounded-2xl transition-all active:scale-95">
+                Xem trả góp 0%
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Specs Bar */}
+        <div className="absolute bottom-10 right-0 left-0 hidden md:block animate-fade-in [animation-delay:800ms]">
+          <div className="container mx-auto px-[5%]">
+            <div className="flex gap-12 border-t border-white/5 pt-10">
+              {[
+                { label: 'Processor', val: 'Core Ultra', icon: <Cpu size={16}/> },
+                { label: 'Graphics', val: 'RTX 50-Series', icon: <Activity size={16}/> },
+                { label: 'Display', val: '240Hz OLED', icon: <Laptop size={16}/> }
+              ].map((spec, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="text-red-500">{spec.icon}</div>
+                  <div>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{spec.label}</p>
+                    <p className="text-sm text-slate-200 font-bold">{spec.val}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TRUST BADGES - Sử dụng Grid linh hoạt */}
-      <div className="container-custom -mt-10 md:-mt-16 relative z-20">
-        <div className="trust-badges-grid">
+      {/* 2. TRUST BADGES - Modern Glass Card */}
+      <div className="container mx-auto px-[5%] -mt-16 relative z-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
           {[
-            { icon: <Truck />, title: "Giao hàng nhanh", desc: "Miễn phí từ 10tr" },
-            { icon: <ShieldCheck />, title: "Bảo hành dài", desc: "Lên đến 24 tháng" },
-            { icon: <RefreshCw />, title: "Đổi trả dễ dàng", desc: "Trong vòng 30 ngày" },
-            { icon: <Zap />, title: "Hỗ trợ 24/7", desc: "Kỹ thuật chuyên sâu" }
+            { icon: <Truck />, title: "Giao Siêu Tốc", desc: "Nhận hàng trong 2h", color: "bg-blue-50 text-blue-600" },
+            { icon: <ShieldCheck />, title: "Bảo Hành Vàng", desc: "Lỗi 1 đổi 1 tận nhà", color: "bg-emerald-50 text-emerald-600" },
+            { icon: <RefreshCw />, title: "Đổi Trả 30 Ngày", desc: "Thủ tục cực đơn giản", color: "bg-orange-50 text-orange-600" },
+            { icon: <Zap />, title: "Hỗ Trợ 24/7", desc: "Chuyên gia kỹ thuật", color: "bg-red-50 text-red-600" }
           ].map((item, index) => (
-            <div key={index} className="badge-item">
-              <div className="badge-icon-box">{item.icon}</div>
+            <div key={index} className="flex items-center gap-5 p-8 border-r border-b border-slate-50 hover:bg-slate-50/50 transition-colors group">
+              <div className={`p-4 rounded-2xl transition-transform group-hover:scale-110 duration-300 ${item.color}`}>
+                {React.cloneElement(item.icon, { size: 24 })}
+              </div>
               <div>
-                <h4 className="badge-title">{item.title}</h4>
-                <p className="badge-desc">{item.desc}</p>
+                <h4 className="font-bold text-slate-900 leading-tight">{item.title}</h4>
+                <p className="text-xs text-slate-500 mt-1">{item.desc}</p>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 3. CATEGORY ICONS - Scrolling linh hoạt trên Mobile */}
-      <section className="py-16 md:py-24">
-        <div className="container-custom">
-          <div className="category-scroll">
+      {/* 3. CATEGORY SELECTOR - Minimalist & Visual */}
+      <section className="py-24">
+        <div className="container mx-auto px-[5%] text-center">
+          <h3 className="text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-12">Danh mục yêu thích</h3>
+          <div className="flex flex-wrap justify-center gap-6 md:gap-12">
             {[
               { icon: <Laptop />, name: "Văn Phòng" },
               { icon: <Zap />, name: "Gaming" },
@@ -85,43 +129,88 @@ export default function HomeClient({ initialProducts }) {
               { icon: <Headphones />, name: "Phụ kiện" },
               { icon: <Watch />, name: "Đồng hồ" }
             ].map((cat, i) => (
-              <div key={i} className="cat-item-wrapper group">
-                <div className="cat-icon-circle">
-                  {cat.icon}
+              <div key={i} className="group cursor-pointer">
+                <div className="w-20 h-20 md:w-24 md:h-24 bg-white rounded-[2rem] flex items-center justify-center group-hover:shadow-2xl group-hover:shadow-red-600/20 group-hover:-translate-y-2 transition-all duration-500 border border-slate-100 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  <div className="relative z-10 text-slate-400 group-hover:text-white transition-colors">
+                    {React.cloneElement(cat.icon, { size: 32, strokeWidth: 1.5 })}
+                  </div>
                 </div>
-                <span className="cat-name">{cat.name}</span>
+                <p className="mt-4 text-[11px] font-black text-slate-400 group-hover:text-slate-900 uppercase tracking-tighter transition-colors">
+                  {cat.name}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. FEATURED PRODUCTS - Tối ưu tỷ lệ ảnh */}
-      <section className="bg-slate-50 py-16 md:py-24">
-        <div className="container-custom">
-          <div className="section-header">
-            <div>
-              <div className="exclusive-label">
-                <div className="h-[2px] w-8 md:w-12 bg-red-600"></div>
-                <span>Exclusive deals</span>
+      {/* 4. FEATURED PRODUCTS - E-commerce Standard */}
+      <section className="bg-slate-50/50 py-24 border-y border-slate-100">
+        <div className="container mx-auto px-[5%]">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+            <div className="max-w-xl">
+              <div className="flex items-center gap-2 mb-4">
+                <Star size={14} className="fill-red-500 text-red-500" />
+                <span className="text-red-600 font-black tracking-widest text-[10px] uppercase">Best Sellers</span>
               </div>
-              <h2 className="section-title">SẢN PHẨM <span className="text-red-600">HOT NHẤT</span></h2>
+              <h2 className="text-[clamp(2rem,4vw,3rem)] font-black text-slate-900 tracking-tighter leading-none mb-4">
+                SẢN PHẨM <span className="text-red-600 italic">NỔI BẬT</span>
+              </h2>
+              <p className="text-slate-500 font-medium">Những siêu phẩm được cộng đồng game thủ săn đón nhất mùa này.</p>
             </div>
-            <Link href="/products" prefetch={true} className="view-all-link">
-              Xem tất cả <ChevronRight size={20} className="arrow-icon" />
+            <Link 
+              href="/products"
+              className="px-8 py-4 bg-white border border-slate-200 rounded-xl font-bold text-sm hover:border-red-500 transition-all flex items-center gap-2"
+            >
+              Xem tất cả <ChevronRight size={16} />
             </Link>
           </div>
           
-          <div className="product-grid">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-8">
             {initialProducts.map(prod => (
-              <Link key={prod.id} href={`/products/${prod.id}`} prefetch={true} className="product-card">
-                <div className="product-image-container">
-                  <img src={prod.display_image} className="product-img" alt={prod.name} loading="lazy" />
+              <Link 
+                key={prod.id} 
+                href={`/products/${prod.id}`}
+                className="group bg-white rounded-[2.5rem] p-5 shadow-sm hover:shadow-2xl hover:shadow-slate-200/50 transition-all duration-500 flex flex-col h-full border border-slate-100 hover:border-red-100"
+              >
+                <div className="aspect-[4/3] relative mb-6 overflow-hidden rounded-[2rem] bg-slate-50 flex items-center justify-center p-8 group-hover:bg-white transition-colors">
+                  <img 
+                    src={prod.display_image} 
+                    className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-110" 
+                    alt={prod.name}
+                  />
+                  {/* Quick Badge */}
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-slate-900 text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                      New Tech
+                    </span>
+                  </div>
                 </div>
-                <div className="product-info">
-                    <h3 className="product-name">{prod.name}</h3>
-                    <p className="product-price">{formatPrice(prod.price)}</p>
-                    <div className="product-tag">Trả góp 0%</div>
+                
+                <div className="px-2 flex flex-col flex-grow">
+                  <h3 className="font-bold text-lg mb-2 line-clamp-2 min-h-[3.5rem] text-slate-800 leading-snug group-hover:text-red-600 transition-colors">
+                    {prod.name}
+                  </h3>
+                  
+                  <div className="flex items-center gap-1 mb-4 text-orange-400">
+                    {[...Array(5)].map((_, i) => <Star key={i} size={12} className="fill-current" />)}
+                    <span className="text-[10px] text-slate-400 font-bold ml-1">(128 đánh giá)</span>
+                  </div>
+
+                  <div className="mt-auto pt-5 border-t border-slate-50 flex items-center justify-between">
+                    <div>
+                      <p className="text-red-600 font-black text-2xl tracking-tighter">
+                        {formatPrice(prod.price)}
+                      </p>
+                      <span className="text-[10px] text-slate-400 line-through font-bold">
+                        {formatPrice(prod.price * 1.15)}
+                      </span>
+                    </div>
+                    <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-4 transition-all duration-300">
+                      <ChevronRight size={20} />
+                    </div>
+                  </div>
                 </div>
               </Link>
             ))}
@@ -129,159 +218,82 @@ export default function HomeClient({ initialProducts }) {
         </div>
       </section>
 
-      {/* 5. PROMOTION BANNER - Co giãn nội dung */}
-      <section className="container-custom py-20">
-        <div className="promo-banner">
-          <div className="promo-content">
-            <h2 className="promo-title">Cần tư vấn cấu hình <br className="hidden md:block"/> chuyên sâu?</h2>
-            <p className="promo-desc">Chúng tôi sẽ liên hệ tư vấn trong vòng 5 phút để giúp bạn chọn được chiếc Laptop ưng ý nhất.</p>
-            <div className="promo-form">
-              <input type="text" placeholder="Số điện thoại của bạn..." className="promo-input" />
-              <button className="promo-btn">Gửi yêu cầu</button>
+      {/* 5. CTA CONSULTATION - Cinematic Look */}
+      <section className="container mx-auto px-[5%] py-24">
+        <div className="relative bg-slate-950 rounded-[4rem] p-[clamp(2.5rem,8vw,5rem)] overflow-hidden shadow-2xl">
+          {/* Background visuals */}
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-red-600/20 to-transparent"></div>
+          <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]"></div>
+          
+          <div className="relative z-10 grid lg:grid-cols-2 gap-16 items-center">
+            <div className="text-center lg:text-left">
+              <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-black text-white mb-6 leading-[1.1] tracking-tighter">
+                BẠN ĐANG TÌM <br/> 
+                <span className="text-red-500 italic">CẤU HÌNH TRONG MƠ?</span>
+              </h2>
+              <p className="text-slate-400 text-lg mb-12 font-medium">
+                Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto lg:mx-0 p-2 bg-white/5 backdrop-blur-md rounded-[2rem] border border-white/10">
+                <input 
+                  type="tel" 
+                  placeholder="Nhập số điện thoại..." 
+                  className="bg-transparent text-white px-6 py-4 outline-none flex-grow font-medium placeholder:text-slate-600" 
+                />
+                <button className="bg-red-600 text-white font-bold px-8 py-4 rounded-[1.5rem] hover:bg-white hover:text-red-600 transition-all shadow-xl active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
+                  Nhận tư vấn ngay
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="promo-stats">
-            <div className="text-6xl md:text-8xl font-black text-red-600 tracking-tighter">24/7</div>
-            <p className="stats-label">Hỗ trợ kỹ thuật</p>
+
+            <div className="hidden lg:flex justify-around items-center border-l border-white/5 pl-16">
+              <div className="text-center">
+                <p className="text-5xl font-black text-white mb-2 tracking-tighter">5<span className="text-red-500">m</span></p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Phản hồi tối đa</p>
+              </div>
+              <div className="text-center">
+                <p className="text-5xl font-black text-white mb-2 tracking-tighter">12<span className="text-red-500">k</span></p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Khách hàng tin dùng</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
+      {/* FOOTER-LIKE INFO */}
+      <div className="bg-white py-12 border-t border-slate-100">
+         <div className="container mx-auto px-[5%] flex flex-col md:flex-row justify-between items-center gap-6">
+            <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.2em]">© 2026 Gaming Store - High Performance Systems</p>
+            <div className="flex gap-8">
+               {['Facebook', 'Youtube', 'Instagram'].map(social => (
+                 <a key={social} href="#" className="text-xs font-black text-slate-900 hover:text-red-600 uppercase tracking-widest transition-colors">{social}</a>
+               ))}
+            </div>
+         </div>
+      </div>
+
       <style jsx global>{`
-        /* BIẾN GLOBAL ĐỂ DỄ DÀNG CẤU TRÚC */
-        :root {
-          --container-width: 1400px;
-          --red-primary: #D32F2F;
+        @keyframes fade-in-up {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
         }
-
-        .home-wrapper { background: #fff; min-height: 100vh; overflow-x: hidden; }
+        @keyframes fade-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes slow-zoom {
+          from { transform: scale(1); }
+          to { transform: scale(1.1); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+        .animate-fade-in { animation: fade-in 1.2s ease forwards; opacity: 0; }
+        .animate-slow-zoom { animation: slow-zoom 20s linear infinite alternate; }
         
-        .container-custom {
-          width: 92%;
-          max-width: var(--container-width);
-          margin: 0 auto;
-        }
-
-        /* HERO SECTION OPTIMIZATION */
-        .hero-section {
-          position: relative;
-          height: clamp(500px, 80vh, 750px); /* Co giãn chiều cao thông minh */
-          display: flex;
-          align-items: center;
-          overflow: hidden;
-        }
-        .hero-bg-wrapper { position: absolute; inset: 0; z-index: 0; }
-        .hero-image { width: 100%; height: 100%; object-fit: cover; }
-        .hero-overlay { 
-          position: absolute; inset: 0; 
-          background: linear-gradient(90deg, rgba(2,6,23,1) 0%, rgba(2,6,23,0.7) 40%, transparent 100%); 
-        }
-
-        .hero-content { max-width: 800px; position: relative; }
-        .badge-new { 
-          background: var(--red-primary); color: #fff; padding: 6px 16px; 
-          border-radius: 99px; font-weight: 800; text-transform: uppercase;
-          font-size: clamp(10px, 2vw, 12px); margin-bottom: 2rem; display: inline-block;
-        }
-        .hero-title {
-          font-size: clamp(2.5rem, 8vw, 4.5rem); /* Zoom cực mượt */
-          font-weight: 900; line-height: 1.1; color: #fff; margin-bottom: 1.5rem;
-        }
-        .hero-description {
-          font-size: clamp(1rem, 2vw, 1.25rem); color: #cbd5e1; margin-bottom: 2.5rem; max-width: 550px;
-        }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
-
-        /* BUTTONS */
-        .btn-primary { 
-          background: var(--red-primary); color: #fff; font-weight: 800;
-          padding: 1rem 2.5rem; border-radius: 12px; transition: 0.3s;
-          text-align: center; font-size: 1.1rem;
-        }
-        .btn-primary:hover { background: #fff; color: var(--red-primary); transform: translateY(-3px); }
-        .btn-secondary {
-          background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
-          color: #fff; font-weight: 800; padding: 1rem 2.5rem; border-radius: 12px;
-          border: 1px solid rgba(255,255,255,0.2); transition: 0.3s;
-        }
-
-        /* TRUST BADGES GRID */
-        .trust-badges-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Tự động xuống dòng khi thiếu chỗ */
-          gap: 1.5rem; background: #fff; padding: 2rem; border-radius: 24px;
-          box-shadow: 0 20px 50px rgba(0,0,0,0.1); border: 1px solid #f1f5f9;
-        }
-        .badge-item { display: flex; align-items: center; gap: 1rem; }
-        .badge-icon-box { 
-          padding: 0.8rem; background: #fef2f2; border-radius: 16px; color: var(--red-primary); 
-          flex-shrink: 0;
-        }
-        .badge-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
-        .badge-desc { font-size: 0.8rem; color: #fff; }
-
-        /* CATEGORY SCROLL */
-        .category-scroll {
-          display: flex; gap: 3rem; justify-content: space-between;
-          overflow-x: auto; padding-bottom: 1rem;
-          scrollbar-width: none; /* Ẩn scrollbar Firefox */
-        }
-        .category-scroll::-webkit-scrollbar { display: none; } /* Ẩn scrollbar Chrome */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         
-        .cat-item-wrapper { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; cursor: pointer; }
-        .cat-icon-circle {
-          width: 75px; height: 75px; background: #f8fafc; border-radius: 24px;
-          display: flex; align-items: center; justify-content: center; transition: 0.5s;
-        }
-        .cat-item-wrapper:hover .cat-icon-circle { 
-          background: var(--red-primary); color: #fff; transform: rotate(8deg) scale(1.1); 
-        }
-        .cat-name { margin-top: 1rem; font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; }
-
-        /* PRODUCT GRID */
-        .product-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 2rem;
-        }
-        .product-card {
-          background: #fff; padding: 1.2rem; border-radius: 24px; transition: 0.4s;
-          display: flex; flex-direction: column; height: 100%; border: 1px solid transparent;
-        }
-        .product-card:hover { transform: translateY(-10px); border-color: #fee2e2; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
-        
-        .product-image-container {
-          aspect-ratio: 4/3; background: #f8fafc; border-radius: 16px;
-          display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 1rem;
-        }
-        .product-img { max-width: 85%; height: auto; transition: 0.5s; }
-        .product-card:hover .product-img { transform: scale(1.1); }
-
-        .product-name { font-weight: 700; font-size: 1.1rem; line-height: 1.3; margin-bottom: 0.5rem; height: 2.8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .product-price { color: var(--red-primary); font-weight: 900; font-size: 1.3rem; }
-
-        /* PROMO BANNER */
-        .promo-banner {
-          background: #020617; border-radius: 40px; padding: clamp(2rem, 8vw, 5rem);
-          display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3rem;
-          position: relative; overflow: hidden;
-        }
-        .promo-content { flex: 1; min-width: 300px; position: relative; z-index: 2; }
-        .promo-title { font-size: clamp(2rem, 5vw, 3.5rem); color: #fff; font-weight: 900; line-height: 1.1; margin-bottom: 1.5rem; }
-        .promo-form { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
-        .promo-input { 
-          flex: 1; min-width: 250px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          padding: 1.2rem; border-radius: 16px; color: #fff; outline: none;
-        }
-        .promo-btn { background: #fff; color: #000; font-weight: 800; padding: 1.2rem 2.5rem; border-radius: 16px; transition: 0.3s; }
-        .promo-btn:hover { background: var(--red-primary); color: #fff; }
-
-        /* RESPONSIVE ADJUSTMENTS */
-        @media (max-width: 640px) {
-          .hero-actions .btn-primary, .hero-actions .btn-secondary { width: 100%; }
-          .trust-badges-grid { grid-template-columns: 1fr; }
-          .category-scroll { gap: 1.5rem; }
-        }
+        .container { max-width: 1400px !important; }
       `}</style>
     </main>
   );
