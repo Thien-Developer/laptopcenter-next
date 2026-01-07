@@ -1,12 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Thêm phần này để Vercel không dừng build khi gặp lỗi TypeScript/Lint
   typescript: {
+    // Vẫn giữ cái này để bỏ qua lỗi TypeScript khi build
     ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  // Lưu ý: Đã xóa mục eslint vì Next.js bản mới không nhận key này ở đây nữa
 };
 
 export default nextConfig;
