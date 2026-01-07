@@ -23,9 +23,15 @@ const ProductDetail = ({ addToCart }) => {
 
   const API_IMAGE_BASE = "/uploads/";
 
-  // 1. Đảm bảo component đã mounted
+  // 1. QUAN TRỌNG: Ép cuộn lên đầu ngay khi Component vừa được khởi tạo
+  // Việc đặt ở đây giúp trang mới luôn xuất hiện từ đỉnh, bất kể trang trước đó ở vị trí nào.
   useEffect(() => {
     setMounted(true);
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant' 
+    });
   }, []);
 
   // 2. Fetch dữ liệu sản phẩm
@@ -53,14 +59,10 @@ const ProductDetail = ({ addToCart }) => {
     fetchProductDetail();
   }, [id]);
 
-  // 3. QUAN TRỌNG: Ép màn hình cuộn lên đầu khi vào trang hoặc khi loading xong
+  // 3. Đảm bảo cuộn lên đầu một lần nữa sau khi dữ liệu đã nạp xong (phòng trường hợp Layout thay đổi chiều cao)
   useEffect(() => {
     if (!loading && product) {
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'instant' // Dùng 'instant' để nhảy lên ngay lập tức, tránh cảm giác bị giật
-      });
+      window.scrollTo(0, 0);
     }
   }, [loading, product]);
 
@@ -71,13 +73,20 @@ const ProductDetail = ({ addToCart }) => {
     } else {
       setDiscount(amount);
       setAppliedCode(code);
-      // Khi áp dụng voucher thì cuộn nhẹ để thấy giá mới thay đổi
-      window.scrollTo({ top: 100, behavior: 'smooth' });
+      // Chỉ cuộn nhẹ đến vùng giá khi áp dụng voucher, không làm giật cả trang
+      const priceElement = document.getElementById('price-section');
+      if (priceElement) {
+        priceElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   };
 
   if (!mounted) return null;
-  if (loading) return <div style={loadingCenter}>Đang kết nối cơ sở dữ liệu...</div>;
+  if (loading) return (
+    <div style={loadingCenter}>
+      <div className="animate-pulse">Đang kết nối cơ sở dữ liệu...</div>
+    </div>
+  );
   if (!product) return <div style={loadingCenter}>Sản phẩm không tồn tại hoặc lỗi kết nối!</div>;
 
   const basePrice = Number(product.price) || 0;
@@ -115,7 +124,7 @@ const ProductDetail = ({ addToCart }) => {
         </div>
 
         {/* KHỐI THÔNG TIN THANH TOÁN */}
-        <div style={infoWrapper}>
+        <div style={infoWrapper} id="price-section">
           <div style={badgeRow}>
             <span style={brandTag}>{product.brand || 'CHÍNH HÃNG'}</span>
             <span style={categoryTag}>{product.category_name || 'LAPTOP'}</span>
@@ -227,7 +236,8 @@ const ProductDetail = ({ addToCart }) => {
     </div>
   );
 }
-// Component phụ giữ nguyên...
+
+// --- Các Component phụ và Styles giữ nguyên như bản gốc của bạn ---
 const SpecRow = ({ label, value, detail, icon }) => (
   <div style={specRowItem}>
     <div style={specLabelCol}>
@@ -255,7 +265,7 @@ const VoucherItem = ({ code, amount, title, desc, applied, onApply }) => (
   </div>
 );
 
-// --- HỆ THỐNG STYLES GIỮ NGUYÊN ---
+// --- HỆ THỐNG STYLES ---
 const SYSTEM_FONTS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const containerStyle = { maxWidth: '1240px', margin: '0 auto', padding: '40px 20px', fontFamily: SYSTEM_FONTS, color: '#1e293b' };
 const loadingCenter = { textAlign: 'center', padding: '100px', fontSize: '18px', color: '#64748b' };

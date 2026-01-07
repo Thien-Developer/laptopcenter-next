@@ -1,8 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import HomeClient from '@/components/HomeClient';
 
-// TỐI ƯU: Biến trang chủ thành trang tĩnh được cập nhật mỗi 60 giây (ISR)
-// Giúp tốc độ phản hồi trang cực nhanh, giảm độ trễ khi chuyển trang
+// Tối ưu: Cập nhật dữ liệu mỗi 60 giây (ISR)
 export const revalidate = 60; 
 
 export default async function Home() {

@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
   ChevronRight, Laptop, Smartphone, Headphones, 
@@ -9,24 +8,11 @@ import {
 } from 'lucide-react';
 
 export default function HomeClient({ initialProducts }) {
-  const router = useRouter();
-
   const formatPrice = (price) => {
     return new Intl.NumberFormat('vi-VN', { 
       style: 'currency', 
       currency: 'VND' 
     }).format(price);
-  };
-
-  // HÀM ĐIỀU HƯỚNG QUAN TRỌNG: Giải quyết lỗi giật trang
-  const handleProductClick = (id) => {
-    // 1. Ép trình duyệt về đầu trang ngay lập tức (không dùng hiệu ứng mượt để tránh lag)
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    
-    // 2. Sau đó mới thực hiện chuyển trang
-    router.push(`/products/${id}`);
   };
 
   return (
@@ -134,20 +120,17 @@ export default function HomeClient({ initialProducts }) {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {initialProducts.map(prod => (
-              <div 
+              <Link 
                 key={prod.id} 
-                onClick={() => handleProductClick(prod.id)} // Sử dụng hàm điều hướng đã tối ưu
-                className="hover:-translate-y-3 transition-all duration-500 cursor-pointer bg-white p-4 rounded-3xl shadow-lg flex flex-col h-full border border-transparent hover:border-red-100"
+                href={`/products/${prod.id}`} // Sử dụng Link chuẩn để Next.js xử lý
+                className="group hover:-translate-y-3 transition-all duration-500 bg-white p-4 rounded-3xl shadow-lg flex flex-col h-full border border-transparent hover:border-red-100"
               >
                 <div className="w-full h-48 relative mb-4 overflow-hidden rounded-2xl bg-slate-50 flex items-center justify-center">
                   <img 
                     src={prod.display_image} 
-                    className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 hover:scale-110" 
+                    className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" 
                     alt={prod.name}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = "https://placehold.co/600x400?text=No+Image";
-                    }}
+                    loading="lazy"
                   />
                 </div>
                 <h3 className="font-bold text-lg mb-2 line-clamp-2 h-14 text-slate-800 leading-tight">{prod.name}</h3>
@@ -157,7 +140,7 @@ export default function HomeClient({ initialProducts }) {
                      <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded font-bold uppercase tracking-tighter">Trả góp 0%</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
