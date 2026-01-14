@@ -1,8 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer"; // 1. Import Footer đã tối ưu
+import LayoutWrapper from "@/components/LayoutWrapper";
 
+// PHẢI CÓ PHẦN NÀY: Định nghĩa font ở ngoài hàm RootLayout
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,14 +22,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="vi">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <Header />
-        
-        {/* Thêm min-height để đẩy Footer xuống đáy nếu nội dung trang quá ngắn */}
-        <main style={{ minHeight: '80vh' }}>
+        {/* LayoutWrapper sẽ xử lý việc ẩn/hiện Header và Footer */}
+        <LayoutWrapper>
           {children}
-        </main>
-
-        <Footer /> {/* 2. Đặt Footer ở đây để hiện ở mọi trang */}
+        </LayoutWrapper>
       </body>
     </html>
   );

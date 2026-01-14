@@ -17,7 +17,7 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
 
-  // 1. XỬ LÝ AUTHENTICATION (Đăng nhập/Đăng xuất)
+  // 1. XỬ LÝ AUTHENTICATION
   useEffect(() => {
     const checkAuth = () => {
       const storedUser = localStorage.getItem('user');
@@ -33,17 +33,15 @@ const Header = () => {
     };
     
     checkAuth();
-    // Lắng nghe thay đổi từ các tab khác hoặc sự kiện logout
     window.addEventListener('storage', checkAuth);
     return () => window.removeEventListener('storage', checkAuth);
   }, []);
 
-  // 2. XỬ LÝ ĐỒNG BỘ GIỎ HÀNG THỜI GIAN THỰC
+  // 2. XỬ LÝ ĐỒNG BỘ GIỎ HÀNG
   useEffect(() => {
     const updateCartCount = () => {
       try {
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        // Tính tổng số lượng (quantity) của tất cả mặt hàng trong giỏ
         const total = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
         setCartCount(total);
       } catch (e) {
@@ -52,12 +50,8 @@ const Header = () => {
       }
     };
 
-    // Chạy ngay khi component mount
     updateCartCount();
-
-    // Lắng nghe sự kiện 'cartUpdate' từ file ProductDetail gửi sang
     window.addEventListener('cartUpdate', updateCartCount);
-    // Lắng nghe cả sự kiện storage (khi thay đổi ở tab khác)
     window.addEventListener('storage', updateCartCount);
 
     return () => {
@@ -69,7 +63,6 @@ const Header = () => {
   const handleLogout = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('userId');
-    // Lưu ý: Có thể giữ hoặc xóa giỏ hàng tùy chính sách (ở đây giữ lại giỏ hàng)
     setUser(null);
     setShowDropdown(false);
     setIsMobileMenuOpen(false);
@@ -99,7 +92,7 @@ const Header = () => {
             <NavLink href="/contact" icon={<Phone size={20}/>} text="Liên hệ" active={pathname === '/contact'} onClick={closeAll} />
           </div>
 
-          {/* HÀNH ĐỘNG (GIỎ HÀNG, USER) */}
+          {/* HÀNH ĐỘNG */}
           <div className="actions-wrapper">
             <Link href="/cart" className="cart-icon" onClick={closeAll}>
               <ShoppingBag size={24} />
@@ -143,7 +136,7 @@ const Header = () => {
       <style jsx global>{`
         :root {
           --primary-red: #D32F2F;
-          --bg-dark: #000000;
+          --bg-dark: #1A1A1A; /* ĐÃ ĐỔI THÀNH MÀU ĐEN CỦA SIDEBAR */
           --text-white: #ffffff;
           --header-height: 75px;
         }
@@ -158,6 +151,7 @@ const Header = () => {
           display: flex;
           align-items: center;
           box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+          border-bottom: 1px solid rgba(255,255,255,0.05);
         }
 
         .inner-nav {
@@ -244,7 +238,6 @@ const Header = () => {
           border: 2px solid var(--bg-dark);
         }
 
-        /* Hiệu ứng nảy khi có sản phẩm mới */
         .animate-pop {
           animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
@@ -328,7 +321,7 @@ const Header = () => {
             top: var(--header-height);
             left: -100%;
             flex-direction: column;
-            background: #0a0a0a;
+            background: var(--bg-dark); /* ĐỔI MÀU MENU MOBILE */
             width: 85%;
             max-width: 320px;
             height: calc(100vh - var(--header-height));
@@ -336,13 +329,13 @@ const Header = () => {
             z-index: 1001;
             transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             padding: 1.5rem 0;
-            border-right: 1px solid #222;
+            border-right: 1px solid rgba(255,255,255,0.05);
           }
           .nav-links.active { left: 0; }
           .nav-link-item { 
             width: 100%; 
             padding: 1.5rem 2.5rem; 
-            border-bottom: 1px solid #1a1a1a;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
             border-radius: 0;
             font-size: 1.1rem;
           }

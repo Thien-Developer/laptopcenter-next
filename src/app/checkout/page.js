@@ -30,10 +30,12 @@ export default function CheckoutPage() {
   useEffect(() => {
     setMounted(true);
     const initData = async () => {
+      // 1. Lấy dữ liệu giỏ hàng hoặc mua ngay
       const buyNowItem = JSON.parse(sessionStorage.getItem('buyNowItem') || 'null');
       const savedCart = JSON.parse(localStorage.getItem('cart') || '[]');
       setCartItems(buyNowItem ? (Array.isArray(buyNowItem) ? buyNowItem : [buyNowItem]) : savedCart);
 
+      // 2. Lấy thông tin user từ localStorage và Supabase
       const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
       if (storedUser?.id) {
         try {
@@ -64,45 +66,62 @@ export default function CheckoutPage() {
 
   const subtotal = cartItems.reduce((sum, i) => sum + (Number(i.price) * (i.quantity || 1)), 0);
 
-  // HÀM XỬ LÝ ĐẶT HÀNG (ĐÃ SỬA NGÀY GIỜ)
+  // HÀM XỬ LÝ ĐẶT HÀNG CHÍNH
   const handleCheckout = async () => {
     if (!formData.full_name || !formData.phone || !formData.address) {
-      alert("Vui lòng điền đầy đủ thông tin!");
+      alert("Vui lòng điền đầy đủ thông tin giao hàng!");
       return;
     }
 
     setLoading(true);
     try {
-      // Ép kiểu múi giờ về Việt Nam (ISO String)
       const now = new Date().toISOString(); 
 
-      const orderData = {
-        user_id: formData.user_id,
-        full_name: formData.full_name,
-        phone: formData.phone,
-        email: formData.email,
-        address: formData.address,
-        note: formData.note,
-        total_amount: subtotal,
-        discount_amount: 0,
-        final_amount: subtotal,
-        payment_method: formData.payment_method,
-        payment_status: 0, 
-        order_status: 0,   
-        created_at: now, // Gửi trực tiếp thời gian từ Client để đảm bảo tính đồng bộ
-      };
-
-      const { error } = await supabase
+      // BƯỚC 1: Lưu đơn hàng vào bảng 'orders'
+      const { data: order, error: orderError } = await supabase
         .from('orders')
-        .insert([orderData]);
+        .insert([{
+          user_id: formData.user_id,
+          full_name: formData.full_name,
+          phone: formData.phone,
+          email: formData.email,
+          address: formData.address,
+          note: formData.note,
+          total_amount: subtotal,
+          discount_amount: 0,
+          final_amount: subtotal,
+          payment_method: formData.payment_method,
+          payment_status: 0, 
+          order_status: 0,   
+          created_at: now,
+        }])
+        .select()
+        .single();
 
-      if (error) throw error;
+      if (orderError) throw orderError;
 
+      // BƯỚC 2: Lưu danh sách sản phẩm vào bảng 'order_items'
+      const orderItemsData = cartItems.map(item => ({
+        order_id: order.id,
+        product_id: item.id,
+        product_name: item.name,
+        quantity: item.quantity || 1,
+        price: Number(item.price),
+        image_url: item.image_url || item.image
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsData);
+
+      if (itemsError) throw itemsError;
+
+      // BƯỚC 3: Xóa giỏ hàng và chuyển trạng thái thành công
       localStorage.removeItem('cart');
       sessionStorage.removeItem('buyNowItem');
       window.dispatchEvent(new Event('cartUpdate'));
-
       setIsSuccess(true);
+      
     } catch (err) {
       console.error("Lỗi đặt hàng:", err.message);
       alert("Không thể lưu đơn hàng. Vui lòng thử lại!");
@@ -117,7 +136,7 @@ export default function CheckoutPage() {
     </div>
   );
 
-  if (cartItems.length === 0) return <EmptyUI router={router} />;
+  if (cartItems.length === 0 && !isSuccess) return <EmptyUI router={router} />;
   if (isSuccess) return <SuccessUI router={router} />;
 
   return (
@@ -218,11 +237,15 @@ export default function CheckoutPage() {
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         .font-vietnam { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
       `}</style>
     </div>
   );
 }
 
+// Sub-components
 function InputBox({ label, icon, value, onChange, placeholder }) {
   return (
     <div className="space-y-2">
@@ -241,7 +264,7 @@ function PaymentOption({ active, onClick, title, desc }) {
   return (
     <div 
       onClick={onClick}
-      className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${active ? 'border-red-600 bg-red-50/30' : 'border-slate-100'}`}
+      className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${active ? 'border-red-600 bg-red-50/30' : 'border-slate-100 bg-white'}`}
     >
       <div>
         <h4 className={`text-xs font-bold ${active ? 'text-red-600' : 'text-slate-600'}`}>{title}</h4>
@@ -266,9 +289,7 @@ function EmptyUI({ router }) {
 
 function SuccessUI({ router }) {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.push('/');
-    }, 2000);
+    const timer = setTimeout(() => router.push('/'), 2500);
     return () => clearTimeout(timer);
   }, [router]);
 
@@ -282,10 +303,6 @@ function SuccessUI({ router }) {
       </div>
       <h1 className="text-3xl font-bold text-slate-900 tracking-tight mb-3 uppercase italic">Đặt hàng thành công!</h1>
       <p className="text-slate-400 max-w-md mx-auto font-medium">Đang đưa bạn quay lại trang chủ...</p>
-      <div className="mt-10 w-32 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-        <div className="h-full bg-red-600 animate-[loading_2s_linear]"></div>
-      </div>
-      <style jsx>{` @keyframes loading { 0% { width: 0%; } 100% { width: 100%; } } `}</style>
     </div>
   );
 }
