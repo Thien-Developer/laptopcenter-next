@@ -17,9 +17,16 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [userId, setUserId] = useState(null);
-  
+
   const [formData, setFormData] = useState({
     name: '', phone: '', address: '', gender: ''
+  });
+
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '', newPassword: '', confirmPassword: ''
   });
 
   useEffect(() => {
@@ -88,6 +95,39 @@ const Profile = () => {
     }
   };
 
+  const handlePasswordChange = (e) => {
+    setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setPasswordMessage({ type: '', text: '' });
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'Mật khẩu xác nhận không khớp.' });
+      return;
+    }
+    if (passwordData.newPassword.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+      return;
+    }
+
+    setPasswordSubmitting(true);
+    try {
+      await axios.put(`/api/users/${userId}/password`, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword,
+      });
+      setPasswordMessage({ type: 'success', text: 'Đổi mật khẩu thành công!' });
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setTimeout(() => { setShowPasswordForm(false); setPasswordMessage({ type: '', text: '' }); }, 2000);
+    } catch (error) {
+      setPasswordMessage({ type: 'error', text: error.response?.data?.message || 'Đổi mật khẩu thất bại.' });
+    } finally {
+      setPasswordSubmitting(false);
+    }
+  };
+
   const getStatusInfo = (status) => {
     const config = {
       0: { label: 'Chờ xác nhận', color: '#f59e0b', bg: '#fffbeb' },
@@ -149,6 +189,59 @@ const Profile = () => {
               </div>
             </div>
             <div style={lockNote}><Lock size={14} /> Thông tin hệ thống không thể sửa đổi</div>
+
+            <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #f1f5f9' }}>
+              <button
+                type="button"
+                onClick={() => { setShowPasswordForm(!showPasswordForm); setPasswordMessage({ type: '', text: '' }); }}
+                style={showPasswordForm ? cancelBtn : editBtn}
+              >
+                <Lock size={16} /> {showPasswordForm ? 'Hủy bỏ' : 'Đổi mật khẩu'}
+              </button>
+
+              {showPasswordForm && (
+                <form onSubmit={handlePasswordSubmit} style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div>
+                    <label style={fieldLabel}>Mật khẩu hiện tại</label>
+                    <input
+                      type="password" name="currentPassword" required
+                      value={passwordData.currentPassword} onChange={handlePasswordChange}
+                      style={inputActive}
+                    />
+                  </div>
+                  <div>
+                    <label style={fieldLabel}>Mật khẩu mới</label>
+                    <input
+                      type="password" name="newPassword" required minLength={6}
+                      value={passwordData.newPassword} onChange={handlePasswordChange}
+                      style={inputActive}
+                    />
+                  </div>
+                  <div>
+                    <label style={fieldLabel}>Xác nhận mật khẩu mới</label>
+                    <input
+                      type="password" name="confirmPassword" required minLength={6}
+                      value={passwordData.confirmPassword} onChange={handlePasswordChange}
+                      style={inputActive}
+                    />
+                  </div>
+
+                  {passwordMessage.text && (
+                    <div style={{
+                      fontSize: '12px', fontWeight: 600, padding: '10px 12px', borderRadius: '10px',
+                      color: passwordMessage.type === 'success' ? '#10b981' : '#ef4444',
+                      background: passwordMessage.type === 'success' ? '#ecfdf5' : '#fef2f2',
+                    }}>
+                      {passwordMessage.text}
+                    </div>
+                  )}
+
+                  <button type="submit" disabled={passwordSubmitting} style={{ ...saveBtn, opacity: passwordSubmitting ? 0.6 : 1 }}>
+                    {passwordSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Cập nhật mật khẩu
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
 
           <div style={mainFormCard}>
