@@ -75,6 +75,12 @@ export async function POST(request) {
           return NextResponse.json({ error: `Sản phẩm #${item.product_id} không tồn tại` }, { status: 400 });
         }
         const quantity = Math.max(1, parseInt(item.quantity) || 1);
+        // Chặn đặt hàng vượt tồn kho thực tế
+        if (quantity > (product.stock_quantity || 0)) {
+          return NextResponse.json({
+            error: `Sản phẩm "${product.name}" chỉ còn ${product.stock_quantity || 0} máy trong kho, không đủ số lượng ${quantity} bạn yêu cầu.`
+          }, { status: 400 });
+        }
         // Giá LUÔN lấy từ DB, không tin giá client gửi lên
         total_amount += Number(product.price) * quantity;
         orderItemsData.push({
