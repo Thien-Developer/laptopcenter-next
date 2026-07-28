@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import {
-  MapPin, ShoppingBag, CheckCircle, ArrowLeft, 
-  User, Phone, Mail, Loader2, ShieldCheck, 
-  CreditCard
+  MapPin, ShoppingBag, CheckCircle, ArrowLeft,
+  User, Phone, Mail, Loader2, ShieldCheck,
+  CreditCard, Tag, X, AlertCircle
 } from 'lucide-react';
 
 // URL gốc của Supabase Storage
@@ -20,6 +20,10 @@ export default function CheckoutPage() {
   const [fetchingUser, setFetchingUser] = useState(true);
   
   const [cartItems, setCartItems] = useState([]);
+  const [voucherInput, setVoucherInput] = useState('');
+  const [appliedVoucher, setAppliedVoucher] = useState(null); // { code, discountAmount, finalAmount, description }
+  const [voucherError, setVoucherError] = useState('');
+  const [voucherLoading, setVoucherLoading] = useState(false);
   const [formData, setFormData] = useState({
     user_id: null, 
     full_name: '', 
@@ -68,6 +72,32 @@ export default function CheckoutPage() {
   }, []);
 
   const subtotal = cartItems.reduce((sum, i) => sum + (Number(i.price) * (i.quantity || 1)), 0);
+  const discountAmount = appliedVoucher ? Math.min(appliedVoucher.discountAmount, subtotal) : 0;
+  const total = Math.max(0, subtotal - discountAmount);
+
+  const handleApplyVoucher = async () => {
+    if (!voucherInput.trim()) return;
+    setVoucherLoading(true);
+    setVoucherError('');
+    try {
+      const { data } = await axios.post('/api/vouchers/validate', {
+        code: voucherInput.trim(),
+        subtotal,
+      });
+      setAppliedVoucher(data);
+    } catch (err) {
+      setAppliedVoucher(null);
+      setVoucherError(err.response?.data?.message || 'Không thể áp dụng mã giảm giá.');
+    } finally {
+      setVoucherLoading(false);
+    }
+  };
+
+  const handleRemoveVoucher = () => {
+    setAppliedVoucher(null);
+    setVoucherInput('');
+    setVoucherError('');
+  };
 
   const handleCheckout = async () => {
     if (!formData.full_name || !formData.phone || !formData.address) {
@@ -89,6 +119,7 @@ export default function CheckoutPage() {
         address: formData.address,
         notetext: formData.note,
         payment_method: formData.payment_method,
+        voucher_code: appliedVoucher?.code || undefined,
         items,
       });
 
@@ -190,13 +221,67 @@ export default function CheckoutPage() {
                   </div>
                 ))}
               </div>
-              <div className="pt-6 border-t border-white/10 flex justify-between items-end">
-                <span className="text-xs font-bold uppercase text-slate-500">Tổng cộng</span>
-                <span className="text-3xl font-black text-red-500 tracking-tighter italic">
-                  {subtotal.toLocaleString()}₫
-                </span>
+
+              {/* MÃ GIẢM GIÁ */}
+              <div className="mb-6">
+                {appliedVoucher ? (
+                  <div className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-4 py-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Tag size={16} className="text-emerald-400 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-black text-emerald-400 uppercase truncate">{appliedVoucher.code}</p>
+                        <p className="text-[10px] text-slate-400 truncate">{appliedVoucher.description}</p>
+                      </div>
+                    </div>
+                    <button onClick={handleRemoveVoucher} className="p-1.5 text-slate-400 hover:text-white transition-colors shrink-0" aria-label="Bỏ mã">
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={voucherInput}
+                      onChange={(e) => setVoucherInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handleApplyVoucher(); }}
+                      placeholder="Nhập mã giảm giá..."
+                      className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-slate-500 outline-none focus:border-red-500 transition-all uppercase"
+                    />
+                    <button
+                      onClick={handleApplyVoucher}
+                      disabled={voucherLoading || !voucherInput.trim()}
+                      className="bg-white/10 hover:bg-white/20 text-white px-5 rounded-xl font-black text-xs uppercase tracking-widest transition-all disabled:opacity-40 shrink-0"
+                    >
+                      {voucherLoading ? <Loader2 size={16} className="animate-spin" /> : 'Áp dụng'}
+                    </button>
+                  </div>
+                )}
+                {voucherError && (
+                  <p className="text-red-400 text-[11px] font-bold mt-2 flex items-center gap-1.5">
+                    <AlertCircle size={12} /> {voucherError}
+                  </p>
+                )}
               </div>
-              <button 
+
+              <div className="pt-6 border-t border-white/10 space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-400 font-medium">Tạm tính</span>
+                  <span className="text-slate-200 font-bold">{subtotal.toLocaleString()}₫</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-emerald-400 font-medium">Giảm giá</span>
+                    <span className="text-emerald-400 font-bold">-{discountAmount.toLocaleString()}₫</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-end pt-2">
+                  <span className="text-xs font-bold uppercase text-slate-500">Tổng cộng</span>
+                  <span className="text-3xl font-black text-red-500 tracking-tighter italic">
+                    {total.toLocaleString()}₫
+                  </span>
+                </div>
+              </div>
+              <button
                 onClick={handleCheckout}
                 disabled={loading}
                 className="w-full bg-red-600 hover:bg-red-700 text-white py-5 rounded-2xl font-black uppercase text-xs tracking-[0.2em] transition-all mt-8 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"

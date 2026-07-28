@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { 
   ShoppingCart, ShieldCheck, Truck, Settings, Cpu, 
   Monitor, HardDrive, Battery, Weight, ArrowLeft, 
-  CreditCard, Keyboard, Globe, Info, Box, CheckCircle,
-  Zap, Laptop, Layers, ChevronRight, Heart, X
+  CreditCard, Keyboard, Globe, Info, Box,
+  Zap, Laptop, Layers, Heart, X
 } from 'lucide-react';
 
 // ==========================================
@@ -83,8 +83,6 @@ const ProductDetail = ({ addToCart }) => {
   
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [discount, setDiscount] = useState(0);
-  const [appliedCode, setAppliedCode] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
@@ -124,13 +122,7 @@ const ProductDetail = ({ addToCart }) => {
     fetchProductDetail();
   }, [id, API_IMAGE_BASE]);
 
-  const { basePrice, finalPrice } = useMemo(() => {
-    const base = Number(product?.price) || 0;
-    return {
-      basePrice: base,
-      finalPrice: Math.max(0, base - discount)
-    };
-  }, [product?.price, discount]);
+  const basePrice = Number(product?.price) || 0;
 
   // ==========================================
   // HÀM ĐỒNG BỘ GIỎ HÀNG (QUAN TRỌNG)
@@ -161,17 +153,6 @@ const ProductDetail = ({ addToCart }) => {
     window.dispatchEvent(new Event('cartUpdate'));
   };
 
-  const applyVoucher = (amount, code) => {
-    if (appliedCode === code) {
-      setDiscount(0);
-      setAppliedCode(null);
-    } else {
-      setDiscount(amount);
-      setAppliedCode(code);
-      document.getElementById('price-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
   const handleBuyNow = () => {
     const user = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
 
@@ -181,10 +162,10 @@ const ProductDetail = ({ addToCart }) => {
     }
 
     if (product) {
-      const buyNowData = { 
-        ...product, 
-        price: finalPrice, // Sử dụng giá sau khi áp voucher
-        image_main: product.image_main, 
+      const buyNowData = {
+        ...product,
+        price: basePrice,
+        image_main: product.image_main,
         display_image: product.display_image,
         quantity: 1
       };
@@ -262,16 +243,11 @@ const ProductDetail = ({ addToCart }) => {
                 </h1>
 
                 <div className="p-6 md:p-8 bg-white border border-slate-100 rounded-[2rem] shadow-sm space-y-2">
-                  {discount > 0 && (
-                    <p className="text-emerald-600 text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <CheckCircle size={14}/> Tiết kiệm -{discount.toLocaleString()}₫ ({appliedCode})
-                    </p>
-                  )}
                   <div className="flex items-baseline gap-4 flex-wrap">
                     <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">
-                      {finalPrice.toLocaleString()}<span className="text-2xl ml-1">₫</span>
+                      {basePrice.toLocaleString()}<span className="text-2xl ml-1">₫</span>
                     </span>
-                    {(Number(product.old_price) > finalPrice) && (
+                    {(Number(product.old_price) > basePrice) && (
                       <span className="text-lg md:text-xl text-slate-300 line-through font-medium italic">
                         {Number(product.old_price).toLocaleString()}₫
                       </span>
@@ -306,9 +282,9 @@ const ProductDetail = ({ addToCart }) => {
                           setShowLoginModal(true);
                         } else {
                           // CHỈNH SỬA: Đảm bảo truyền đủ dữ liệu ảnh khi nhấn thêm giỏ hàng
-                          const itemToAdd = { 
-                            ...product, 
-                            price: finalPrice,
+                          const itemToAdd = {
+                            ...product,
+                            price: basePrice,
                             image_main: product.image_main,
                             display_image: product.display_image
                           };
@@ -369,12 +345,10 @@ const ProductDetail = ({ addToCart }) => {
               </h2>
               
               <div className="flex flex-col gap-4">
-                <VoucherCard 
-                    code="LAPTOP2026" 
+                <VoucherCard
+                    code="LAPTOP2026"
                     title="Summer Sale"
-                    desc="Giảm trực tiếp 500.000₫ cho sinh viên IT."
-                    applied={appliedCode === 'LAPTOP2026'}
-                    onApply={() => applyVoucher(500000, 'LAPTOP2026')}
+                    desc="Giảm trực tiếp 500.000₫ — nhập mã này ở bước thanh toán."
                 />
               </div>
             </div>
@@ -419,24 +393,15 @@ const SpecRow = ({ label, value, detail, icon }) => (
   </div>
 );
 
-const VoucherCard = ({ code, title, desc, applied, onApply }) => (
-  <div 
-    onClick={onApply}
-    className={`p-6 rounded-[2rem] border-2 cursor-pointer transition-all duration-500 relative overflow-hidden group ${
-      applied ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-100 bg-white hover:border-slate-300'
-    }`}
-  >
+const VoucherCard = ({ code, title, desc }) => (
+  <div className="p-6 rounded-[2rem] border-2 border-slate-100 bg-white relative overflow-hidden">
     <div className="flex justify-between items-start mb-4 relative z-10">
-      <span className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${applied ? 'bg-emerald-600 text-white' : 'bg-red-50 text-red-600'}`}>
+      <span className="px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-600">
         {title}
       </span>
-      {applied && <CheckCircle size={20} className="text-emerald-600 animate-in zoom-in" />}
     </div>
     <h4 className="text-2xl font-black text-slate-900 mb-1 tracking-tighter uppercase relative z-10">{code}</h4>
-    <p className="text-xs font-medium text-slate-400 leading-relaxed mb-6 relative z-10">{desc}</p>
-    <div className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest ${applied ? 'text-emerald-600' : 'text-blue-600'}`}>
-      {applied ? '✓ Đã áp dụng' : 'Áp dụng ngay'} <ChevronRight size={14} className={applied ? 'hidden' : 'block group-hover:translate-x-1 transition-transform'} />
-    </div>
+    <p className="text-xs font-medium text-slate-400 leading-relaxed relative z-10">{desc}</p>
   </div>
 );
 

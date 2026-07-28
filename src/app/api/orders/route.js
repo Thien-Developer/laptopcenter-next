@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { getSessionUser } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
+import { calculateVoucherDiscount } from '@/lib/vouchers';
 
 // GET: admin thấy tất cả đơn hàng, khách hàng đã đăng nhập chỉ thấy đơn của mình
 export async function GET() {
@@ -45,7 +46,7 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { full_name, phone, email, address, notetext, payment_method, items } = body;
+    const { full_name, phone, email, address, notetext, payment_method, items, voucher_code } = body;
 
     if (!full_name || !phone || !address) {
       return NextResponse.json({ error: "Thiếu thông tin giao hàng" }, { status: 400 });
@@ -92,6 +93,19 @@ export async function POST(request) {
         });
       }
 
+      // Voucher (nếu có) LUÔN được tính lại ở server, không tin discount client gửi lên
+      let discount_amount = 0;
+      let applied_voucher = null;
+      if (voucher_code) {
+        const voucherResult = calculateVoucherDiscount(voucher_code, total_amount);
+        if (!voucherResult.valid) {
+          return NextResponse.json({ error: voucherResult.message }, { status: 400 });
+        }
+        discount_amount = voucherResult.discountAmount;
+        applied_voucher = voucherResult.code;
+      }
+      const final_amount = total_amount - discount_amount;
+
       const { data: order, error: orderError } = await supabaseAdmin
         .from('orders')
         .insert([{
@@ -99,8 +113,9 @@ export async function POST(request) {
           full_name, phone, email, address,
           notetext: notetext || null,
           total_amount,
-          discount_amount: 0,
-          final_amount: total_amount,
+          discount_amount,
+          final_amount,
+          applied_voucher,
           payment_method: payment_method || 'COD',
           payment_status: 0,
           order_status: 0,
