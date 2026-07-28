@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { getSessionUser } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
 import { calculateVoucherDiscount } from '@/lib/vouchers';
+import { validateContactFields } from '@/lib/validate';
 
 // GET: admin thấy tất cả đơn hàng, khách hàng đã đăng nhập chỉ thấy đơn của mình
 export async function GET() {
@@ -48,8 +49,9 @@ export async function POST(request) {
     const body = await request.json();
     const { full_name, phone, email, address, notetext, payment_method, items, voucher_code } = body;
 
-    if (!full_name || !phone || !address) {
-      return NextResponse.json({ error: "Thiếu thông tin giao hàng" }, { status: 400 });
+    const validationError = validateContactFields({ full_name, phone, email, address, notetext });
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
     const sessionUser = await getSessionUser();

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { getSessionUser } from '@/lib/auth';
+import { validateContactFields } from '@/lib/validate';
 
 function canAccess(sessionUser, targetId) {
   if (!sessionUser) return false;
@@ -45,6 +46,14 @@ export async function PUT(request, { params }) {
     const body = await request.json();
     // Chỉ cho phép cập nhật các trường hồ sơ, không cho sửa email/role/password qua endpoint này
     const { name, phone, address, gender } = body;
+
+    const validationError = validateContactFields(
+      { full_name: name, phone, address },
+      { requirePhoneAddress: false }
+    );
+    if (validationError) {
+      return NextResponse.json({ message: validationError }, { status: 400 });
+    }
 
     const { data, error } = await supabaseAdmin
       .from('users')

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { hashPassword, signSession, setSessionCookie } from '@/lib/auth';
 import { rateLimit } from '@/lib/rateLimit';
+import { isValidEmail, MAX_LENGTHS } from '@/lib/validate';
 
 export async function POST(request) {
   try {
@@ -26,9 +27,23 @@ export async function POST(request) {
       );
     }
 
-    if (password.length < 6) {
+    if (name.trim().length > MAX_LENGTHS.name) {
       return NextResponse.json(
-        { status: "Error", message: "Mật khẩu phải có ít nhất 6 ký tự!" },
+        { status: "Error", message: `Họ tên không được vượt quá ${MAX_LENGTHS.name} ký tự!` },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidEmail(email)) {
+      return NextResponse.json(
+        { status: "Error", message: "Địa chỉ email không hợp lệ!" },
+        { status: 400 }
+      );
+    }
+
+    if (password.length < 6 || password.length > MAX_LENGTHS.password) {
+      return NextResponse.json(
+        { status: "Error", message: `Mật khẩu phải có từ 6 đến ${MAX_LENGTHS.password} ký tự!` },
         { status: 400 }
       );
     }
