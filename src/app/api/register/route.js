@@ -1,9 +1,22 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { hashPassword, signSession, setSessionCookie } from '@/lib/auth';
+import { rateLimit } from '@/lib/rateLimit';
 
 export async function POST(request) {
   try {
+    const { allowed, retryAfterSeconds } = rateLimit(request, {
+      key: 'register',
+      limit: 5,
+      windowMs: 15 * 60 * 1000, // 5 lần / 15 phút / IP
+    });
+    if (!allowed) {
+      return NextResponse.json(
+        { status: "Error", message: `Bạn đăng ký quá nhiều lần. Vui lòng thử lại sau ${retryAfterSeconds} giây.` },
+        { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } }
+      );
+    }
+
     const { name, email, password } = await request.json();
 
     if (!name?.trim() || !email?.trim() || !password) {

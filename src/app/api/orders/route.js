@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { getSessionUser } from '@/lib/auth';
+import { rateLimit } from '@/lib/rateLimit';
 
 // GET: admin thấy tất cả đơn hàng, khách hàng đã đăng nhập chỉ thấy đơn của mình
 export async function GET() {
@@ -31,6 +32,18 @@ export async function GET() {
 // POST: đặt hàng (checkout, có thể là khách vãng lai) HOẶC admin tạo đơn thủ công
 export async function POST(request) {
   try {
+    const { allowed, retryAfterSeconds } = rateLimit(request, {
+      key: 'orders-create',
+      limit: 10,
+      windowMs: 10 * 60 * 1000, // 10 đơn / 10 phút / IP
+    });
+    if (!allowed) {
+      return NextResponse.json(
+        { error: `Bạn đặt hàng quá nhiều lần trong thời gian ngắn. Vui lòng thử lại sau ${retryAfterSeconds} giây.` },
+        { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const { full_name, phone, email, address, notetext, payment_method, items } = body;
 
