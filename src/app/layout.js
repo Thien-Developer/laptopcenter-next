@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { Inter } from 'next/font/google'
+import { SITE_URL } from '@/lib/siteConfig';
 
 // PHẢI CÓ PHẦN NÀY: Định nghĩa font ở ngoài hàm RootLayout
 const geistSans = Geist({
@@ -20,7 +21,11 @@ const inter = Inter({
 })
 
 export const metadata = {
-  title: "LaptopCenter - Thế giới Laptop chính hãng",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "LaptopCenter - Thế giới Laptop chính hãng",
+    template: "%s",
+  },
   description: "Hệ thống bán lẻ laptop uy tín, chất lượng cao",
 };
 
