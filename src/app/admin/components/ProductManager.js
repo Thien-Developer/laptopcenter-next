@@ -2,24 +2,54 @@
 import React, { useState, useMemo, useRef, memo } from 'react';
 import { 
   Plus, Edit, Trash2, Search, Printer, 
-  X, Image as ImageIcon, Loader2 
+  X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
+  Cpu, HardDrive, Battery, Shield, Settings2,
+  LayoutDashboard, Package, Tag, Layers, Info, History, 
+  Eye, Flame, CheckCircle2, AlertCircle, Monitor, Laptop, ExternalLink, RefreshCw
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 
-// 1. TÁCH BIỆT INPUTFIELD RA NGOÀI ĐỂ KHÔNG BỊ MẤT FOCUS
-const InputField = memo(({ label, name, type = "text", value, onChange, required = false }) => (
-  <div className="space-y-1">
-    <label className="text-[10px] font-black uppercase text-slate-400 ml-2">{label}</label>
-    <input 
-      className="w-full bg-slate-50 border-none p-3 rounded-xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm" 
-      type={type} 
-      value={value || ''} 
-      onChange={(e) => onChange(name, e.target.value)} 
-      required={required} 
-    />
+// --- CONFIG OPTIONS ---
+const OPTIONS = {
+  brands: ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Gigabyte', 'Surface', 'LG'],
+  os: ['Windows 10', 'Windows 11', 'macOS', 'Linux', 'ChromeOS', 'Không có OS'],
+  ram: ['8GB', '16GB', '32GB', '64GB', '128GB'],
+  storage: ['256GB SSD', '512GB SSD', '1TB SSD', '2TB SSD', '4TB SSD'],
+  battery: ['45Wh', '50Wh', '56Wh', '60Wh', '70Wh', '75Wh', '80Wh', '90Wh', '99Wh'],
+  condition: ['Mới 100%', 'Like New 99%', '98%', '95%', 'Cũ (Second Hand)'],
+  category: ['Laptop Gaming', 'Laptop Văn Phòng', 'Laptop Đồ họa', 'Workstation', 'Ultrabook', 'MacBook']
+};
+
+const InputField = memo(({ label, name, type = "text", value, onChange, required = false, isSelect = false, selectOptions = [], icon: Icon, placeholder }) => (
+  <div className="space-y-1.5">
+    <div className="flex items-center gap-2 ml-2">
+      {Icon && <Icon size={12} className="text-slate-400" />}
+      <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">{label}</label>
+    </div>
+    {isSelect ? (
+      <div className="relative">
+        <select 
+          className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm cursor-pointer appearance-none transition-all"
+          value={value || ''}
+          onChange={(e) => onChange(name, e.target.value)}
+          required={required}
+        >
+          <option value="">Chọn {label}</option>
+          {selectOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+        </select>
+        <ChevronRight size={16} className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-slate-400 pointer-events-none" />
+      </div>
+    ) : (
+      <input 
+        className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm transition-all" 
+        type={type} 
+        placeholder={placeholder}
+        value={value || ''} 
+        onChange={(e) => onChange(name, e.target.value)} 
+        required={required} 
+      />
+    )}
   </div>
 ));
-
 InputField.displayName = 'InputField';
 
 const ProductManager = ({ products: initialProducts = [] }) => {
@@ -28,14 +58,11 @@ const ProductManager = ({ products: initialProducts = [] }) => {
   const [selectedBrand, setSelectedBrand] = useState('Tất cả');
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [viewProduct, setViewProduct] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [isSyncing, setIsSyncing] = useState(false);
   
   const itemsPerPage = 8;
-
-  const brands = useMemo(() => {
-    const b = products.map(p => p.brand);
-    return ['Tất cả', ...new Set(b)];
-  }, [products]);
 
   const filteredProducts = useMemo(() => {
     return products.filter(p => {
@@ -46,16 +73,21 @@ const ProductManager = ({ products: initialProducts = [] }) => {
     });
   }, [products, searchTerm, selectedBrand]);
 
-  const currentData = filteredProducts.slice(
-    (currentPage - 1) * itemsPerPage, 
-    currentPage * itemsPerPage
-  );
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const currentData = filteredProducts.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+  // --- DELETE HANDLER ---
   const handleDelete = async (id) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) return;
-    const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) alert('Lỗi khi xóa: ' + error.message);
-    else setProducts(products.filter(p => p.id !== id));
+    if (!window.confirm('Hành động này không thể hoàn tác. Xóa sản phẩm này?')) return;
+
+    try {
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi xoá sản phẩm');
+      setProducts(products.filter(p => p.id !== id));
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    }
   };
 
   const openModal = (product = null) => {
@@ -69,126 +101,197 @@ const ProductManager = ({ products: initialProducts = [] }) => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 p-4">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 no-print">
-        <div>
-          <h3 className="text-2xl font-bold text-slate-800 tracking-tight uppercase antialiased">Cập Nhật Sản Phẩm</h3>
-          <p className="text-slate-500 font-medium mt-1 italic">Hiển thị {filteredProducts.length} mục</p>
+    <div className="space-y-6 animate-in fade-in duration-700 p-6 bg-slate-50/50 min-h-screen">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 no-print">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 bg-slate-900 rounded-[22px] flex items-center justify-center text-white shadow-xl shadow-red-100">
+            <Laptop size={28} />
+          </div>
+          <div>
+            <h3 className="text-2xl font-black text-slate-800 tracking-tight uppercase">Kho Hàng Laptop</h3>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[3px] mt-0.5 italic">Cloud & Local Synced</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => window.print()} className="p-3 bg-white border border-slate-200 text-slate-600 rounded-2xl hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2 font-bold text-sm">
-            <Printer size={18} /> <span className="hidden sm:inline">In danh sách</span>
+          <button onClick={() => window.print()} className="px-5 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2 font-black text-xs uppercase tracking-wider">
+            <Printer size={18} /> In danh sách
           </button>
-          <button onClick={() => openModal()} className="bg-red-600 text-white px-6 py-3 rounded-2xl font-black flex items-center gap-2 hover:bg-red-700 transition-all shadow-lg active:scale-95">
-            <Plus size={20} /> Thêm sản phẩm mới
+          <button onClick={() => openModal()} className="bg-slate-900 text-white px-7 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-red-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
+            <Plus size={20} /> Nhập máy mới
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="bg-white p-4 rounded-[32px] border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
+      {/* Filter Bar */}
+      <section className="bg-white p-5 rounded-[32px] border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
         <div className="relative w-full md:w-96 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
           <input 
             type="text" 
-            placeholder="Tìm theo tên, hãng..." 
-            className="w-full bg-slate-50 border-none py-3 pl-12 pr-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-medium text-sm"
+            placeholder="Tìm theo tên máy, hãng..." 
+            className="w-full bg-slate-50 border-none py-4 pl-14 pr-6 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
           />
         </div>
-        <select 
-          className="bg-slate-50 border-none py-3 px-4 rounded-xl text-sm font-bold text-slate-600 outline-none ring-1 ring-slate-100 cursor-pointer"
-          value={selectedBrand}
-          onChange={(e) => { setSelectedBrand(e.target.value); setCurrentPage(1); }}
-        >
-          {brands.map(brand => <option key={brand} value={brand}>{brand}</option>)}
-        </select>
-      </div>
+        <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-2xl ring-1 ring-slate-100">
+          <Tag size={16} className="ml-2 text-slate-400" />
+          <select 
+            className="bg-transparent border-none py-2 pr-8 pl-1 rounded-xl text-sm font-black text-slate-600 outline-none cursor-pointer"
+            value={selectedBrand}
+            onChange={(e) => { setSelectedBrand(e.target.value); setCurrentPage(1); }}
+          >
+            <option value="Tất cả">Tất cả hãng</option>
+            {OPTIONS.brands.map(brand => <option key={brand} value={brand}>{brand}</option>)}
+          </select>
+        </div>
+      </section>
 
-      <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden p-2">
-        <table className="w-full text-left border-separate border-spacing-y-1">
-          <thead>
-            <tr className="text-slate-400 text-[11px] font-black uppercase tracking-[2px]">
-              <th className="px-6 py-4">Sản phẩm</th>
-              <th className="px-6 py-4">Hãng</th>
-              <th className="px-6 py-4">Giá</th>
-              <th className="px-6 py-4">Tồn kho</th>
-              <th className="px-6 py-4 text-center no-print">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {currentData.map((product) => (
-              <tr key={product.id} className="group hover:bg-slate-50/80 transition-all duration-300">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-slate-100 rounded-2xl p-2 flex-shrink-0 border border-slate-50">
-                      <img src={product.image_main} alt="" className="w-full h-full object-contain" />
-                    </div>
-                    <div>
-                      <p className="font-black text-slate-800 text-sm line-clamp-1">{product.name}</p>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase italic">ID: #{product.id}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">{product.brand}</td>
-                <td className="px-6 py-4 font-black text-red-600 text-sm">{Number(product.price).toLocaleString()}₫</td>
-                <td className="px-6 py-4">
-                  <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${product.stock_quantity > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
-                    Kho: {product.stock_quantity}
-                  </span>
-                </td>
-                <td className="px-6 py-4 no-print text-center">
-                  <div className="flex items-center justify-center gap-2">
-                    <button onClick={() => openModal(product)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={18}/></button>
-                    <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={18}/></button>
-                  </div>
-                </td>
+      {/* Main Table Content (Dữ liệu từ products state) */}
+      <main className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden p-3">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-separate border-spacing-y-2">
+            <thead>
+              <tr className="text-slate-400 text-[10px] font-black uppercase tracking-[2px]">
+                <th className="px-6 py-4">Sản phẩm & Nhãn</th>
+                <th className="px-6 py-4">Cấu hình</th>
+                <th className="px-6 py-4">Giá bán</th>
+                <th className="px-6 py-4">Kho hàng</th>
+                <th className="px-6 py-4 text-center no-print">Hành động</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {currentData.map((product) => (
+                <tr key={product.id} className="group hover:bg-slate-50 transition-all duration-300">
+                  <td className="px-6 py-4 bg-white group-hover:bg-transparent rounded-l-[28px] border-y border-l border-transparent group-hover:border-slate-100">
+                    <div className="flex items-center gap-5">
+                      <div className="w-16 h-16 bg-slate-50 rounded-2xl p-2 border border-slate-100 shadow-sm overflow-hidden">
+                        <img src={product.image_main} alt="" className="w-full h-full object-contain" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <p className="font-black text-slate-800 text-sm line-clamp-1 uppercase tracking-tighter">{product.name}</p>
+                        <div className="flex items-center gap-2">
+                          <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg border ${product.status === 1 ? 'bg-green-50 text-green-600 border-green-100' : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                            {product.status === 1 ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
+                            <span className="text-[8px] font-black uppercase">{product.status === 1 ? 'Đang bán' : 'Ẩn'}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 group-hover:border-y group-hover:border-slate-100">
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-black text-red-600 uppercase tracking-tight">{product.brand} • {product.category_name}</p>
+                      <div className="flex items-center gap-3 text-slate-400">
+                        <div className="flex items-center gap-1"><Cpu size={12}/> <span className="text-[10px] font-bold">{product.ram}</span></div>
+                        <div className="flex items-center gap-1"><HardDrive size={12}/> <span className="text-[10px] font-bold">{product.storage}</span></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 group-hover:border-y group-hover:border-slate-100">
+                    <p className="font-black text-slate-800 text-sm tabular-nums">{Number(product.price).toLocaleString()}₫</p>
+                    <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-black uppercase tracking-widest mt-1 inline-block italic">
+                      {product.condition}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 group-hover:border-y group-hover:border-slate-100">
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-black text-slate-600 uppercase">Tồn: {product.stock_quantity} máy</span>
+                      <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-50">
+                        <div 
+                          className={`h-full rounded-full transition-all duration-500 ${product.stock_quantity > 5 ? 'bg-green-500' : product.stock_quantity > 0 ? 'bg-amber-500' : 'bg-red-500'}`}
+                          style={{ width: `${Math.min((product.stock_quantity / 20) * 100, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 no-print text-center rounded-r-[28px] group-hover:border-y group-hover:border-r group-hover:border-slate-100">
+                    <div className="flex items-center justify-center gap-1">
+                      <button onClick={() => setViewProduct(product)} className="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"><Eye size={18}/></button>
+                      <button onClick={() => openModal(product)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={18}/></button>
+                      <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={18}/></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      {/* Modals remain the same but use updated handleSubmit */}
+      {viewProduct && (
+         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-white w-full max-w-4xl rounded-[40px] shadow-2xl overflow-hidden relative">
+            <button onClick={() => setViewProduct(null)} className="absolute right-8 top-8 z-10 p-2 bg-slate-100 rounded-full text-slate-400 hover:text-red-600"><X size={24}/></button>
+            <div className="grid grid-cols-1 md:grid-cols-2">
+              <div className="bg-slate-50 p-12 flex items-center justify-center border-r border-slate-100">
+                <img src={viewProduct.image_main} className="w-full h-auto object-contain max-h-[350px]" alt="" />
+              </div>
+              <div className="p-12 space-y-6">
+                <header>
+                  <span className="text-[10px] font-black uppercase text-red-600 tracking-[3px]">{viewProduct.brand}</span>
+                  <h5 className="text-2xl font-black text-slate-800 leading-tight mt-1">{viewProduct.name}</h5>
+                </header>
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="flex items-center gap-3"><Cpu className="text-slate-400" size={20}/> <div><p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Vi xử lý</p><p className="text-sm font-bold">{viewProduct.cpu || 'N/A'}</p></div></div>
+                  <div className="flex items-center gap-3"><Monitor className="text-slate-400" size={20}/> <div><p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Màn hình</p><p className="text-sm font-bold">{viewProduct.screen || 'N/A'}</p></div></div>
+                </div>
+                <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+                  <p className="text-3xl font-black text-red-600">{Number(viewProduct.price).toLocaleString()}₫</p>
+                  <div className="text-right">
+                    <p className="text-[10px] font-black text-slate-400 uppercase italic">Trong kho</p>
+                    <p className="font-bold text-slate-800">{viewProduct.stock_quantity} Máy</p>
+                  </div>
+                </div>
+                <button onClick={() => setViewProduct(null)} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-red-600 transition-all text-xs">Đóng</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isModalOpen && (
         <ProductFormModal 
           product={editingProduct} 
           onClose={() => setIsModalOpen(false)} 
-          onSuccess={handleUpdateState}
+          onSuccess={handleUpdateState} 
         />
       )}
     </div>
   );
 };
 
+// --- MODAL FORM WITH SYNC LOGIC ---
 const ProductFormModal = ({ product, onClose, onSuccess }) => {
-  const defaultForm = {
-    name: '', category_name: '', brand: '',
-    cpu: '', ram: '', storage: '', vga: '', screen: '',
-    cpu_detail: '', ram_detail: '', storage_detail: '', vga_detail: '', screen_detail: '',
-    ports: '', keyboard: '', battery: '', os: '', weight_size: '',
-    price: 0, old_price: 0, stock_quantity: 0,
-    image_main: '', image_list: '', description: '',
-    is_featured: 0, status: 1
-  };
-
-  const [formData, setFormData] = useState(product || defaultForm);
+  const [formData, setFormData] = useState(product || {
+    name: '', category_name: 'Laptop Đồ họa', brand: 'Asus', condition: 'Mới 100%',
+    cpu: '', ram: '16GB', storage: '512GB SSD', vga: '', screen: '',
+    battery: '60Wh', os: 'Windows 11', weight_size: '', ports: '',
+    price: 0, old_price: 0, stock_quantity: 1,
+    image_main: '', description: '', is_featured: 0, status: 1
+  });
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
 
-  const handleUpdateField = (name, value) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  const handleUpdateField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
       setIsUploading(true);
-      const fileName = `up-${Date.now()}.${file.name.split('.').pop()}`;
-      const { error: uploadError } = await supabase.storage.from('products').upload(fileName, file);
-      if (uploadError) throw uploadError;
-      const { data: { publicUrl } } = supabase.storage.from('products').getPublicUrl(fileName);
-      handleUpdateField('image_main', publicUrl);
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi tải ảnh');
+
+      handleUpdateField('image_main', result.publicUrl);
     } catch (err) { alert('Lỗi tải ảnh: ' + err.message); }
     finally { setIsUploading(false); }
   };
@@ -197,86 +300,82 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
     e.preventDefault();
     try {
       const dataToSave = { ...formData };
-      delete dataToSave.id; delete dataToSave.created_at;
-      let result;
-      if (product?.id) result = await supabase.from('products').update(dataToSave).eq('id', product.id).select();
-      else result = await supabase.from('products').insert([dataToSave]).select();
-      if (result.error) throw result.error;
-      onSuccess(result.data[0], !product);
+      delete dataToSave.created_at;
+
+      const url = product?.id ? `/api/products/${product.id}` : '/api/products';
+      const method = product?.id ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataToSave),
+      });
+      const finalProduct = await res.json();
+      if (!res.ok) throw new Error(finalProduct.message || 'Lỗi lưu sản phẩm');
+
+      onSuccess(finalProduct, !product);
       onClose();
     } catch (err) { alert('Lỗi: ' + err.message); }
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in overflow-y-auto">
-      <div className="bg-white w-full max-w-5xl rounded-[32px] p-8 shadow-2xl relative my-auto">
-        <button onClick={onClose} className="absolute right-6 top-6 text-slate-400 hover:text-slate-900"><X /></button>
-        <h4 className="text-2xl font-black uppercase mb-6 flex items-center gap-3">
-          <div className="w-2 h-8 bg-red-600 rounded-full" />
-          {product ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới'}
-        </h4>
-
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="space-y-4">
-              <label className="text-xs font-black uppercase text-slate-400 ml-2">Ảnh chính</label>
-              <div onClick={() => !isUploading && fileInputRef.current.click()} className="aspect-video bg-slate-50 rounded-2xl border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative border-slate-200">
-                {formData.image_main ? <img src={formData.image_main} className="w-full h-full object-contain" /> : <ImageIcon className="text-slate-300" size={40} />}
-                {isUploading && <div className="absolute inset-0 bg-white/80 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" /></div>}
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
+      <div className="bg-white w-full max-w-6xl rounded-[48px] p-10 shadow-2xl relative my-auto">
+        <button onClick={onClose} className="absolute right-10 top-10 text-slate-300 hover:text-red-600"><X size={32}/></button>
+        <header className="mb-10 flex items-center gap-4">
+          <div className="w-2 h-10 bg-red-600 rounded-full" />
+          <h4 className="text-3xl font-black uppercase text-slate-800">{product ? 'Cập nhật' : 'Nhập máy'}</h4>
+        </header>
+        <form onSubmit={handleSubmit} className="space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div className="space-y-6">
+              <div onClick={() => !isUploading && fileInputRef.current.click()} className="aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative border-slate-200 hover:border-red-500 transition-all group">
+                {formData.image_main ? <img src={formData.image_main} className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform" /> : <div className="text-center"><ImageIcon className="text-slate-200 mx-auto" size={48} /><p className="text-[10px] font-black text-slate-300 uppercase mt-4">Tải ảnh máy</p></div>}
+                {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" size={32} /></div>}
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
               </div>
-              <InputField label="Giá bán" name="price" type="number" value={formData.price} onChange={handleUpdateField} required />
-              <InputField label="Giá cũ" name="old_price" type="number" value={formData.old_price} onChange={handleUpdateField} />
-              <InputField label="Tồn kho" name="stock_quantity" type="number" value={formData.stock_quantity} onChange={handleUpdateField} required />
-            </div>
-
-            <div className="space-y-4">
-              <InputField label="Tên máy" name="name" value={formData.name} onChange={handleUpdateField} required />
+              <InputField icon={Tag} label="Giá bán (VND)" name="price" type="number" value={formData.price} onChange={handleUpdateField} required />
               <div className="grid grid-cols-2 gap-4">
-                <InputField label="Hãng" name="brand" value={formData.brand} onChange={handleUpdateField} required />
-                <InputField label="Danh mục" name="category_name" value={formData.category_name} onChange={handleUpdateField} required />
+                <InputField icon={Package} label="Số lượng" name="stock_quantity" type="number" value={formData.stock_quantity} onChange={handleUpdateField} required />
+                <InputField icon={Shield} label="Tình trạng" name="condition" isSelect selectOptions={OPTIONS.condition} value={formData.condition} onChange={handleUpdateField} required />
               </div>
-              <p className="text-[11px] font-black text-red-600 uppercase border-b pb-1">Cấu hình tóm tắt</p>
-              <InputField label="CPU" name="cpu" value={formData.cpu} onChange={handleUpdateField} />
-              <InputField label="RAM" name="ram" value={formData.ram} onChange={handleUpdateField} />
-              <InputField label="Ổ cứng" name="storage" value={formData.storage} onChange={handleUpdateField} />
-              <InputField label="VGA" name="vga" value={formData.vga} onChange={handleUpdateField} />
-              <InputField label="Màn hình" name="screen" value={formData.screen} onChange={handleUpdateField} />
             </div>
-
-            <div className="space-y-4">
-              <p className="text-[11px] font-black text-red-600 uppercase border-b pb-1">Chi tiết</p>
-              <InputField label="Chi tiết CPU" name="cpu_detail" value={formData.cpu_detail} onChange={handleUpdateField} />
-              <InputField label="Chi tiết RAM" name="ram_detail" value={formData.ram_detail} onChange={handleUpdateField} />
-              <InputField label="Cổng kết nối" name="ports" value={formData.ports} onChange={handleUpdateField} />
-              <InputField label="Pin & Trọng lượng" name="weight_size" value={formData.weight_size} onChange={handleUpdateField} />
+            <div className="space-y-6">
+              <InputField label="Model máy" name="name" placeholder="ROG Strix G16" value={formData.name} onChange={handleUpdateField} required />
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 ml-2">Nổi bật?</label>
-                  <select className="w-full bg-slate-50 p-3 rounded-xl ring-1 ring-slate-100 font-bold text-sm" value={formData.is_featured} onChange={e => handleUpdateField('is_featured', parseInt(e.target.value))}>
-                    <option value={0}>Không</option>
-                    <option value={1}>Có</option>
+                <InputField label="Thương hiệu" name="brand" isSelect selectOptions={OPTIONS.brands} value={formData.brand} onChange={handleUpdateField} required />
+                <InputField label="Dòng máy" name="category_name" isSelect selectOptions={OPTIONS.category} value={formData.category_name} onChange={handleUpdateField} required />
+              </div>
+              <InputField icon={Cpu} label="RAM" name="ram" isSelect selectOptions={OPTIONS.ram} value={formData.ram} onChange={handleUpdateField} />
+              <InputField icon={HardDrive} label="Ổ cứng" name="storage" isSelect selectOptions={OPTIONS.storage} value={formData.storage} onChange={handleUpdateField} />
+            </div>
+            <div className="space-y-6">
+              <InputField label="CPU chi tiết" name="cpu" placeholder="i9-13980HX" value={formData.cpu} onChange={handleUpdateField} />
+              <InputField label="Màn hình" name="screen" placeholder="16 inch 240Hz" value={formData.screen} onChange={handleUpdateField} />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Sản phẩm HOT?</label>
+                  <select className="w-full bg-slate-50 p-3.5 rounded-2xl ring-1 ring-slate-100 font-bold text-sm outline-none" value={formData.is_featured} onChange={e => handleUpdateField('is_featured', parseInt(e.target.value))}>
+                    <option value={0}>Thường</option>
+                    <option value={1}>Bật HOT</option>
                   </select>
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 ml-2">Trạng thái</label>
-                  <select className="w-full bg-slate-50 p-3 rounded-xl ring-1 ring-slate-100 font-bold text-sm" value={formData.status} onChange={e => handleUpdateField('status', parseInt(e.target.value))}>
-                    <option value={1}>Đang bán</option>
-                    <option value={0}>Ẩn</option>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Trạng thái web</label>
+                  <select className="w-full bg-slate-50 p-3.5 rounded-2xl ring-1 ring-slate-100 font-bold text-sm outline-none" value={formData.status} onChange={e => handleUpdateField('status', parseInt(e.target.value))}>
+                    <option value={1}>Hiện (Đang bán)</option>
+                    <option value={0}>Ẩn (Tạm khóa)</option>
                   </select>
                 </div>
               </div>
             </div>
           </div>
-
-          <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Mô tả</label>
-            <textarea rows={2} className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 text-sm font-medium" value={formData.description || ''} onChange={e => handleUpdateField('description', e.target.value)} />
+          <div className="flex gap-4 pt-6 border-t border-slate-100">
+             <button type="button" onClick={onClose} className="flex-1 py-5 bg-slate-100 text-slate-500 rounded-[28px] font-black uppercase text-xs">Hủy</button>
+             <button type="submit" disabled={isUploading} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-red-600 shadow-xl transition-all">
+              {isUploading ? 'Đang xử lý...' : (product ? 'Lưu thay đổi' : 'Nhập kho ngay')}
+            </button>
           </div>
-
-          <button type="submit" disabled={isUploading} className="w-full py-4 bg-red-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-slate-900 transition-all">
-            {isUploading ? 'Đang tải...' : (product ? 'Xác nhận cập nhật' : 'Lưu sản phẩm')}
-          </button>
         </form>
       </div>
     </div>

@@ -128,7 +128,7 @@ export default function CartPage() {
             </div>
 
             {/* Cột Phải: Tổng đơn hàng */}
-            <div className="lg:col-span-5 sticky top-24">
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
               <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
                 <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-6">
                   Chi tiết thanh toán

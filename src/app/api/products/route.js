@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { requireAdmin } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -10,12 +12,8 @@ export async function GET() {
 
     if (error) throw error;
 
-    // CHỈNH SỬA TẠI ĐÂY: 
-    // Vì DB đã lưu Full URL vào cột image_main, ta không cần nối chuỗi nữa.
-    // Ta chỉ cần đảm bảo nếu không có ảnh thì trả về ảnh dự phòng (fallback).
     const updatedRows = data.map(product => ({
       ...product,
-      // Ưu tiên dùng link từ DB, nếu null/rỗng thì dùng ảnh mặc định
       image_main: product.image_main || '/no-image.png'
     }));
 
@@ -23,5 +21,30 @@ export async function GET() {
   } catch (error) {
     console.error("Supabase Error:", error);
     return NextResponse.json({ message: "Lỗi kết nối Supabase" }, { status: 500 });
+  }
+}
+
+export async function POST(request) {
+  const admin = await requireAdmin();
+  if (!admin) {
+    return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
+  }
+
+  try {
+    const body = await request.json();
+    delete body.id;
+    delete body.created_at;
+
+    const { data, error } = await supabaseAdmin
+      .from('products')
+      .insert([body])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ message: "Lỗi tạo sản phẩm: " + error.message }, { status: 400 });
   }
 }

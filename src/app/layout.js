@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
+import { Inter } from 'next/font/google'
 
 // PHẢI CÓ PHẦN NÀY: Định nghĩa font ở ngoài hàm RootLayout
 const geistSans = Geist({
@@ -12,6 +13,11 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+const inter = Inter({ 
+  subsets: ['latin', 'vietnamese'], // Bắt buộc phải có vietnamese
+  weight: ['400', '700', '900'],
+})
 
 export const metadata = {
   title: "LaptopCenter - Thế giới Laptop chính hãng",

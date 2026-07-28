@@ -1,21 +1,28 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  ShoppingBag, LogOut, User, Home, Settings, 
-  Laptop, Phone, Info, Menu, X 
+import {
+  ShoppingBag, LogOut, User, Home, Settings,
+  Laptop, Phone, Info, Menu, X, Search
 } from 'lucide-react';
+
+const STORAGE_BASE_URL = "https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/";
 
 const Header = () => {
   const pathname = usePathname();
   const router = useRouter();
-  
+
   const [user, setUser] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allProducts, setAllProducts] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
 
   // 1. XỬ LÝ AUTHENTICATION
   useEffect(() => {
@@ -60,7 +67,8 @@ const Header = () => {
     };
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await fetch('/api/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
     localStorage.removeItem('user');
     localStorage.removeItem('userId');
     setUser(null);
@@ -73,6 +81,51 @@ const Header = () => {
   const closeAll = () => {
     setIsMobileMenuOpen(false);
     setShowDropdown(false);
+    setSearchOpen(false);
+  };
+
+  const toggleSearch = () => {
+    if (searchOpen) {
+      setSearchOpen(false);
+      setSearchQuery('');
+      return;
+    }
+    setShowDropdown(false);
+    setIsMobileMenuOpen(false);
+    setSearchOpen(true);
+    if (allProducts === null) {
+      setSearchLoading(true);
+      fetch('/api/products')
+        .then((r) => r.json())
+        .then((data) => setAllProducts(Array.isArray(data) ? data : []))
+        .catch(() => setAllProducts([]))
+        .finally(() => setSearchLoading(false));
+    }
+  };
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !allProducts) return [];
+    return allProducts
+      .filter((p) =>
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.cpu || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [searchQuery, allProducts]);
+
+  const goToSearchResults = () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    router.push(`/products?q=${encodeURIComponent(q)}`);
+    setSearchOpen(false);
+    setSearchQuery('');
+  };
+
+  const getResultImage = (p) => {
+    if (!p.image_main) return '/no-image.png';
+    return p.image_main.startsWith('http') ? p.image_main : `${STORAGE_BASE_URL}${p.image_main}`;
   };
 
   return (
@@ -94,6 +147,15 @@ const Header = () => {
 
           {/* HÀNH ĐỘNG */}
           <div className="actions-wrapper">
+            <button
+              className="search-trigger"
+              onClick={toggleSearch}
+              aria-label="Tìm kiếm sản phẩm"
+              type="button"
+            >
+              {searchOpen ? <X size={22} /> : <Search size={22} />}
+            </button>
+
             <Link href="/cart" className="cart-icon" onClick={closeAll}>
               <ShoppingBag size={24} />
               {cartCount > 0 && (
@@ -130,6 +192,64 @@ const Header = () => {
             </button>
           </div>
         </div>
+
+        {searchOpen && (
+          <div className="search-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="search-panel-inner">
+              <form
+                className="search-form"
+                onSubmit={(e) => { e.preventDefault(); goToSearchResults(); }}
+              >
+                <Search size={18} className="search-form-icon" />
+                <input
+                  autoFocus
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Escape') { setSearchOpen(false); setSearchQuery(''); } }}
+                  placeholder="Tìm theo tên, CPU, thương hiệu..."
+                  className="search-input"
+                />
+                {searchQuery && (
+                  <button type="button" onClick={() => setSearchQuery('')} className="search-clear" aria-label="Xoá tìm kiếm">
+                    <X size={16} />
+                  </button>
+                )}
+              </form>
+
+              {searchQuery.trim() && (
+                <div className="search-results">
+                  {searchLoading ? (
+                    <div className="search-state">Đang tải sản phẩm...</div>
+                  ) : searchResults.length > 0 ? (
+                    <>
+                      {searchResults.map((p) => (
+                        <Link
+                          key={p.id}
+                          href={`/products/${p.id}`}
+                          className="search-result-item"
+                          onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
+                        >
+                          <img src={getResultImage(p)} alt={p.name} className="search-result-img" />
+                          <div className="search-result-info">
+                            <p className="search-result-name">{p.name}</p>
+                            <p className="search-result-meta">{p.brand} · {p.cpu || 'Đang cập nhật'}</p>
+                          </div>
+                          <span className="search-result-price">{Number(p.price || 0).toLocaleString()}₫</span>
+                        </Link>
+                      ))}
+                      <button type="button" onClick={goToSearchResults} className="search-view-all">
+                        Xem tất cả kết quả cho &ldquo;{searchQuery.trim()}&rdquo;
+                      </button>
+                    </>
+                  ) : (
+                    <div className="search-state">Không tìm thấy sản phẩm phù hợp.</div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* STYLE JSX */}
@@ -211,6 +331,22 @@ const Header = () => {
           flex-shrink: 0;
         }
 
+        .search-trigger {
+          background: none;
+          border: none;
+          color: var(--text-white);
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          padding: 4px;
+          transition: color 0.2s, transform 0.2s;
+        }
+
+        .search-trigger:hover {
+          color: var(--primary-red);
+          transform: scale(1.1);
+        }
+
         .cart-icon {
           color: var(--text-white);
           position: relative;
@@ -219,6 +355,138 @@ const Header = () => {
         }
 
         .cart-icon:hover { transform: scale(1.1); }
+
+        .search-panel {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          background: #fff;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+          border-top: 1px solid rgba(0,0,0,0.06);
+          animation: slideUp 0.25s ease forwards;
+          z-index: 1002;
+        }
+
+        .search-panel-inner {
+          width: 95%;
+          max-width: 720px;
+          margin: 0 auto;
+          padding: 1rem 0 1.5rem;
+        }
+
+        .search-form {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: #f1f5f9;
+          border-radius: 14px;
+          padding: 0.85rem 1.1rem;
+        }
+
+        .search-form-icon { color: #94a3b8; flex-shrink: 0; }
+
+        .search-input {
+          flex: 1;
+          border: none;
+          background: transparent;
+          outline: none;
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: #1e293b;
+          min-width: 0;
+        }
+
+        .search-clear {
+          background: none;
+          border: none;
+          color: #94a3b8;
+          cursor: pointer;
+          display: flex;
+          padding: 4px;
+        }
+        .search-clear:hover { color: #d32f2f; }
+
+        .search-results {
+          margin-top: 0.75rem;
+          max-height: 60vh;
+          overflow-y: auto;
+        }
+
+        .search-state {
+          padding: 1.5rem 0.5rem;
+          text-align: center;
+          color: #94a3b8;
+          font-size: 0.85rem;
+          font-weight: 600;
+        }
+
+        .search-result-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 0.65rem 0.5rem;
+          border-radius: 12px;
+          text-decoration: none;
+          transition: background 0.15s;
+        }
+        .search-result-item:hover { background: #f8fafc; }
+
+        .search-result-img {
+          width: 44px;
+          height: 44px;
+          object-fit: contain;
+          border-radius: 8px;
+          background: #f1f5f9;
+          flex-shrink: 0;
+          padding: 4px;
+        }
+
+        .search-result-info { flex: 1; min-width: 0; }
+
+        .search-result-name {
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #1e293b;
+          margin: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .search-result-meta {
+          font-size: 0.72rem;
+          color: #94a3b8;
+          font-weight: 600;
+          margin: 2px 0 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .search-result-price {
+          font-size: 0.82rem;
+          font-weight: 800;
+          color: #d32f2f;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .search-view-all {
+          width: 100%;
+          margin-top: 0.5rem;
+          padding: 0.75rem;
+          border: none;
+          background: #fef2f2;
+          color: #d32f2f;
+          border-radius: 10px;
+          font-size: 0.78rem;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          cursor: pointer;
+        }
+        .search-view-all:hover { background: #fee2e2; }
 
         .badge {
           position: absolute;
@@ -341,6 +609,18 @@ const Header = () => {
           }
           .user-name { display: none; }
           .hamburger { display: block; }
+
+          .inner-nav { width: 100%; padding: 0 4vw; }
+          .actions-wrapper { gap: 0.6rem; }
+          .logo { font-size: 1.05rem; }
+          .login-btn { padding: 8px 12px; font-size: 0.7rem; }
+          .user-trigger { padding: 6px 10px; }
+          .search-panel-inner { width: 92%; padding: 0.85rem 0 1.25rem; }
+        }
+
+        @media (max-width: 380px) {
+          .actions-wrapper { gap: 0.4rem; }
+          .login-btn { padding: 7px 10px; font-size: 0.65rem; }
         }
 
         @keyframes slideUp {
@@ -350,7 +630,7 @@ const Header = () => {
       `}</style>
 
       {/* Overlay */}
-      {(showDropdown || isMobileMenuOpen) && (
+      {(showDropdown || isMobileMenuOpen || searchOpen) && (
         <div 
           onClick={closeAll} 
           style={{

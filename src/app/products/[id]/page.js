@@ -7,7 +7,7 @@ import {
   ShoppingCart, ShieldCheck, Truck, Settings, Cpu, 
   Monitor, HardDrive, Battery, Weight, ArrowLeft, 
   CreditCard, Keyboard, Globe, Info, Box, CheckCircle,
-  Zap, Laptop, Layers, ChevronRight, Star, Heart, X
+  Zap, Laptop, Layers, ChevronRight, Heart, X
 } from 'lucide-react';
 
 // ==========================================
@@ -103,11 +103,16 @@ const ProductDetail = ({ addToCart }) => {
         const res = await axios.get(`/api/products/${id}`);
         if (res.data) {
           const data = res.data;
+          // CHỈNH SỬA: Chuẩn hóa logic ảnh ngay khi nhận data
+          const imageName = data.image_main || "";
+          const isExternal = imageName.startsWith('http');
+          const fullDisplayPath = isExternal ? imageName : `${API_IMAGE_BASE}${imageName || 'no-image.png'}`;
+
           setProduct({
             ...data,
-            image_url: data.image_main?.startsWith('http') 
-              ? data.image_main 
-              : `${API_IMAGE_BASE}${data.image_main || 'no-image.png'}`
+            image_main: imageName, // Giữ tên file gốc cho SQL (VD: "macbook.jpg")
+            display_image: fullDisplayPath, // Đường dẫn đầy đủ để hiện UI
+            image_url: fullDisplayPath // Đồng bộ để tránh lỗi các biến cũ
           });
         }
       } catch (error) {
@@ -117,7 +122,7 @@ const ProductDetail = ({ addToCart }) => {
       }
     };
     fetchProductDetail();
-  }, [id]);
+  }, [id, API_IMAGE_BASE]);
 
   const { basePrice, finalPrice } = useMemo(() => {
     const base = Number(product?.price) || 0;
@@ -131,22 +136,28 @@ const ProductDetail = ({ addToCart }) => {
   // HÀM ĐỒNG BỘ GIỎ HÀNG (QUAN TRỌNG)
   // ==========================================
   const syncCartToHeader = (item) => {
-    // 1. Lấy giỏ hàng hiện có
     const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
     
-    // 2. Kiểm tra trùng lặp
+    // CHỈNH SỬA: Đảm bảo image_main luôn là tên file gốc
+    const itemToSave = {
+      ...item,
+      image_main: item.image_main || "", 
+      display_image: item.display_image || item.image_url,
+      price: item.price // Lưu giá đã giảm (nếu có)
+    };
+
     const itemIndex = existingCart.findIndex(cartItem => cartItem.id === item.id);
     
     if (itemIndex > -1) {
       existingCart[itemIndex].quantity = (existingCart[itemIndex].quantity || 1) + 1;
+      // Cập nhật lại các trường ảnh để đảm bảo đồng bộ
+      existingCart[itemIndex].image_main = itemToSave.image_main;
+      existingCart[itemIndex].display_image = itemToSave.display_image;
     } else {
-      existingCart.push({ ...item, quantity: 1 });
+      existingCart.push({ ...itemToSave, quantity: 1 });
     }
 
-    // 3. Lưu vào localStorage
     localStorage.setItem('cart', JSON.stringify(existingCart));
-
-    // 4. Phát sự kiện để Header cập nhật badge
     window.dispatchEvent(new Event('cartUpdate'));
   };
 
@@ -172,16 +183,13 @@ const ProductDetail = ({ addToCart }) => {
     if (product) {
       const buyNowData = { 
         ...product, 
-        price: finalPrice,
-        originalPrice: basePrice,
-        discountAmount: discount,
-        appliedVoucher: appliedCode,
+        price: finalPrice, // Sử dụng giá sau khi áp voucher
+        image_main: product.image_main, 
+        display_image: product.display_image,
         quantity: 1
       };
       
-      // Thêm vào giỏ trước khi đi tới checkout
       syncCartToHeader(buyNowData);
-      
       sessionStorage.setItem('buyNowItem', JSON.stringify(buyNowData));
       if (addToCart) addToCart(buyNowData);
       router.push('/checkout');
@@ -226,7 +234,7 @@ const ProductDetail = ({ addToCart }) => {
             <div className="sticky top-10 space-y-4">
               <div className="relative aspect-square md:aspect-[4/3] bg-white border border-slate-100 rounded-[2.5rem] p-8 md:p-12 flex items-center justify-center overflow-hidden shadow-sm">
                 <img 
-                  src={product.image_url} 
+                  src={product.display_image} // CHỈNH SỬA: Dùng display_image cho UI
                   alt={product.name} 
                   className="w-full h-full object-contain hover:scale-105 transition-transform duration-700 ease-out"
                   onError={(e) => { e.target.src = '/no-image.png'; }} 
@@ -252,11 +260,6 @@ const ProductDetail = ({ addToCart }) => {
                 <h1 className="text-3xl md:text-4xl xl:text-5xl font-black text-slate-900 leading-tight tracking-tight uppercase">
                   {product.name}
                 </h1>
-
-                <div className="flex items-center gap-4">
-                   <div className="flex text-amber-400"><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/><Star size={16} fill="currentColor"/></div>
-                   <span className="text-xs font-bold text-slate-400 border-l pl-4 uppercase tracking-widest leading-none">5.0 (24 Đánh giá)</span>
-                </div>
 
                 <div className="p-6 md:p-8 bg-white border border-slate-100 rounded-[2rem] shadow-sm space-y-2">
                   {discount > 0 && (
@@ -302,7 +305,13 @@ const ProductDetail = ({ addToCart }) => {
                         if(!user) {
                           setShowLoginModal(true);
                         } else {
-                          const itemToAdd = { ...product, price: finalPrice };
+                          // CHỈNH SỬA: Đảm bảo truyền đủ dữ liệu ảnh khi nhấn thêm giỏ hàng
+                          const itemToAdd = { 
+                            ...product, 
+                            price: finalPrice,
+                            image_main: product.image_main,
+                            display_image: product.display_image
+                          };
                           syncCartToHeader(itemToAdd);
                           if (addToCart) addToCart(itemToAdd);
                           alert("Đã thêm vào giỏ hàng thành công!");

@@ -4,7 +4,10 @@ import ProductsClient from '@/components/ProductsClient';
 // Tối ưu: Cập nhật dữ liệu mỗi 60 giây (ISR)
 export const revalidate = 60; 
 
-export default async function ProductsPage() {
+export default async function ProductsPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
+  const initialSearchQuery = typeof resolvedSearchParams?.q === 'string' ? resolvedSearchParams.q : '';
+
   // 1. Fetch dữ liệu từ Supabase tại Server (Tận dụng tốc độ mạng nội bộ)
   const { data: rawProducts, error } = await supabase
     .from('products')
@@ -30,5 +33,5 @@ export default async function ProductsPage() {
     return { ...p, display_image: finalImageUrl };
   });
 
-  return <ProductsClient initialProducts={processedProducts} />;
+  return <ProductsClient initialProducts={processedProducts} initialSearchQuery={initialSearchQuery} />;
 }

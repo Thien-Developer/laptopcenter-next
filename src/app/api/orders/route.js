@@ -1,91 +1,134 @@
-import { supabase } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { getSessionUser } from '@/lib/auth';
 
-export async function POST(req) {
+// GET: admin thấy tất cả đơn hàng, khách hàng đã đăng nhập chỉ thấy đơn của mình
+export async function GET() {
   try {
-    const body = await req.json();
-    
-    // 1. Kiểm tra định dạng UUID cho user_id
-    // Nếu không phải UUID hợp lệ, ta gán là null thay vì chuỗi rỗng
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const finalUserId = (typeof body.user_id === 'string' && uuidRegex.test(body.user_id)) 
-      ? body.user_id 
-      : null;
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json({ message: "Chưa đăng nhập" }, { status: 401 });
+    }
 
-    // 2. Lấy dữ liệu cần thiết
-    const {
-      full_name, phone, address, total_amount, 
-      discount_amount, final_amount, payment_method, 
-      applied_voucher, note, product_id, product_name, price
-    } = body;
-
-    // 3. Chèn vào bảng 'orders'
-    const { data: order, error: orderError } = await supabase
+    let query = supabaseAdmin
       .from('orders')
-      .insert([
-        { 
-          user_id: finalUserId, // Giá trị đã được lọc ở bước 1
-          full_name,
-          phone,
-          address,
-          total_amount,
-          discount_amount,
-          final_amount,
-          payment_method,
-          applied_voucher,
-          note,
-          payment_status: 0,
-          order_status: 0
-        }
-      ])
-      .select()
-      .single();
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false });
 
-    if (orderError) {
-      console.error("❌ Lỗi bảng orders:", orderError.message);
-      return NextResponse.json({ error: `Lỗi lưu đơn hàng: ${orderError.message}` }, { status: 400 });
+    if (Number(sessionUser.role) !== 2) {
+      query = query.eq('user_id', sessionUser.id);
     }
 
-    // 4. Chèn vào bảng 'order_items'
-    const { error: itemError } = await supabase
-      .from('order_items')
-      .insert([
-        { 
-          order_id: order.id, 
-          product_id, 
-          product_name, 
-          quantity: 1, 
-          price 
-        }
-      ]);
+    const { data, error } = await query;
+    if (error) throw error;
 
-    if (itemError) {
-      console.error("❌ Lỗi bảng order_items:", itemError.message);
-      // Bạn có thể cân nhắc xóa order vừa tạo nếu item lỗi (optional)
-      return NextResponse.json({ error: `Lỗi lưu chi tiết: ${itemError.message}` }, { status: 400 });
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ message: "Lỗi lấy danh sách đơn hàng: " + error.message }, { status: 500 });
+  }
+}
+
+// POST: đặt hàng (checkout, có thể là khách vãng lai) HOẶC admin tạo đơn thủ công
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const { full_name, phone, email, address, notetext, payment_method, items } = body;
+
+    if (!full_name || !phone || !address) {
+      return NextResponse.json({ error: "Thiếu thông tin giao hàng" }, { status: 400 });
     }
 
-    // 5. Cập nhật giảm tồn kho
-    const { data: productData } = await supabase
-      .from('products')
-      .select('stock_quantity')
-      .eq('id', product_id)
-      .single();
+    const sessionUser = await getSessionUser();
+    const isAdmin = sessionUser && Number(sessionUser.role) === 2;
 
-    if (productData && productData.stock_quantity > 0) {
-      await supabase
+    // --- Trường hợp 1: có danh sách sản phẩm (luồng checkout bình thường) ---
+    if (Array.isArray(items) && items.length > 0) {
+      const productIds = [...new Set(items.map(i => Number(i.product_id)).filter(Boolean))];
+
+      const { data: products, error: productsError } = await supabaseAdmin
         .from('products')
-        .update({ stock_quantity: productData.stock_quantity - 1 })
-        .eq('id', product_id);
+        .select('id, name, price, image_main, stock_quantity')
+        .in('id', productIds);
+
+      if (productsError) throw productsError;
+
+      const productMap = new Map(products.map(p => [p.id, p]));
+      let total_amount = 0;
+      const orderItemsData = [];
+
+      for (const item of items) {
+        const product = productMap.get(Number(item.product_id));
+        if (!product) {
+          return NextResponse.json({ error: `Sản phẩm #${item.product_id} không tồn tại` }, { status: 400 });
+        }
+        const quantity = Math.max(1, parseInt(item.quantity) || 1);
+        // Giá LUÔN lấy từ DB, không tin giá client gửi lên
+        total_amount += Number(product.price) * quantity;
+        orderItemsData.push({
+          product_id: product.id,
+          product_name: product.name,
+          image_main: product.image_main,
+          quantity,
+          price: product.price,
+        });
+      }
+
+      const { data: order, error: orderError } = await supabaseAdmin
+        .from('orders')
+        .insert([{
+          user_id: sessionUser?.id ?? null,
+          full_name, phone, email, address,
+          notetext: notetext || null,
+          total_amount,
+          discount_amount: 0,
+          final_amount: total_amount,
+          payment_method: payment_method || 'COD',
+          payment_status: 0,
+          order_status: 0,
+        }])
+        .select('id')
+        .single();
+
+      if (orderError) throw orderError;
+
+      const itemsToInsert = orderItemsData.map(i => ({ ...i, order_id: order.id }));
+      const { error: itemsError } = await supabaseAdmin.from('order_items').insert(itemsToInsert);
+      if (itemsError) throw itemsError;
+
+      for (const item of orderItemsData) {
+        const product = productMap.get(item.product_id);
+        const newStock = Math.max(0, (product.stock_quantity || 0) - item.quantity);
+        await supabaseAdmin.from('products').update({ stock_quantity: newStock }).eq('id', item.product_id);
+      }
+
+      return NextResponse.json({ message: "Đặt hàng thành công!", orderId: order.id }, { status: 201 });
     }
 
-    return NextResponse.json({ 
-      message: "Đặt hàng thành công!", 
-      orderId: order.id 
-    }, { status: 201 });
+    // --- Trường hợp 2: admin tạo đơn thủ công (không gắn sản phẩm cụ thể) ---
+    if (isAdmin) {
+      const { data: order, error } = await supabaseAdmin
+        .from('orders')
+        .insert([{
+          user_id: null,
+          full_name, phone, email, address,
+          notetext: notetext || null,
+          total_amount: Number(body.total_amount) || 0,
+          discount_amount: Number(body.discount_amount) || 0,
+          final_amount: Number(body.final_amount) || 0,
+          payment_method: payment_method || 'COD',
+          payment_status: Number(body.payment_status) || 0,
+          order_status: Number(body.order_status) || 0,
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+      return NextResponse.json({ status: "Success", order }, { status: 201 });
+    }
+
+    return NextResponse.json({ error: "Giỏ hàng trống" }, { status: 400 });
 
   } catch (error) {
-    console.error("💥 Lỗi hệ thống:", error.message);
-    return NextResponse.json({ error: "Lỗi kết nối server" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi hệ thống: " + error.message }, { status: 500 });
   }
 }

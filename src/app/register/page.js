@@ -21,12 +21,15 @@ const Register = () => {
     setLoading(true);
 
     try {
-      // Gọi đến API Backend của bạn
-      const res = await axios.post('http://localhost:5000/register', formData);
-      
+      const res = await axios.post('/api/register', {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      });
+
       if (res.data.status === "Success") {
         alert("Đăng ký thành công!");
-        router.push('/login'); // Điều hướng trong Next.js
+        router.push('/login');
       }
     } catch (error) {
       setErrorMsg(error.response?.data?.message || "Lỗi đăng ký. Vui lòng thử lại!");

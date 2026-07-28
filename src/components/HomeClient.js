@@ -2,11 +2,31 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
-  ChevronRight, Laptop, Smartphone, Headphones, 
+import {
+  ChevronRight, Laptop, Smartphone, Headphones,
   Watch, MousePointer2, Zap, ShieldCheck, Truck, RefreshCw,
-  Star, ArrowUpRight, Cpu, Activity
+  Star, ArrowUpRight, Cpu, Activity, HardDrive, Quote, Megaphone
 } from 'lucide-react';
+
+const PARTNER_BRANDS = ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Samsung'];
+
+const TESTIMONIALS = [
+  {
+    name: 'Minh Tuấn',
+    role: 'Sinh viên CNTT',
+    quote: 'Tư vấn nhiệt tình, máy giao đúng cấu hình mình đặt. Đóng gói cẩn thận, chạy êm ngay từ lúc mở hộp.',
+  },
+  {
+    name: 'Thu Hà',
+    role: 'Nhân viên thiết kế',
+    quote: 'Đổi trả nhanh gọn khi mình cần nâng cấp RAM sau khi mua. Dịch vụ hậu mãi là điểm cộng lớn nhất.',
+  },
+  {
+    name: 'Quốc Bảo',
+    role: 'Streamer / Content Creator',
+    quote: 'Máy gaming chạy mượt, giao hàng đúng hẹn trong 2 tiếng như cam kết. Chắc chắn quay lại lần sau.',
+  },
+];
 
 export default function HomeClient({ initialProducts }) {
   const formatPrice = (price) => {
@@ -20,81 +40,96 @@ export default function HomeClient({ initialProducts }) {
     <main className="bg-white min-h-screen font-sans antialiased text-slate-900 selection:bg-red-100 selection:text-red-600">
       
       {/* 1. PREMIUM HERO SECTION */}
-      <section className="relative min-h-[600px] h-[90vh] flex items-center overflow-hidden bg-slate-950">
+      <section className="relative min-h-[600px] lg:h-[90vh] flex items-center overflow-hidden bg-slate-950 py-20 lg:py-0">
         {/* Background Elements */}
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=2000" 
-            alt="Gaming Environment" 
-            className="w-full h-full object-cover opacity-40 scale-105 animate-slow-zoom" 
-          />
-          <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-950/80 to-transparent"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(220,38,38,0.15),transparent_60%)]"></div>
           {/* Animated Glow */}
           <div className="absolute top-1/4 -left-20 w-96 h-96 bg-red-600/20 rounded-full blur-[120px] animate-pulse"></div>
         </div>
-        
-        <div className="container mx-auto px-[5%] relative z-10">
-          <div className="max-w-[900px]">
-            <div className="flex items-center gap-3 mb-6 translate-y-4 animate-fade-in-up">
-              <span className="h-[1px] w-8 bg-red-500"></span>
-              <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">
-                The Future of Gaming
-              </span>
-            </div>
-            
-            <h1 className="text-[clamp(2.8rem,8vw,5.5rem)] font-black text-white leading-[1] tracking-tight mb-8 animate-fade-in-up [animation-delay:200ms]">
-              VƯỢT MỌI <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">
-                GIỚI HẠN
-              </span>
-            </h1>
-            
-            <p className="text-slate-400 text-[clamp(1rem,1.5vw,1.2rem)] mb-12 max-w-xl leading-relaxed font-medium animate-fade-in-up [animation-delay:400ms]">
-              Trang bị vi xử lý <span className="text-white">Intel Core Ultra 9</span> và đồ họa <span className="text-white">RTX 5090</span>. 
-              Định nghĩa lại tốc độ và sự mượt mà trong từng khung hình.
-            </p>
-            
-            <div className="flex flex-wrap gap-5 animate-fade-in-up [animation-delay:600ms]">
-              <Link 
-                href="/products" 
-                className="group relative overflow-hidden bg-red-600 text-white font-bold py-5 px-10 rounded-2xl transition-all duration-300 shadow-2xl shadow-red-600/30 hover:shadow-red-600/50 active:scale-95"
-              >
-                <div className="relative z-10 flex items-center gap-2">
-                  Khám phá ngay <ArrowUpRight size={20} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </div>
-                <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 opacity-10"></div>
-              </Link>
-              
-              <button className="group bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-red-500/50 text-white font-bold py-5 px-10 rounded-2xl transition-all active:scale-95">
-                Xem trả góp 0%
-              </button>
-            </div>
-          </div>
-        </div>
 
-        {/* Floating Specs Bar */}
-        <div className="absolute bottom-10 right-0 left-0 hidden md:block animate-fade-in [animation-delay:800ms]">
-          <div className="container mx-auto px-[5%]">
-            <div className="flex gap-12 border-t border-white/5 pt-10">
-              {[
-                { label: 'Processor', val: 'Core Ultra', icon: <Cpu size={16}/> },
-                { label: 'Graphics', val: 'RTX 50-Series', icon: <Activity size={16}/> },
-                { label: 'Display', val: '240Hz OLED', icon: <Laptop size={16}/> }
-              ].map((spec, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="text-red-500">{spec.icon}</div>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{spec.label}</p>
-                    <p className="text-sm text-slate-200 font-bold">{spec.val}</p>
+        <div className="container mx-auto px-[5%] relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+            <div className="max-w-[900px]">
+              <div className="flex items-center gap-3 mb-6 translate-y-4 animate-fade-in-up">
+                <span className="h-[1px] w-8 bg-red-500"></span>
+                <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">
+                  The Future of Gaming
+                </span>
+              </div>
+
+              <h1 className="text-[clamp(2.8rem,8vw,5.5rem)] font-black text-white leading-[1] tracking-tight mb-8 animate-fade-in-up [animation-delay:200ms]">
+                VƯỢT MỌI <br/>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">
+                  GIỚI HẠN
+                </span>
+              </h1>
+
+              <p className="text-slate-400 text-[clamp(1rem,1.5vw,1.2rem)] mb-12 max-w-xl leading-relaxed font-medium animate-fade-in-up [animation-delay:400ms]">
+                Trang bị vi xử lý <span className="text-white">Intel Core Ultra 9</span> và đồ họa <span className="text-white">RTX 5090</span>.
+                Định nghĩa lại tốc độ và sự mượt mà trong từng khung hình.
+              </p>
+
+              <div className="flex flex-wrap gap-5 animate-fade-in-up [animation-delay:600ms]">
+                <Link
+                  href="/products"
+                  className="group relative overflow-hidden bg-red-600 text-white font-bold py-5 px-10 rounded-2xl transition-all duration-300 shadow-2xl shadow-red-600/30 hover:shadow-red-600/50 active:scale-95"
+                >
+                  <div className="relative z-10 flex items-center gap-2">
+                    Khám phá ngay <ArrowUpRight size={20} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                   </div>
-                </div>
-              ))}
+                  <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 opacity-10"></div>
+                </Link>
+
+                <button className="group bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-red-500/50 text-white font-bold py-5 px-10 rounded-2xl transition-all active:scale-95">
+                  Xem trả góp 0%
+                </button>
+              </div>
+
+              {/* Specs Bar - nằm cùng cột text trên mobile/tablet */}
+              <div className="hidden lg:flex gap-12 border-t border-white/5 pt-10 mt-16 animate-fade-in [animation-delay:800ms]">
+                {[
+                  { label: 'Processor', val: 'Core Ultra', icon: <Cpu size={16}/> },
+                  { label: 'Graphics', val: 'RTX 50-Series', icon: <Activity size={16}/> },
+                  { label: 'Display', val: '240Hz OLED', icon: <Laptop size={16}/> }
+                ].map((spec, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="text-red-500">{spec.icon}</div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{spec.label}</p>
+                      <p className="text-sm text-slate-200 font-bold">{spec.val}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Ảnh minh hoạ bên phải */}
+            <div className="relative hidden lg:block animate-fade-in [animation-delay:400ms]">
+              <div className="absolute -inset-10 bg-red-600/20 rounded-full blur-[100px]"></div>
+              <div className="relative aspect-[4/5] xl:aspect-square rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&q=80&w=1200"
+                  alt="Laptop Gaming hiệu năng cao"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TRUST BADGES - Modern Glass Card */}
+      {/* 2. PROMO BANNER */}
+      <section className="bg-red-600">
+        <div className="container mx-auto px-[5%] py-4 flex flex-wrap items-center justify-center gap-3 text-center">
+          <Megaphone size={18} className="text-white shrink-0" />
+          <p className="text-white text-xs md:text-sm font-bold uppercase tracking-widest">
+            Ưu đãi tháng này — Giảm đến 3.000.000₫ khi mua kèm phụ kiện, freeship toàn quốc
+          </p>
+        </div>
+      </section>
+
+      {/* 3. TRUST BADGES - Modern Glass Card */}
       <div className="container mx-auto px-[5%] -mt-16 relative z-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
           {[
@@ -116,7 +151,7 @@ export default function HomeClient({ initialProducts }) {
         </div>
       </div>
 
-      {/* 3. CATEGORY SELECTOR - Minimalist & Visual */}
+      {/* 4. CATEGORY SELECTOR - Minimalist & Visual */}
       <section className="py-24">
         <div className="container mx-auto px-[5%] text-center">
           <h3 className="text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-12">Danh mục yêu thích</h3>
@@ -145,7 +180,7 @@ export default function HomeClient({ initialProducts }) {
         </div>
       </section>
 
-      {/* 4. FEATURED PRODUCTS - E-commerce Standard */}
+      {/* 5. FEATURED PRODUCTS - E-commerce Standard */}
       <section className="bg-slate-50/50 py-24 border-y border-slate-100">
         <div className="container mx-auto px-[5%]">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
@@ -192,10 +227,16 @@ export default function HomeClient({ initialProducts }) {
                   <h3 className="font-bold text-lg mb-2 line-clamp-2 min-h-[3.5rem] text-slate-800 leading-snug group-hover:text-red-600 transition-colors">
                     {prod.name}
                   </h3>
-                  
-                  <div className="flex items-center gap-1 mb-4 text-orange-400">
-                    {[...Array(5)].map((_, i) => <Star key={i} size={12} className="fill-current" />)}
-                    <span className="text-[10px] text-slate-400 font-bold ml-1">(128 đánh giá)</span>
+
+                  <div className="flex flex-col gap-1.5 mb-4 bg-slate-50/80 border border-slate-100 rounded-xl px-3 py-2.5">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-600 font-medium">
+                      <Cpu size={13} className="text-slate-400 shrink-0" />
+                      <span className="truncate">{prod.cpu || 'Đang cập nhật'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] text-slate-600 font-medium">
+                      <HardDrive size={13} className="text-slate-400 shrink-0" />
+                      <span className="truncate">{prod.ram || '--'} / {prod.storage || '--'}</span>
+                    </div>
                   </div>
 
                   <div className="mt-auto pt-5 border-t border-slate-50 flex items-center justify-between">
@@ -218,7 +259,54 @@ export default function HomeClient({ initialProducts }) {
         </div>
       </section>
 
-      {/* 5. CTA CONSULTATION - Cinematic Look */}
+      {/* 6. BRAND PARTNERS STRIP */}
+      <section className="py-16 border-b border-slate-100">
+        <div className="container mx-auto px-[5%]">
+          <p className="text-center text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-10">
+            Thương hiệu chính hãng phân phối
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-6">
+            {PARTNER_BRANDS.map((brand) => (
+              <span
+                key={brand}
+                className="text-slate-300 hover:text-slate-900 transition-colors font-black text-lg md:text-xl tracking-tighter uppercase italic cursor-default"
+              >
+                {brand}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. TESTIMONIALS */}
+      <section className="py-24 bg-slate-50/50 border-b border-slate-100">
+        <div className="container mx-auto px-[5%]">
+          <div className="text-center max-w-xl mx-auto mb-16">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Star size={14} className="fill-red-500 text-red-500" />
+              <span className="text-red-600 font-black tracking-widest text-[10px] uppercase">Khách hàng nói gì</span>
+            </div>
+            <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black text-slate-900 tracking-tighter leading-none">
+              CẢM NHẬN TỪ <span className="text-red-600 italic">KHÁCH HÀNG</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {TESTIMONIALS.map((t, i) => (
+              <div key={i} className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col h-full">
+                <Quote size={28} className="text-red-100 mb-4 shrink-0" fill="currentColor" />
+                <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
+                <div className="pt-4 border-t border-slate-50">
+                  <p className="font-bold text-slate-900 text-sm">{t.name}</p>
+                  <p className="text-slate-400 text-xs font-medium">{t.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. CTA CONSULTATION - Cinematic Look */}
       <section className="container mx-auto px-[5%] py-24">
         <div className="relative bg-slate-950 rounded-[4rem] p-[clamp(2.5rem,8vw,5rem)] overflow-hidden shadow-2xl">
           {/* Background visuals */}

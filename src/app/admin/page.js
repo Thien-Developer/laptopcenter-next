@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '@/lib/supabase';
+import axios from 'axios';
 import { Search, RefreshCcw, Loader2, X, LayoutDashboard } from 'lucide-react';
 
 import Sidebar from './components/Sidebar';
@@ -28,23 +28,27 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       const [ordersRes, productsRes, usersRes] = await Promise.all([
-        supabase.from('orders').select('*').order('created_at', { ascending: false }),
-        supabase.from('products').select('*').order('created_at', { ascending: false }),
-        supabase.from('users').select('*')
+        axios.get('/api/orders'),
+        axios.get('/api/products'),
+        axios.get('/api/admin/users'),
       ]);
 
-      const rev = ordersRes.data?.reduce((acc, curr) => acc + (Number(curr.final_amount) || 0), 0) || 0;
+      const orders = ordersRes.data || [];
+      const products = productsRes.data || [];
+      const users = usersRes.data || [];
+
+      const rev = orders.reduce((acc, curr) => acc + (Number(curr.final_amount) || 0), 0);
 
       setData({
         stats: {
           totalRevenue: rev,
-          totalOrders: ordersRes.data?.length || 0,
-          totalUsers: usersRes.data?.length || 0,
-          totalProducts: productsRes.data?.length || 0
+          totalOrders: orders.length,
+          totalUsers: users.length,
+          totalProducts: products.length
         },
-        recentOrders: ordersRes.data || [],
-        products: productsRes.data || [],
-        users: usersRes.data || []
+        recentOrders: orders,
+        products,
+        users
       });
     } catch (error) {
       console.error("Lỗi đồng bộ:", error);

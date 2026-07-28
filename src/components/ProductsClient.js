@@ -64,9 +64,31 @@ const ProductCard = ({ p }) => {
   );
 };
 
+// Rút gọn danh sách số trang kiểu "1 ... 4 5 6 ... 13" để không tràn ngang khi có nhiều trang
+const getPaginationItems = (current, total) => {
+  const delta = 1;
+  const range = [];
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+      range.push(i);
+    }
+  }
+  const withDots = [];
+  let last = null;
+  range.forEach((i) => {
+    if (last !== null) {
+      if (i - last === 2) withDots.push(last + 1);
+      else if (i - last > 2) withDots.push('...');
+    }
+    withDots.push(i);
+    last = i;
+  });
+  return withDots;
+};
+
 // --- COMPONENT CHÍNH ---
-export default function ProductsClient({ initialProducts }) {
-  const [searchTerm, setSearchTerm] = useState('');
+export default function ProductsClient({ initialProducts, initialSearchQuery = '' }) {
+  const [searchTerm, setSearchTerm] = useState(initialSearchQuery);
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [sortBy, setSortBy] = useState('default');
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,8 +97,12 @@ export default function ProductsClient({ initialProducts }) {
   const brands = useMemo(() => ['All', ...new Set(initialProducts.map(p => p.brand))], [initialProducts]);
 
   const filteredData = useMemo(() => {
+    const q = searchTerm.toLowerCase().trim();
     let result = initialProducts.filter((p) => {
-      const matchSearch = (p.name || '').toLowerCase().includes(searchTerm.toLowerCase());
+      const matchSearch = !q ||
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.cpu || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q);
       const matchBrand = selectedBrand === 'All' || p.brand === selectedBrand;
       return matchSearch && matchBrand;
     });
@@ -147,42 +173,46 @@ export default function ProductsClient({ initialProducts }) {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-3 mt-20">
-                <button 
+              <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-20">
+                <button
                   disabled={currentPage === 1}
                   onClick={() => {
                     setCurrentPage(p => p - 1);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                   }}
-                  className="w-12 h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm"
+                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm shrink-0"
                 >
                   <ChevronLeft size={20} />
                 </button>
 
-                {[...Array(totalPages)].map((_, i) => (
-                  <button
-                    key={i + 1}
-                    onClick={() => {
-                      setCurrentPage(i + 1);
-                      window.scrollTo({ top: 0, behavior: 'instant' });
-                    }}
-                    className={`w-12 h-12 rounded-2xl font-bold transition-all ${
-                      currentPage === i + 1 
-                      ? 'bg-red-600 text-white shadow-xl shadow-red-200 scale-110' 
-                      : 'bg-white text-slate-600 border border-slate-200 hover:border-red-600'
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
+                {getPaginationItems(currentPage, totalPages).map((item, idx) =>
+                  item === '...' ? (
+                    <span key={`dots-${idx}`} className="w-6 text-center text-slate-300 font-bold shrink-0">···</span>
+                  ) : (
+                    <button
+                      key={item}
+                      onClick={() => {
+                        setCurrentPage(item);
+                        window.scrollTo({ top: 0, behavior: 'instant' });
+                      }}
+                      className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl font-bold transition-all shrink-0 ${
+                        currentPage === item
+                        ? 'bg-red-600 text-white shadow-xl shadow-red-200 scale-110'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-red-600'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
 
-                <button 
+                <button
                   disabled={currentPage === totalPages}
                   onClick={() => {
                     setCurrentPage(p => p + 1);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                   }}
-                  className="w-12 h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm"
+                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm shrink-0"
                 >
                   <ChevronRight size={20} />
                 </button>

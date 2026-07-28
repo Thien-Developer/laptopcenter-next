@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { supabase } from '@/lib/supabase';
-import { 
+import {
   User, Mail, Phone, MapPin, UserCircle, Save, Edit3, Lock,
   CheckCircle, AlertCircle, ShieldCheck, Users, ShoppingBag, 
   Package, Clock, CreditCard, Hash, Calendar, ChevronRight, Loader2
@@ -54,23 +53,8 @@ const Profile = () => {
     if (!userId) return;
     try {
       setOrdersLoading(true);
-      
-      // LƯU Ý: Nếu bảng của bạn tên cột là 'image' thay vì 'image_url', hãy đổi lại bên dưới
-      const { data, error } = await supabase
-        .from('orders')
-        .select(`
-          *,
-          order_items (
-            product_name,
-            quantity,
-            price
-          )
-        `) // Tạm thời bỏ image_url để hết lỗi
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setOrders(data || []);
+      const res = await axios.get('/api/orders');
+      setOrders(res.data || []);
     } catch (err) {
       console.error("Lỗi lấy đơn hàng:", err.message);
     } finally {
