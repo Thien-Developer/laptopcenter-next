@@ -1,12 +1,36 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ShoppingCart, ShieldCheck, Truck, Settings, Cpu,
-  Monitor, HardDrive, Weight, ArrowLeft,
-  CreditCard, Zap, Layers, Heart, X
+  ShoppingCart, ShieldCheck, Truck, Cpu,
+  Monitor, HardDrive, Weight, ChevronRight,
+  CreditCard, Zap, Layers, Heart, X, Star,
+  Settings2, BatteryFull, Laptop2, Plug, Award,
 } from 'lucide-react';
+
+const HIGHLIGHT_ICONS = {
+  'CPU': <Cpu size={20} />,
+  'Card đồ họa': <Zap size={20} />,
+  'RAM': <Layers size={20} />,
+  'Màn hình': <Monitor size={20} />,
+};
+const DEFAULT_HIGHLIGHT_ICON = <Settings2 size={20} />;
+
+// description được lưu dạng "### Heading\nĐoạn văn...\n\n### Heading2\n..."
+function parseDescription(text) {
+  if (!text) return [];
+  return text
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const match = block.match(/^###\s*(.+?)\n([\s\S]*)$/);
+      if (match) return { heading: match[1].trim(), body: match[2].trim() };
+      return { heading: null, body: block };
+    });
+}
 
 // ==========================================
 // COMPONENT: LOGIN MODAL (LAPTOPCENTER STYLE)
@@ -72,9 +96,9 @@ const LoginModal = ({ isOpen, onClose, router }) => {
 };
 
 // ==========================================
-// MAIN COMPONENT: PRODUCT DETAIL (client, nhận product đã fetch sẵn từ Server Component)
+// MAIN COMPONENT: PRODUCT DETAIL
 // ==========================================
-const ProductDetailClient = ({ product }) => {
+const ProductDetailClient = ({ product, relatedProducts = [] }) => {
   const router = useRouter();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
@@ -83,9 +107,24 @@ const ProductDetailClient = ({ product }) => {
   }, []);
 
   const basePrice = Number(product?.price) || 0;
+  const descriptionSections = parseDescription(product.description);
+  const highlightSpecs = Array.isArray(product.highlight_specs) ? product.highlight_specs : [];
+
+  const specRows = [
+    { label: 'CPU', value: product.cpu, icon: <Cpu size={16} /> },
+    { label: 'RAM', value: product.ram, icon: <Layers size={16} /> },
+    { label: 'Ổ cứng', value: product.storage, icon: <HardDrive size={16} /> },
+    { label: 'Card đồ họa', value: product.vga, icon: <Zap size={16} /> },
+    { label: 'Màn hình', value: product.screen, icon: <Monitor size={16} /> },
+    { label: 'Pin', value: product.battery, icon: <BatteryFull size={16} /> },
+    { label: 'Hệ điều hành', value: product.os, icon: <Laptop2 size={16} /> },
+    { label: 'Trọng lượng', value: product.weight_size, icon: <Weight size={16} /> },
+    { label: 'Cổng kết nối', value: product.ports, icon: <Plug size={16} /> },
+    { label: 'Bảo hành', value: `${product.warranty_months || 12} tháng`, icon: <Award size={16} /> },
+  ];
 
   // ==========================================
-  // HÀM ĐỒNG BỘ GIỎ HÀNG (QUAN TRỌNG)
+  // HÀM ĐỒNG BỘ GIỎ HÀNG
   // ==========================================
   const syncCartToHeader = (item) => {
     const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
@@ -134,15 +173,21 @@ const ProductDetailClient = ({ product }) => {
 
   return (
     <div className="bg-[#fcfcfd] min-h-screen pb-20 font-sans text-slate-900 antialiased">
-      {/* Breadcrumb & Navigation */}
-      <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-6">
-        <button onClick={() => router.back()} className="group flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-colors font-bold text-xs uppercase tracking-widest">
-          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Quay lại
-        </button>
-      </div>
+      {/* BREADCRUMB */}
+      <nav className="max-w-[1400px] mx-auto px-4 md:px-8 pt-6 flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wide overflow-x-auto whitespace-nowrap">
+        <Link href="/" className="hover:text-red-600 transition-colors shrink-0">Trang chủ</Link>
+        <ChevronRight size={12} className="shrink-0" />
+        <Link href="/products" className="hover:text-red-600 transition-colors shrink-0">Laptop</Link>
+        <ChevronRight size={12} className="shrink-0" />
+        <Link href={{ pathname: '/products', query: { brand: product.brand } }} className="hover:text-red-600 transition-colors shrink-0">
+          {product.brand}
+        </Link>
+        <ChevronRight size={12} className="shrink-0" />
+        <span className="text-slate-600 normal-case truncate">{product.name}</span>
+      </nav>
 
       <main className="max-w-[1400px] mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mt-6">
 
           {/* CỘT TRÁI: HÌNH ẢNH */}
           <div className="lg:col-span-7 xl:col-span-7">
@@ -176,6 +221,31 @@ const ProductDetailClient = ({ product }) => {
                   {product.name}
                 </h1>
 
+                {/* Trạng thái đánh giá - trung thực, chưa có bảng reviews thật */}
+                <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex gap-0.5">
+                    {[...Array(5)].map((_, i) => <Star key={i} size={14} />)}
+                  </div>
+                  <span className="text-xs font-bold text-slate-400">Chưa có đánh giá</span>
+                </div>
+
+                {/* BADGE THÔNG SỐ NỔI BẬT */}
+                {highlightSpecs.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3">
+                    {highlightSpecs.map((spec, i) => (
+                      <div key={i} className="flex items-center gap-3 p-3.5 bg-white border border-slate-100 rounded-2xl shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                          {HIGHLIGHT_ICONS[spec.label] || DEFAULT_HIGHLIGHT_ICON}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{spec.label}</p>
+                          <p className="text-xs font-bold text-slate-800 truncate">{spec.value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="p-6 md:p-8 bg-white border border-slate-100 rounded-[2rem] shadow-sm space-y-2">
                   <div className="flex items-baseline gap-4 flex-wrap">
                     <span className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">
@@ -203,7 +273,7 @@ const ProductDetailClient = ({ product }) => {
                   </div>
                   <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                     <ShieldCheck size={20} className="text-slate-400" />
-                    <span className="text-[10px] font-bold text-slate-500 uppercase leading-tight">Bảo hành<br/>24 tháng</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase leading-tight">Bảo hành<br/>{product.warranty_months || 12} tháng</span>
                   </div>
                 </div>
 
@@ -242,31 +312,54 @@ const ProductDetailClient = ({ product }) => {
           </div>
         </div>
 
-        {/* THÔNG SỐ KỸ THUẬT */}
+        {/* THÔNG SỐ KỸ THUẬT + MÔ TẢ */}
         <div className="mt-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 border-t border-slate-100 pt-20">
-          <div className="lg:col-span-8 space-y-16">
+          <div className="lg:col-span-8 space-y-20">
+            {/* BẢNG THÔNG SỐ KỸ THUẬT */}
             <section>
               <h2 className="text-2xl font-black text-slate-900 mb-10 flex items-center gap-4 uppercase tracking-tighter">
-                <Settings size={28} className="text-red-600" /> Cấu hình chi tiết
+                <Settings2 size={28} className="text-red-600" /> Thông số kỹ thuật
               </h2>
 
-              <div className="bg-white border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-sm divide-y divide-slate-50">
-                <SpecGroup title="Vi xử lý & Hiệu năng">
-                  <SpecRow label="CPU" value={product.cpu} detail={product.cpu_detail} icon={<Cpu size={18}/>} />
-                  <SpecRow label="Đồ họa (GPU)" value={product.vga} detail={product.vga_detail} icon={<Zap size={18}/>} />
-                </SpecGroup>
-
-                <SpecGroup title="Lưu trữ & Đa nhiệm">
-                  <SpecRow label="Bộ nhớ RAM" value={product.ram} detail={product.ram_detail} icon={<Layers size={18}/>} />
-                  <SpecRow label="Ổ cứng (SSD/HDD)" value={product.storage} detail={product.storage_detail} icon={<HardDrive size={18}/>} />
-                </SpecGroup>
-
-                <SpecGroup title="Thông số khác">
-                  <SpecRow label="Màn hình" value={product.screen} detail={product.screen_detail} icon={<Monitor size={18}/>} />
-                  <SpecRow label="Trọng lượng" value={product.weight_size} icon={<Weight size={18}/>} />
-                </SpecGroup>
+              <div className="bg-white border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-sm">
+                <table className="w-full text-left border-collapse">
+                  <tbody>
+                    {specRows.map((row, i) => (
+                      <tr key={row.label} className={i % 2 === 1 ? 'bg-slate-50/60' : ''}>
+                        <th scope="row" className="w-2/5 md:w-1/3 px-6 md:px-8 py-4 align-top">
+                          <div className="flex items-center gap-3 text-slate-500">
+                            <span className="text-slate-400 shrink-0">{row.icon}</span>
+                            <span className="text-xs font-black uppercase tracking-widest">{row.label}</span>
+                          </div>
+                        </th>
+                        <td className="px-6 md:px-8 py-4 text-sm font-bold text-slate-800">
+                          {row.value || 'Theo tiêu chuẩn'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
+
+            {/* MÔ TẢ SẢN PHẨM */}
+            {descriptionSections.length > 0 && (
+              <section>
+                <h2 className="text-2xl font-black text-slate-900 mb-10 uppercase tracking-tighter">
+                  Mô tả sản phẩm
+                </h2>
+                <div className="bg-white border border-slate-100 rounded-[2.5rem] shadow-sm p-8 md:p-10 space-y-8">
+                  {descriptionSections.map((section, i) => (
+                    <div key={i}>
+                      {section.heading && (
+                        <h3 className="text-sm font-black text-red-600 uppercase tracking-widest mb-3">{section.heading}</h3>
+                      )}
+                      <p className="text-sm text-slate-600 leading-relaxed">{section.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* SIDEBAR VOUCHER */}
@@ -286,6 +379,35 @@ const ProductDetailClient = ({ product }) => {
             </div>
           </aside>
         </div>
+
+        {/* SẢN PHẨM TƯƠNG TỰ */}
+        {relatedProducts.length > 0 && (
+          <section className="mt-24 pt-20 border-t border-slate-100">
+            <h2 className="text-2xl font-black text-slate-900 mb-10 uppercase tracking-tighter">
+              Sản phẩm tương tự
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+              {relatedProducts.map((rp) => (
+                <Link
+                  key={rp.id}
+                  href={`/products/${rp.id}`}
+                  className="group bg-white border border-slate-100 rounded-[1.75rem] p-4 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                >
+                  <div className="aspect-square mb-3 rounded-2xl bg-slate-50 flex items-center justify-center p-3 overflow-hidden">
+                    <img
+                      src={rp.display_image}
+                      alt={rp.name}
+                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <span className="text-[9px] uppercase text-red-600 font-bold tracking-widest">{rp.brand}</span>
+                  <h3 className="text-xs font-bold text-slate-800 line-clamp-2 min-h-[2rem] leading-snug mt-1 mb-2">{rp.name}</h3>
+                  <p className="text-red-600 font-black text-sm">{Number(rp.price).toLocaleString()}₫</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       {/* LOGIN POPUP */}
@@ -297,33 +419,6 @@ const ProductDetailClient = ({ product }) => {
     </div>
   );
 };
-
-// ==========================================
-// SUB-COMPONENTS
-// ==========================================
-const SpecGroup = ({ title, children }) => (
-  <div className="flex flex-col">
-    <div className="bg-slate-50/50 px-8 py-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50">
-      {title}
-    </div>
-    {children}
-  </div>
-);
-
-const SpecRow = ({ label, value, detail, icon }) => (
-  <div className="group flex flex-col md:flex-row md:items-center py-6 px-8 hover:bg-slate-50/80 transition-colors">
-    <div className="md:w-1/3 flex items-center gap-4 mb-2 md:mb-0">
-      <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 group-hover:text-red-600 group-hover:border-red-100 transition-all">
-        {icon}
-      </div>
-      <span className="text-xs font-black text-slate-500 uppercase tracking-widest">{label}</span>
-    </div>
-    <div className="md:w-2/3 md:pl-8">
-      <div className="text-sm font-bold text-slate-800 leading-tight">{value || 'Theo tiêu chuẩn'}</div>
-      {detail && <div className="text-[11px] font-medium text-slate-400 mt-1 italic">{detail}</div>}
-    </div>
-  </div>
-);
 
 const VoucherCard = ({ code, title, desc }) => (
   <div className="p-6 rounded-[2rem] border-2 border-slate-100 bg-white relative overflow-hidden">
