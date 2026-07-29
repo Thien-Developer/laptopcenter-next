@@ -1,11 +1,12 @@
 'use client';
 import React, { useState, useMemo, useRef, memo } from 'react';
-import { 
-  Plus, Edit, Trash2, Search, Printer, 
+import {
+  Plus, Edit, Trash2, Search, Printer,
   X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Battery, Shield, Settings2,
-  LayoutDashboard, Package, Tag, Layers, Info, History, 
-  Eye, Flame, CheckCircle2, AlertCircle, Monitor, Laptop, ExternalLink, RefreshCw
+  LayoutDashboard, Package, Tag, Layers, Info, History,
+  Eye, Flame, CheckCircle2, AlertCircle, Monitor, Laptop, ExternalLink, RefreshCw,
+  Sparkles, ScanEye, Zap
 } from 'lucide-react';
 
 // --- CONFIG OPTIONS ---
@@ -269,12 +270,68 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
     cpu: '', ram: '16GB', storage: '512GB SSD', vga: '', screen: '',
     battery: '60Wh', os: 'Windows 11', weight_size: '', ports: '',
     price: 0, old_price: 0, stock_quantity: 1,
-    image_main: '', description: '', is_featured: 0, status: 1
+    image_main: '', description: '', short_description: '', is_featured: 0, status: 1
   });
   const [isUploading, setIsUploading] = useState(false);
+  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
+  const [isReadingImage, setIsReadingImage] = useState(false);
   const fileInputRef = useRef(null);
+  const aiImageInputRef = useRef(null);
 
   const handleUpdateField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
+
+  const handleGenerateDescription = async () => {
+    if (!formData.name?.trim()) {
+      alert('Vui lòng nhập tên sản phẩm trước khi tạo mô tả bằng AI.');
+      return;
+    }
+    setIsGeneratingDesc(true);
+    try {
+      const res = await fetch('/api/admin/ai/generate-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name, brand: formData.brand, category_name: formData.category_name,
+          cpu: formData.cpu, ram: formData.ram, storage: formData.storage, vga: formData.vga,
+          screen: formData.screen, battery: formData.battery, os: formData.os,
+          weight_size: formData.weight_size, ports: formData.ports,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi tạo mô tả');
+      setFormData(prev => ({ ...prev, description: result.description, short_description: result.short_description }));
+    } catch (err) { alert('Lỗi AI: ' + err.message); }
+    finally { setIsGeneratingDesc(false); }
+  };
+
+  const handleReadImageWithAI = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setIsReadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/ai/extract-from-image', { method: 'POST', body: fd });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi đọc ảnh bằng AI');
+
+      // Chỉ điền vào các trường đang trống, không ghi đè dữ liệu admin đã nhập
+      setFormData(prev => ({
+        ...prev,
+        name: prev.name || result.name || prev.name,
+        brand: result.brand && OPTIONS.brands.includes(result.brand) ? result.brand : prev.brand,
+        cpu: prev.cpu || result.cpu || prev.cpu,
+        ram: prev.ram, // giữ nguyên select RAM, không auto-đổi dropdown
+      }));
+      if (result.description) {
+        alert('AI mô tả ảnh: ' + result.description + (result.cpu || result.ram || result.name ? '\n\nĐã tự điền các trường nhận diện được (nếu đang trống). Vui lòng kiểm tra lại.' : '\n\n(Không đọc được thông số cụ thể từ ảnh, chỉ có mô tả chung.)'));
+      }
+    } catch (err) { alert('Lỗi AI: ' + err.message); }
+    finally {
+      setIsReadingImage(false);
+      if (aiImageInputRef.current) aiImageInputRef.current.value = '';
+    }
+  };
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -334,6 +391,18 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
                 {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" size={32} /></div>}
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
               </div>
+
+              <button
+                type="button"
+                onClick={() => !isReadingImage && aiImageInputRef.current.click()}
+                disabled={isReadingImage}
+                className="w-full flex items-center justify-center gap-2 py-3 bg-purple-50 text-purple-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-purple-100 transition-all disabled:opacity-50"
+              >
+                {isReadingImage ? <Loader2 size={16} className="animate-spin" /> : <ScanEye size={16} />}
+                {isReadingImage ? 'AI đang đọc ảnh...' : 'Đọc thông tin từ ảnh (AI)'}
+              </button>
+              <input type="file" ref={aiImageInputRef} onChange={handleReadImageWithAI} className="hidden" accept="image/jpeg,image/png,image/webp" />
+
               <InputField icon={Tag} label="Giá bán (VND)" name="price" type="number" value={formData.price} onChange={handleUpdateField} required />
               <div className="grid grid-cols-2 gap-4">
                 <InputField icon={Package} label="Số lượng" name="stock_quantity" type="number" value={formData.stock_quantity} onChange={handleUpdateField} required />
@@ -351,6 +420,7 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
             </div>
             <div className="space-y-6">
               <InputField label="CPU chi tiết" name="cpu" placeholder="i9-13980HX" value={formData.cpu} onChange={handleUpdateField} />
+              <InputField icon={Zap} label="Card đồ họa (VGA)" name="vga" placeholder="RTX 4060 8GB" value={formData.vga} onChange={handleUpdateField} />
               <InputField label="Màn hình" name="screen" placeholder="16 inch 240Hz" value={formData.screen} onChange={handleUpdateField} />
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -370,6 +440,34 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
               </div>
             </div>
           </div>
+
+          <div className="space-y-4 pt-6 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider ml-2">Mô tả sản phẩm</label>
+              <button
+                type="button"
+                onClick={handleGenerateDescription}
+                disabled={isGeneratingDesc}
+                className="flex items-center gap-2 px-4 py-2 bg-purple-50 text-purple-700 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-purple-100 transition-all disabled:opacity-50"
+              >
+                {isGeneratingDesc ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                {isGeneratingDesc ? 'AI đang viết...' : 'Tạo mô tả bằng AI'}
+              </button>
+            </div>
+            <input
+              className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
+              placeholder="Mô tả ngắn (1-2 câu, dùng cho card sản phẩm)"
+              value={formData.short_description || ''}
+              onChange={(e) => handleUpdateField('short_description', e.target.value)}
+            />
+            <textarea
+              className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-medium text-sm min-h-[180px] resize-y"
+              placeholder="Mô tả chi tiết (có thể dùng ### Tiêu đề phụ để tách đoạn, ví dụ: ### Hiệu năng xử lý)"
+              value={formData.description || ''}
+              onChange={(e) => handleUpdateField('description', e.target.value)}
+            />
+          </div>
+
           <div className="flex gap-4 pt-6 border-t border-slate-100">
              <button type="button" onClick={onClose} className="flex-1 py-5 bg-slate-100 text-slate-500 rounded-[28px] font-black uppercase text-xs">Hủy</button>
              <button type="submit" disabled={isUploading} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-red-600 shadow-xl transition-all">
