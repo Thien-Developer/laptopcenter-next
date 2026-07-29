@@ -19,7 +19,14 @@ async function getProduct(id) {
     .single();
 
   if (error || !data) return null;
-  return withDisplayImage(data);
+
+  const { data: galleryRows } = await supabase
+    .from('product_images')
+    .select('image_url')
+    .eq('product_id', id)
+    .order('sort_order', { ascending: true });
+
+  return { ...withDisplayImage(data), gallery: (galleryRows || []).map((r) => r.image_url) };
 }
 
 async function getRelatedProducts(product) {

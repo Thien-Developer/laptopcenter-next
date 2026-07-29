@@ -1,13 +1,14 @@
 'use client';
-import React, { useState, useMemo, useRef, memo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, memo } from 'react';
 import {
   Plus, Edit, Trash2, Search, Printer,
   X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Battery, Shield, Settings2,
   LayoutDashboard, Package, Tag, Layers, Info, History,
   Eye, Flame, CheckCircle2, AlertCircle, Monitor, Laptop, ExternalLink, RefreshCw,
-  Sparkles, ScanEye, Zap
+  Sparkles, ScanEye, Zap, Images
 } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 // --- CONFIG OPTIONS ---
 const OPTIONS = {
@@ -275,10 +276,67 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isReadingImage, setIsReadingImage] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const fileInputRef = useRef(null);
   const aiImageInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
+
+  // Nạp ảnh phụ hiện có khi mở form sửa sản phẩm
+  useEffect(() => {
+    if (product?.id) {
+      supabase
+        .from('product_images')
+        .select('image_url')
+        .eq('product_id', product.id)
+        .order('sort_order', { ascending: true })
+        .then(({ data }) => setGalleryImages((data || []).map((r) => r.image_url)));
+    }
+  }, [product?.id]);
 
   const handleUpdateField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
+
+  const handleGalleryFileChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const remaining = 4 - galleryImages.length;
+    if (remaining <= 0) {
+      alert('Đã đủ 4 ảnh phụ, xoá bớt trước khi thêm ảnh mới.');
+      return;
+    }
+    setIsUploadingGallery(true);
+    try {
+      const filesToUpload = files.slice(0, remaining);
+      const uploadedUrls = [];
+      for (const file of filesToUpload) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || 'Lỗi tải ảnh phụ');
+        uploadedUrls.push(result.publicUrl);
+      }
+      setGalleryImages((prev) => [...prev, ...uploadedUrls]);
+    } catch (err) { alert('Lỗi: ' + err.message); }
+    finally {
+      setIsUploadingGallery(false);
+      if (galleryInputRef.current) galleryInputRef.current.value = '';
+    }
+  };
+
+  const removeGalleryImage = (index) => {
+    setGalleryImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const moveGalleryImage = (index, direction) => {
+    setGalleryImages((prev) => {
+      const next = [...prev];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
 
   const handleGenerateDescription = async () => {
     if (!formData.name?.trim()) {
@@ -370,6 +428,13 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
       const finalProduct = await res.json();
       if (!res.ok) throw new Error(finalProduct.message || 'Lỗi lưu sản phẩm');
 
+      // Lưu ảnh phụ sau khi đã có id sản phẩm (tạo mới hoặc cập nhật)
+      await fetch(`/api/admin/products/${finalProduct.id}/images`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ images: galleryImages }),
+      });
+
       onSuccess(finalProduct, !product);
       onClose();
     } catch (err) { alert('Lỗi: ' + err.message); }
@@ -439,6 +504,59 @@ const ProductFormModal = ({ product, onClose, onSuccess }) => {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="space-y-4 pt-6 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider ml-2 flex items-center gap-2">
+                <Images size={14} /> Ảnh phụ (tối đa 4 ảnh)
+              </label>
+              <button
+                type="button"
+                onClick={() => !isUploadingGallery && galleryImages.length < 4 && galleryInputRef.current.click()}
+                disabled={isUploadingGallery || galleryImages.length >= 4}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-slate-200 transition-all disabled:opacity-50"
+              >
+                {isUploadingGallery ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                {isUploadingGallery ? 'Đang tải...' : `Thêm ảnh (${galleryImages.length}/4)`}
+              </button>
+              <input type="file" ref={galleryInputRef} onChange={handleGalleryFileChange} className="hidden" accept="image/*" multiple />
+            </div>
+
+            {galleryImages.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {galleryImages.map((url, idx) => (
+                  <div key={url + idx} className="relative aspect-square bg-slate-50 rounded-2xl border border-slate-100 p-2 group">
+                    <img src={url} alt={`Ảnh phụ ${idx + 1}`} className="w-full h-full object-contain" />
+                    <button
+                      type="button"
+                      onClick={() => removeGalleryImage(idx)}
+                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X size={14} />
+                    </button>
+                    <div className="absolute bottom-1.5 left-1.5 right-1.5 flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => moveGalleryImage(idx, -1)}
+                        disabled={idx === 0}
+                        className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                      >
+                        <ChevronLeft size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveGalleryImage(idx, 1)}
+                        disabled={idx === galleryImages.length - 1}
+                        className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                      >
+                        <ChevronRight size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-4 pt-6 border-t border-slate-100">

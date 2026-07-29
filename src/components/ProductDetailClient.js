@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import ProductCard from '@/components/common/ProductCard';
 import {
   ShoppingCart, ShieldCheck, Truck, Cpu,
-  Monitor, HardDrive, Weight, ChevronRight,
+  Monitor, HardDrive, Weight, ChevronRight, ChevronLeft,
   CreditCard, Zap, Layers, Heart, X, Star,
   Settings2, BatteryFull, Laptop2, Plug, Award,
 } from 'lucide-react';
@@ -111,6 +111,14 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
   const descriptionSections = parseDescription(product.description);
   const highlightSpecs = Array.isArray(product.highlight_specs) ? product.highlight_specs : [];
 
+  // Gallery: ảnh chính + tối đa 4 ảnh phụ (bảng product_images)
+  const allImages = [product.display_image, ...(Array.isArray(product.gallery) ? product.gallery : [])]
+    .filter((url, idx, arr) => url && arr.indexOf(url) === idx);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const activeImage = allImages[activeImageIndex] || product.display_image;
+  const showGalleryNav = allImages.length > 1;
+  const goToImage = (idx) => setActiveImageIndex(((idx % allImages.length) + allImages.length) % allImages.length);
+
   const specRows = [
     { label: 'CPU', value: product.cpu, icon: <Cpu size={16} /> },
     { label: 'RAM', value: product.ram, icon: <Layers size={16} /> },
@@ -195,7 +203,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
             <div className="sticky top-10 space-y-4">
               <div className="relative aspect-square md:aspect-[4/3] bg-white border border-slate-100 rounded-[2.5rem] p-8 md:p-12 flex items-center justify-center overflow-hidden shadow-sm">
                 <img
-                  src={product.display_image}
+                  src={activeImage}
                   alt={product.name}
                   className="w-full h-full object-contain hover:scale-105 transition-transform duration-700 ease-out"
                   onError={(e) => { e.target.src = '/no-image.png'; }}
@@ -205,7 +213,47 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                     Hot Pick
                   </span>
                 )}
+
+                {/* Mũi tên chuyển ảnh - chủ yếu dùng trên mobile khi không có chỗ cho thumbnail */}
+                {showGalleryNav && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => goToImage(activeImageIndex - 1)}
+                      aria-label="Ảnh trước"
+                      className="md:hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md flex items-center justify-center text-slate-700 active:scale-90 transition-transform"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToImage(activeImageIndex + 1)}
+                      aria-label="Ảnh tiếp theo"
+                      className="md:hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow-md flex items-center justify-center text-slate-700 active:scale-90 transition-transform"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </>
+                )}
               </div>
+
+              {/* Dải thumbnail - ẩn trên mobile (đã có mũi tên), hiện từ sm trở lên */}
+              {showGalleryNav && (
+                <div className="hidden sm:flex gap-3 overflow-x-auto pb-1">
+                  {allImages.map((img, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      onClick={() => goToImage(idx)}
+                      className={`shrink-0 w-20 h-20 rounded-2xl border-2 bg-white p-2 flex items-center justify-center transition-all ${
+                        idx === activeImageIndex ? 'border-red-600 shadow-md' : 'border-slate-100 hover:border-slate-300'
+                      }`}
+                    >
+                      <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
