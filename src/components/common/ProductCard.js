@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { Cpu, HardDrive } from 'lucide-react';
 
-// Card sản phẩm dùng chung cho /products, trang chủ (Sản phẩm nổi bật) và
-// "Sản phẩm tương tự" ở trang chi tiết — đảm bảo đồng bộ 1 kiểu trên toàn site.
+// Component DUY NHẤT render card sản phẩm cho toàn site — trang chủ
+// (Sản phẩm nổi bật, Flash Sale), /products, và "Sản phẩm tương tự" ở
+// trang chi tiết. Không được tự viết card riêng ở nơi khác.
 export default function ProductCard({ product }) {
   const price = Number(product.price) || 0;
   const oldPrice = Number(product.old_price) || 0;
@@ -15,48 +15,36 @@ export default function ProductCard({ product }) {
     <Link
       href={`/products/${product.id}`}
       prefetch={true}
-      className="group bg-white rounded-[1.75rem] border border-slate-100 p-4 flex flex-col h-full shadow-sm hover:shadow-xl hover:shadow-slate-200/60 hover:-translate-y-1 transition-all duration-300"
+      className="group flex flex-col h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
     >
-      <div className="relative aspect-square rounded-2xl bg-slate-50 mb-4 overflow-hidden flex items-center justify-center p-5">
+      {/* Ảnh: tỷ lệ 4:3 cố định, cover, không khoảng trống với phần info bên dưới */}
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
         <img
           src={product.display_image}
           alt={product.name}
           loading="lazy"
-          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {hasDiscount && (
-          <span className="absolute top-2.5 left-2.5 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-md shadow-red-600/20">
+          <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
             -{percentOff}%
           </span>
         )}
       </div>
 
-      <span className="text-[10px] uppercase text-red-600 font-bold tracking-widest">{product.brand}</span>
-      <h3 className="text-sm font-bold text-slate-800 mt-1 mb-2 line-clamp-2 min-h-[2.5rem] leading-snug group-hover:text-red-600 transition-colors">
-        {product.name}
-      </h3>
+      {/* Thông tin: padding đều 4 phía */}
+      <div className="flex flex-col flex-1 p-4">
+        <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wide">{product.brand}</span>
+        <h3 className="text-sm font-semibold text-slate-900 mt-1 line-clamp-2 min-h-[2.6rem] leading-snug group-hover:text-red-600 transition-colors">
+          {product.name}
+        </h3>
 
-      {(product.cpu || product.ram) && (
-        <div className="flex flex-col gap-1 mb-3 text-[11px] text-slate-500">
-          {product.cpu && (
-            <div className="flex items-center gap-1.5 truncate">
-              <Cpu size={12} className="text-slate-400 shrink-0" /> <span className="truncate">{product.cpu}</span>
-            </div>
-          )}
-          {product.ram && (
-            <div className="flex items-center gap-1.5 truncate">
-              <HardDrive size={12} className="text-slate-400 shrink-0" />
-              <span className="truncate">{product.ram}{product.storage ? ` / ${product.storage}` : ''}</span>
-            </div>
+        <div className="mt-auto pt-3 flex items-baseline gap-2">
+          <span className="text-red-600 font-bold text-lg leading-none">{price.toLocaleString()}₫</span>
+          {hasDiscount && (
+            <span className="text-slate-400 text-xs line-through">{oldPrice.toLocaleString()}₫</span>
           )}
         </div>
-      )}
-
-      <div className="mt-auto pt-2">
-        <p className="text-red-600 font-black text-lg leading-none">{price.toLocaleString()}₫</p>
-        {hasDiscount && (
-          <p className="text-slate-300 text-[10px] line-through font-bold mt-1">{oldPrice.toLocaleString()}₫</p>
-        )}
       </div>
     </Link>
   );

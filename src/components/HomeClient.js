@@ -156,13 +156,6 @@ const CATEGORIES = [
 export default function HomeClient({ initialProducts, flashSaleProducts = [] }) {
   const countdown = useCountdown(8);
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND'
-    }).format(price || 0);
-  };
-
   return (
     <main className="bg-white min-h-screen font-sans antialiased text-slate-900 selection:bg-red-100 selection:text-red-600">
 
@@ -228,7 +221,7 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
 
       {/* 4. FLASH SALE */}
       {flashSaleProducts.length > 0 && (
-        <section className="bg-slate-950 py-20 relative overflow-hidden">
+        <section className="bg-slate-950 py-24 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-red-600/10 to-transparent pointer-events-none"></div>
           <div className="container mx-auto px-[5%] relative z-10">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
@@ -253,27 +246,10 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-              {flashSaleProducts.map((prod) => {
-                const percentOff = Math.round((1 - Number(prod.price) / Number(prod.old_price)) * 100);
-                return (
-                  <Link
-                    key={prod.id}
-                    href={`/products/${prod.id}`}
-                    className="group bg-white rounded-[1.75rem] p-4 flex flex-col hover:-translate-y-1 transition-all duration-300"
-                  >
-                    <div className="relative aspect-square mb-4 rounded-2xl bg-slate-50 flex items-center justify-center p-4 overflow-hidden">
-                      <img src={prod.display_image} alt={prod.name} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500" />
-                      <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded-lg">-{percentOff}%</span>
-                    </div>
-                    <h3 className="text-xs font-bold text-slate-800 line-clamp-2 min-h-[2.2rem] leading-snug mb-2">{prod.name}</h3>
-                    <div className="mt-auto">
-                      <p className="text-red-600 font-black text-sm leading-none">{formatPrice(prod.price)}</p>
-                      <p className="text-slate-300 text-[10px] line-through font-bold mt-1">{formatPrice(prod.old_price)}</p>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {flashSaleProducts.map((prod) => (
+                <ProductCard key={prod.id} product={prod} />
+              ))}
             </div>
           </div>
         </section>
@@ -301,7 +277,7 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {initialProducts.map(prod => (
               <ProductCard key={prod.id} product={prod} />
             ))}

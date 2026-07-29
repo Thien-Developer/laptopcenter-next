@@ -435,7 +435,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
             <h2 className="text-2xl font-black text-slate-900 mb-10 uppercase tracking-tighter">
               Sản phẩm tương tự
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map((rp) => (
                 <ProductCard key={rp.id} product={rp} />
               ))}
