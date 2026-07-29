@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, Loader2 } from 'lucide-react';
 
 const CONTACT_INFO = [
-  { icon: <MapPin />, title: "Địa chỉ", desc: "123 Đường Ba Tháng Hai, Quận 10, TP. Hồ Chí Minh" },
+  { icon: <MapPin />, title: "Địa chỉ", desc: "230 Lê Hồng Phong, Cần Thơ" },
   { icon: <Phone />, title: "Hotline", desc: "1900 8198" },
   { icon: <Mail />, title: "Email", desc: "support@laptopcenter.vn" },
   { icon: <Clock />, title: "Giờ làm việc", desc: "8:00 - 21:00, tất cả các ngày trong tuần" },

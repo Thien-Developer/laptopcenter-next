@@ -108,6 +108,9 @@ export default function AboutPage() {
           >
             <Award size={18} /> Liên hệ tư vấn
           </a>
+          <p className="text-slate-500 text-xs mt-8 relative z-10">
+            Showroom: 230 Lê Hồng Phong, Cần Thơ
+          </p>
         </div>
       </section>
     </div>

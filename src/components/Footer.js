@@ -47,7 +47,7 @@ const Footer = () => {
             <div style={contactWrapper}>
               <div style={contactItem}>
                 <MapPin style={redIcon} size={18} />
-                <span style={contactText}>123 Đường Ba Tháng Hai, Quận 10, TP. Hồ Chí Minh</span>
+                <span style={contactText}>230 Lê Hồng Phong, Cần Thơ</span>
               </div>
               <div style={contactItem}>
                 <Phone style={redIcon} size={18} />
