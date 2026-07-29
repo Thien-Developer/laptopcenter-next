@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
-import { Search, RefreshCcw, Loader2, X, LayoutDashboard } from 'lucide-react';
+import { Search, RefreshCcw, Loader2, X, LayoutDashboard, Menu } from 'lucide-react';
 
 import Sidebar from './components/Sidebar';
 import DashboardContent from './components/DashboardContent';
@@ -14,6 +14,7 @@ import OrderManager from './components/OrderManager';
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState(''); 
   
@@ -72,20 +73,29 @@ const AdminDashboard = () => {
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans">
-      <Sidebar 
-        isSidebarOpen={isSidebarOpen} 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
+      <Sidebar
+        isSidebarOpen={isSidebarOpen}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'ml-[280px]' : 'ml-[80px]'} p-8`}>
-        
+      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'lg:ml-[280px]' : 'lg:ml-[80px]'} p-4 md:p-8`}>
+
         {/* Header Section */}
-        <header className="flex justify-between items-center mb-10">
-          <div className="flex items-center gap-8">
+        <header className="flex justify-between items-center mb-6 md:mb-10 gap-3">
+          <div className="flex items-center gap-3 md:gap-8 min-w-0">
+            <button
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Mở menu"
+              className="lg:hidden shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
+            >
+              <Menu size={20} />
+            </button>
             {/* Ô tìm kiếm chỉ hiển thị khi ở tab Dashboard */}
             {activeTab === 'dashboard' ? (
-              <div className="relative w-96 group">
+              <div className="relative w-full max-w-96 group">
                 <Search className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${searchTerm ? 'text-red-600' : 'text-gray-400'}`} size={18} />
                 <input 
                   type="text" 
