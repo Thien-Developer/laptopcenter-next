@@ -81,7 +81,7 @@ const AdminDashboard = () => {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'lg:ml-[280px]' : 'lg:ml-[80px]'} p-4 md:p-8`}>
+      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'md:ml-[280px]' : 'md:ml-[80px]'} p-4 md:p-8`}>
 
         {/* Header Section */}
         <header className="flex justify-between items-center mb-6 md:mb-10 gap-3">
@@ -89,7 +89,7 @@ const AdminDashboard = () => {
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Mở menu"
-              className="lg:hidden shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
+              className="md:hidden shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
             >
               <Menu size={20} />
             </button>

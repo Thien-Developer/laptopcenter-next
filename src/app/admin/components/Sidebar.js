@@ -17,10 +17,10 @@ const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onClose
 
   return (
     <>
-      {/* Overlay cho drawer trên tablet/mobile */}
+      {/* Overlay cho drawer - CHỈ dưới 768px (mobile thật), không phải tablet */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={onCloseMobile}
         />
       )}
@@ -28,12 +28,12 @@ const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onClose
       <motion.aside
         animate={{ width: isSidebarOpen ? '280px' : '80px' }}
         className={`fixed left-0 top-0 h-full bg-[#1A1A1A] text-white z-50 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out
-          ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+          ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
       >
         <button
           onClick={onCloseMobile}
           aria-label="Đóng menu"
-          className="lg:hidden absolute top-5 right-5 text-white/50 hover:text-white transition-colors"
+          className="md:hidden absolute top-5 right-5 text-white/50 hover:text-white transition-colors"
         >
           <X size={20} />
         </button>
