@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import ProductCard from '@/components/common/ProductCard';
 import {
   ShoppingCart, ShieldCheck, Truck, Cpu,
   Monitor, HardDrive, Weight, ChevronRight,
@@ -388,22 +389,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
               {relatedProducts.map((rp) => (
-                <Link
-                  key={rp.id}
-                  href={`/products/${rp.id}`}
-                  className="group bg-white border border-slate-100 rounded-[1.75rem] p-4 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className="aspect-square mb-3 rounded-2xl bg-slate-50 flex items-center justify-center p-3 overflow-hidden">
-                    <img
-                      src={rp.display_image}
-                      alt={rp.name}
-                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <span className="text-[9px] uppercase text-red-600 font-bold tracking-widest">{rp.brand}</span>
-                  <h3 className="text-xs font-bold text-slate-800 line-clamp-2 min-h-[2rem] leading-snug mt-1 mb-2">{rp.name}</h3>
-                  <p className="text-red-600 font-black text-sm">{Number(rp.price).toLocaleString()}₫</p>
-                </Link>
+                <ProductCard key={rp.id} product={rp} />
               ))}
             </div>
           </section>

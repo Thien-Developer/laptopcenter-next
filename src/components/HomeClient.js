@@ -3,10 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  ChevronRight, ChevronLeft, Laptop, ShieldCheck, Truck, RefreshCw,
-  Star, Cpu, HardDrive, Quote, Flame, Clock,
+  ChevronRight, Laptop, ShieldCheck, Truck, RefreshCw,
+  Star, Quote, Flame, Clock,
   Briefcase, Gamepad2, Wind, Boxes,
 } from 'lucide-react';
+import ProductCard from '@/components/common/ProductCard';
 
 const PARTNER_BRANDS = ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Samsung'];
 
@@ -300,59 +301,9 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
             </Link>
           </div>
 
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
             {initialProducts.map(prod => (
-              <Link
-                key={prod.id}
-                href={`/products/${prod.id}`}
-                className="group bg-white rounded-[2.5rem] p-5 shadow-sm hover:shadow-2xl hover:shadow-slate-200/50 transition-all duration-500 flex flex-col h-full border border-slate-100 hover:border-red-100"
-              >
-                <div className="aspect-[4/3] relative mb-6 overflow-hidden rounded-[2rem] bg-slate-50 flex items-center justify-center p-8 group-hover:bg-white transition-colors">
-                  <img
-                    src={prod.display_image}
-                    className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
-                    alt={prod.name}
-                  />
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-slate-900 text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                      New Tech
-                    </span>
-                  </div>
-                </div>
-
-                <div className="px-2 flex flex-col flex-grow">
-                  <h3 className="font-bold text-lg mb-2 line-clamp-2 min-h-[3.5rem] text-slate-800 leading-snug group-hover:text-red-600 transition-colors">
-                    {prod.name}
-                  </h3>
-
-                  <div className="flex flex-col gap-1.5 mb-4 bg-slate-50/80 border border-slate-100 rounded-xl px-3 py-2.5">
-                    <div className="flex items-center gap-2 text-[11px] text-slate-600 font-medium">
-                      <Cpu size={13} className="text-slate-400 shrink-0" />
-                      <span className="truncate">{prod.cpu || 'Đang cập nhật'}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-600 font-medium">
-                      <HardDrive size={13} className="text-slate-400 shrink-0" />
-                      <span className="truncate">{prod.ram || '--'} / {prod.storage || '--'}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-auto pt-5 border-t border-slate-50 flex items-center justify-between">
-                    <div>
-                      <p className="text-red-600 font-black text-2xl tracking-tighter">
-                        {formatPrice(prod.price)}
-                      </p>
-                      {Number(prod.old_price) > Number(prod.price) && (
-                        <span className="text-[10px] text-slate-400 line-through font-bold">
-                          {formatPrice(prod.old_price)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-4 transition-all duration-300">
-                      <ChevronRight size={20} />
-                    </div>
-                  </div>
-                </div>
-              </Link>
+              <ProductCard key={prod.id} product={prod} />
             ))}
           </div>
         </div>

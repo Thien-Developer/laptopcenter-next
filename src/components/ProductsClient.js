@@ -1,68 +1,10 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  ShoppingCart, Eye, Cpu, HardDrive, Search, 
-  ChevronLeft, ChevronRight 
+import {
+  Search, ChevronLeft, ChevronRight
 } from 'lucide-react';
-import Link from 'next/link';
-
-// --- COMPONENT CON: PRODUCT CARD ---
-// Đã chuyển sang sử dụng Link để hỗ trợ Prefetching
-const ProductCard = ({ p }) => {
-  const [hover, setHover] = useState(false);
-
-  return (
-    <Link 
-      href={`/products/${p.id}`}
-      prefetch={true} // Kỹ thuật cốt lõi để xóa bỏ độ trễ khi click
-      className={`bg-white rounded-2xl overflow-hidden shadow-md border border-gray-100 transition-all duration-500 cursor-pointer flex flex-col h-full ${hover ? '-translate-y-2 shadow-xl border-red-100' : ''}`}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-    >
-      <div className="relative overflow-hidden bg-white p-6 h-56 flex items-center justify-center">
-        <img 
-          src={p.display_image} 
-          alt={p.name} 
-          loading="lazy"
-          className={`max-h-full object-contain transition-transform duration-700 ${hover ? 'scale-110' : 'scale-100'}`}
-        />
-        {p.old_price > p.price && (
-          <div className="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-lg text-[10px] font-black z-10 shadow-lg">
-            GIẢM GIÁ
-          </div>
-        )}
-      </div>
-
-      <div className="p-5 flex flex-col flex-grow">
-        <span className="text-[10px] uppercase text-red-600 font-bold tracking-[0.2em]">{p.brand}</span>
-        <h3 className="text-sm font-bold text-gray-800 mt-2 mb-3 line-clamp-2 h-10 leading-snug">
-          {p.name}
-        </h3>
-        
-        <div className="bg-slate-50 p-3 rounded-xl mb-4 space-y-2 border border-slate-100">
-          <div className="text-[11px] text-slate-600 flex items-center gap-2">
-            <Cpu size={14} className="text-slate-400"/> {p.cpu || 'Đang cập nhật'}
-          </div>
-          <div className="text-[11px] text-slate-600 flex items-center gap-2">
-            <HardDrive size={14} className="text-slate-400"/> {p.ram} / {p.storage}
-          </div>
-        </div>
-
-        <div className="mt-auto flex justify-between items-center">
-          <div className="text-red-600 text-lg font-black leading-none">
-            {Number(p.price).toLocaleString()}₫
-          </div>
-          <div className="flex gap-2">
-             <div className="p-2 rounded-xl bg-slate-900 text-white hover:bg-red-600 transition-all shadow-md active:scale-90">
-                <ShoppingCart size={18}/>
-             </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-};
+import ProductCard from '@/components/common/ProductCard';
 
 // Rút gọn danh sách số trang kiểu "1 ... 4 5 6 ... 13" để không tràn ngang khi có nhiều trang
 const getPaginationItems = (current, total) => {
@@ -192,7 +134,7 @@ export default function ProductsClient({
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {currentItems.map((p) => (
-                <ProductCard key={p.id} p={p} />
+                <ProductCard key={p.id} product={p} />
               ))}
             </div>
 

@@ -255,7 +255,7 @@ const Header = () => {
       {/* STYLE JSX */}
       <style jsx global>{`
         :root {
-          --primary-red: #D32F2F;
+          --primary-red: #dc2626;
           --bg-dark: #1A1A1A; /* ĐÃ ĐỔI THÀNH MÀU ĐEN CỦA SIDEBAR */
           --text-white: #ffffff;
           --header-height: 75px;
@@ -405,7 +405,7 @@ const Header = () => {
           display: flex;
           padding: 4px;
         }
-        .search-clear:hover { color: #d32f2f; }
+        .search-clear:hover { color: #dc2626; }
 
         .search-results {
           margin-top: 0.75rem;
@@ -467,7 +467,7 @@ const Header = () => {
         .search-result-price {
           font-size: 0.82rem;
           font-weight: 800;
-          color: #d32f2f;
+          color: #dc2626;
           white-space: nowrap;
           flex-shrink: 0;
         }
@@ -478,7 +478,7 @@ const Header = () => {
           padding: 0.75rem;
           border: none;
           background: #fef2f2;
-          color: #d32f2f;
+          color: #dc2626;
           border-radius: 10px;
           font-size: 0.78rem;
           font-weight: 800;
@@ -557,7 +557,7 @@ const Header = () => {
         }
 
         .dropdown-item:hover { background: #f8f9fa; color: var(--primary-red); }
-        .dropdown-item.logout { color: #d32f2f; border-top: 1px solid #eee; margin-top: 5px; }
+        .dropdown-item.logout { color: #dc2626; border-top: 1px solid #eee; margin-top: 5px; }
 
         .login-btn {
           background: var(--primary-red);

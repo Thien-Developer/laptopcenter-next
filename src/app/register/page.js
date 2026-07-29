@@ -44,7 +44,7 @@ const Register = () => {
         {/* Nút quay lại trang Đăng nhập */}
         <button 
           onClick={() => router.push('/login')} 
-          className="flex items-center gap-2 text-gray-400 hover:text-[#D32F2F] mb-6 transition-colors group"
+          className="flex items-center gap-2 text-gray-400 hover:text-[#dc2626] mb-6 transition-colors group"
         >
           <ArrowLeft size={18} strokeWidth={2} />
           <span className="text-sm font-medium">Quay lại đăng nhập</span>
@@ -67,10 +67,10 @@ const Register = () => {
             <div>
               <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 ml-1">Họ và tên</label>
               <div className="relative group">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#D32F2F] transition-colors" size={20} />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#dc2626] transition-colors" size={20} />
                 <input 
                   type="text" required
-                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#D32F2F] outline-none text-sm transition-all"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#dc2626] outline-none text-sm transition-all"
                   placeholder="Nguyễn Văn A"
                   onChange={e => setFormData({...formData, name: e.target.value})}
                 />
@@ -80,10 +80,10 @@ const Register = () => {
             <div>
               <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 ml-1">Email</label>
               <div className="relative group">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#D32F2F] transition-colors" size={20} />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#dc2626] transition-colors" size={20} />
                 <input 
                   type="email" required
-                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#D32F2F] outline-none text-sm transition-all"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#dc2626] outline-none text-sm transition-all"
                   placeholder="example@gmail.com"
                   onChange={e => setFormData({...formData, email: e.target.value})}
                 />
@@ -95,7 +95,7 @@ const Register = () => {
                 <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 ml-1">Mật khẩu</label>
                 <input 
                   type="password" required
-                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#D32F2F] outline-none text-sm transition-all"
+                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#dc2626] outline-none text-sm transition-all"
                   placeholder="••••"
                   onChange={e => setFormData({...formData, password: e.target.value})}
                 />
@@ -104,7 +104,7 @@ const Register = () => {
                 <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 ml-1">Xác nhận</label>
                 <input 
                   type="password" required
-                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#D32F2F] outline-none text-sm transition-all"
+                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#dc2626] outline-none text-sm transition-all"
                   placeholder="••••"
                   onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
                 />
@@ -113,7 +113,7 @@ const Register = () => {
 
             <button 
               type="submit" disabled={loading}
-              className="w-full bg-[#D32F2F] text-white py-4 rounded-2xl font-bold hover:bg-black transition-all duration-300 flex items-center justify-center gap-2 mt-4 shadow-xl shadow-red-100 disabled:bg-gray-400"
+              className="w-full bg-[#dc2626] text-white py-4 rounded-2xl font-bold hover:bg-black transition-all duration-300 flex items-center justify-center gap-2 mt-4 shadow-xl shadow-red-100 disabled:bg-gray-400"
             >
               {loading ? "ĐANG XỬ LÝ..." : <><span className="tracking-widest">TẠO TÀI KHOẢN</span><UserPlus size={20} strokeWidth={2.5} /></>}
             </button>
@@ -122,7 +122,7 @@ const Register = () => {
           <div className="mt-10 pt-8 border-t border-gray-50 text-center">
             <p className="text-sm text-gray-500 font-medium">
               Đã có tài khoản?{' '}
-              <Link href="/login" className="text-[#D32F2F] font-bold hover:text-black transition-colors underline-offset-8 hover:underline">
+              <Link href="/login" className="text-[#dc2626] font-bold hover:text-black transition-colors underline-offset-8 hover:underline">
                 Đăng nhập ngay
               </Link>
             </p>
