@@ -39,11 +39,22 @@ export default async function Home() {
   const featured = processedData.filter(p => p.is_featured === 1);
   const finalProducts = featured.length > 0 ? featured.slice(0, 4) : processedData.slice(0, 4);
 
-  // 4. Flash Sale: 5 sản phẩm đang giảm giá nhiều nhất (old_price > price thật từ DB)
-  const flashSaleProducts = processedData
+  // 4. Flash Sale: 5 sản phẩm giảm giá nhiều nhất, tối đa 2 sản phẩm/category
+  // để tránh hiển thị nhiều ảnh giống nhau cạnh nhau (mỗi category chỉ xoay
+  // vòng vài ảnh) đồng thời khiến Flash Sale đa dạng hơn thay vì toàn 1 loại.
+  const discountedSorted = processedData
     .filter(p => Number(p.old_price) > Number(p.price))
-    .sort((a, b) => (Number(b.old_price) - Number(b.price)) - (Number(a.old_price) - Number(a.price)))
-    .slice(0, 5);
+    .sort((a, b) => (Number(b.old_price) - Number(b.price)) - (Number(a.old_price) - Number(a.price)));
+
+  const flashSaleProducts = [];
+  const countByCategory = {};
+  for (const p of discountedSorted) {
+    if (flashSaleProducts.length >= 5) break;
+    const count = countByCategory[p.category_name] || 0;
+    if (count >= 2) continue;
+    flashSaleProducts.push(p);
+    countByCategory[p.category_name] = count + 1;
+  }
 
   // Truyền dữ liệu đã xử lý xuống Client Component
   return <HomeClient initialProducts={finalProducts} flashSaleProducts={flashSaleProducts} />;
