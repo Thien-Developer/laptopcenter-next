@@ -87,14 +87,27 @@ const getPaginationItems = (current, total) => {
 };
 
 // --- COMPONENT CHÍNH ---
-export default function ProductsClient({ initialProducts, initialSearchQuery = '' }) {
+export default function ProductsClient({
+  initialProducts,
+  initialSearchQuery = '',
+  initialBrand = '',
+  initialCategory = '',
+  initialMinPrice = 0,
+  initialMaxPrice = 0,
+}) {
   const [searchTerm, setSearchTerm] = useState(initialSearchQuery);
-  const [selectedBrand, setSelectedBrand] = useState('All');
+  const [selectedBrand, setSelectedBrand] = useState(initialBrand || 'All');
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'All');
   const [sortBy, setSortBy] = useState('default');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
+  // Khoảng giá đến từ chip trang chủ (?minPrice=&maxPrice=), không có UI chỉnh sửa riêng,
+  // chỉ áp dụng khi vào trang từ link chip.
+  const priceRange = { min: initialMinPrice || 0, max: initialMaxPrice || Infinity };
+
   const brands = useMemo(() => ['All', ...new Set(initialProducts.map(p => p.brand))], [initialProducts]);
+  const categories = useMemo(() => ['All', ...new Set(initialProducts.map(p => p.category_name).filter(Boolean))], [initialProducts]);
 
   const filteredData = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
@@ -104,13 +117,16 @@ export default function ProductsClient({ initialProducts, initialSearchQuery = '
         (p.cpu || '').toLowerCase().includes(q) ||
         (p.brand || '').toLowerCase().includes(q);
       const matchBrand = selectedBrand === 'All' || p.brand === selectedBrand;
-      return matchSearch && matchBrand;
+      const matchCategory = selectedCategory === 'All' || p.category_name === selectedCategory;
+      const price = Number(p.price) || 0;
+      const matchPrice = price >= priceRange.min && price <= priceRange.max;
+      return matchSearch && matchBrand && matchCategory && matchPrice;
     });
 
     if (sortBy === 'price-asc') result.sort((a, b) => a.price - b.price);
     if (sortBy === 'price-desc') result.sort((a, b) => b.price - a.price);
     return result;
-  }, [initialProducts, searchTerm, selectedBrand, sortBy]);
+  }, [initialProducts, searchTerm, selectedBrand, selectedCategory, sortBy, priceRange.min, priceRange.max]);
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const currentItems = useMemo(() => {
@@ -118,9 +134,9 @@ export default function ProductsClient({ initialProducts, initialSearchQuery = '
     return filteredData.slice(start, start + itemsPerPage);
   }, [filteredData, currentPage]);
 
-  useEffect(() => { 
-    setCurrentPage(1); 
-  }, [searchTerm, selectedBrand, sortBy]);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedBrand, selectedCategory, sortBy]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] px-4 py-12 md:px-10 lg:px-20">
@@ -132,29 +148,37 @@ export default function ProductsClient({ initialProducts, initialSearchQuery = '
             <h2 className="text-3xl font-black text-slate-900 tracking-tight">LAPTOP CHÍNH HÃNG</h2>
           </div>
           
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 bg-white p-4 rounded-[2rem] shadow-sm border border-slate-100">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 bg-white p-4 rounded-[2rem] shadow-sm border border-slate-100">
             <div className="lg:col-span-2 relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-              <input 
-                type="text" 
-                placeholder="Tìm sản phẩm..." 
+              <input
+                type="text"
+                placeholder="Tìm sản phẩm..."
                 className="w-full pl-12 pr-10 py-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 focus:ring-red-500/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
-            <select 
+            <select
               className="px-6 py-4 rounded-2xl bg-slate-50 border-none outline-none font-medium text-slate-700"
-              value={selectedBrand} 
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'Tất cả danh mục' : c}</option>)}
+            </select>
+
+            <select
+              className="px-6 py-4 rounded-2xl bg-slate-50 border-none outline-none font-medium text-slate-700"
+              value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
             >
               {brands.map(b => <option key={b} value={b}>{b === 'All' ? 'Tất cả hãng' : b}</option>)}
             </select>
 
-            <select 
+            <select
               className="px-6 py-4 rounded-2xl bg-slate-50 border-none outline-none font-medium text-slate-700"
-              value={sortBy} 
+              value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
               <option value="default">Sắp xếp</option>

@@ -39,6 +39,12 @@ export default async function Home() {
   const featured = processedData.filter(p => p.is_featured === 1);
   const finalProducts = featured.length > 0 ? featured.slice(0, 4) : processedData.slice(0, 4);
 
+  // 4. Flash Sale: 5 sản phẩm đang giảm giá nhiều nhất (old_price > price thật từ DB)
+  const flashSaleProducts = processedData
+    .filter(p => Number(p.old_price) > Number(p.price))
+    .sort((a, b) => (Number(b.old_price) - Number(b.price)) - (Number(a.old_price) - Number(a.price)))
+    .slice(0, 5);
+
   // Truyền dữ liệu đã xử lý xuống Client Component
-  return <HomeClient initialProducts={finalProducts} />;
+  return <HomeClient initialProducts={finalProducts} flashSaleProducts={flashSaleProducts} />;
 }
