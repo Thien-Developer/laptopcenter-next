@@ -10,6 +10,7 @@ import DashboardContent from './components/DashboardContent';
 import ProductManager from './components/ProductManager';
 import UserManager from './components/UserManager';
 import OrderManager from './components/OrderManager';
+import CustomerManager from './components/CustomerManager';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -157,6 +158,7 @@ const AdminDashboard = () => {
               {activeTab === 'products' && <ProductManager products={data.products} />}
               {activeTab === 'users' && <UserManager users={data.users} />}
               {activeTab === 'orders' && <OrderManager orders={data.recentOrders} />}
+              {activeTab === 'customers' && <CustomerManager />}
             </motion.div>
           </AnimatePresence>
         )}

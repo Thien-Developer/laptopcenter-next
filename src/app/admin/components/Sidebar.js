@@ -1,11 +1,12 @@
 'use client';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, Package, Users, ReceiptText, LogOut, Laptop, X } from 'lucide-react';
+import { LayoutDashboard, Package, Users, ReceiptText, LogOut, Laptop, X, UserCircle } from 'lucide-react';
 
 const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onCloseMobile }) => {
   const menuItems = [
     { id: 'dashboard', icon: <LayoutDashboard size={20} />, label: 'Bảng điều khiển' },
     { id: 'products', icon: <Package size={20} />, label: 'Cập nhật sản phẩm' },
+    { id: 'customers', icon: <UserCircle size={20} />, label: 'Khách hàng' },
     { id: 'users', icon: <Users size={20} />, label: 'Cập nhật người dùng' },
     { id: 'orders', icon: <ReceiptText size={20} />, label: 'Cập nhật hóa đơn' },
   ];
