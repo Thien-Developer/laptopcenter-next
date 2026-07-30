@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { requireAdmin } from '@/lib/auth';
+import { getSessionUser, requireRole } from '@/lib/auth';
+import { ROLES } from '@/lib/roles';
+import { logAction } from '@/lib/auditLog';
 
 const UPDATABLE_FIELDS = [
   'full_name', 'phone', 'email', 'address',
@@ -9,6 +11,36 @@ const UPDATABLE_FIELDS = [
 ];
 
 const CANCELLED_STATUS = 4;
+
+// Admin/Manager xem được đơn bất kỳ; khách hàng chỉ xem được đơn của chính mình.
+export async function GET(request, { params }) {
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) {
+    return NextResponse.json({ message: "Chưa đăng nhập" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await params;
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('id', id)
+      .single();
+
+    if (error || !data) {
+      return NextResponse.json({ message: "Không tìm thấy đơn hàng" }, { status: 404 });
+    }
+
+    const isStaffTier = [ROLES.ADMIN, ROLES.MANAGER].includes(Number(sessionUser.role));
+    if (!isStaffTier && String(data.user_id) !== String(sessionUser.id)) {
+      return NextResponse.json({ message: "Không có quyền xem đơn hàng này" }, { status: 403 });
+    }
+
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ message: "Lỗi lấy đơn hàng: " + error.message }, { status: 500 });
+  }
+}
 
 // Cộng (delta > 0) hoặc trừ (delta < 0) lại stock_quantity cho từng sản phẩm trong đơn
 async function adjustStockForOrder(orderId, sign) {
@@ -34,7 +66,7 @@ async function adjustStockForOrder(orderId, sign) {
 }
 
 export async function PUT(request, { params }) {
-  const admin = await requireAdmin();
+  const admin = await requireRole([ROLES.ADMIN, ROLES.MANAGER]);
   if (!admin) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
@@ -80,6 +112,8 @@ export async function PUT(request, { params }) {
       }
     }
 
+    await logAction({ actor: admin, action: 'order.update', entityType: 'order', entityId: id, detail: updateData });
+
     return NextResponse.json({ status: "Success", order: data });
   } catch (error) {
     return NextResponse.json({ message: "Lỗi cập nhật: " + error.message }, { status: 400 });
@@ -87,7 +121,7 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const admin = await requireAdmin();
+  const admin = await requireRole([ROLES.ADMIN, ROLES.MANAGER]);
   if (!admin) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
@@ -108,6 +142,8 @@ export async function DELETE(request, { params }) {
     await supabaseAdmin.from('order_items').delete().eq('order_id', id);
     const { error } = await supabaseAdmin.from('orders').delete().eq('id', id);
     if (error) throw error;
+
+    await logAction({ actor: admin, action: 'order.delete', entityType: 'order', entityId: id });
 
     return NextResponse.json({ status: "Success" });
   } catch (error) {

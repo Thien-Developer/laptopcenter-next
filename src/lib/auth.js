@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
+import { ROLES, hasRole } from './roles'
 
 export const SESSION_COOKIE = 'session'
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7 // 7 ngày
@@ -64,8 +65,17 @@ export async function getSessionUser() {
   return { id: payload.id, role: payload.role }
 }
 
+// Chỉ Admin (role=2) — giữ nguyên như trước, dùng cho các thao tác
+// nhạy cảm nhất (xoá, quản lý nhân sự, xem audit logs).
 export async function requireAdmin() {
   const user = await getSessionUser()
-  if (!user || Number(user.role) !== 2) return null
+  if (!user || Number(user.role) !== ROLES.ADMIN) return null
+  return user
+}
+
+// Cho phép nhiều role admin-tier cùng lúc, vd. requireRole([ROLES.ADMIN, ROLES.MANAGER]).
+export async function requireRole(allowedRoles) {
+  const user = await getSessionUser()
+  if (!hasRole(user, allowedRoles)) return null
   return user
 }

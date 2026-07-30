@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Users, Search, Mail, Phone, ShoppingBag, TrendingUp, Loader2 } from 'lucide-react';
+import { Users, Search, Mail, Phone, ShoppingBag, TrendingUp, Loader2, Lock, Unlock } from 'lucide-react';
 
 const CustomerManager = () => {
   const [users, setUsers] = useState([]);
@@ -8,6 +8,8 @@ const CustomerManager = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('spent-desc');
+  const [statusFilter, setStatusFilter] = useState('all'); // all | active | locked
+  const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
     const load = async () => {
@@ -50,14 +52,36 @@ const CustomerManager = () => {
 
   const filtered = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
-    let result = customers.filter((c) =>
-      !q || c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q) || c.phone?.includes(q)
-    );
+    let result = customers.filter((c) => {
+      const matchSearch = !q || c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q) || c.phone?.includes(q);
+      const isActive = c.is_active !== false;
+      const matchStatus = statusFilter === 'all' || (statusFilter === 'active' ? isActive : !isActive);
+      return matchSearch && matchStatus;
+    });
     if (sortBy === 'spent-desc') result = [...result].sort((a, b) => b.totalSpent - a.totalSpent);
     if (sortBy === 'orders-desc') result = [...result].sort((a, b) => b.orderCount - a.orderCount);
     if (sortBy === 'newest') result = [...result].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     return result;
-  }, [customers, searchTerm, sortBy]);
+  }, [customers, searchTerm, sortBy, statusFilter]);
+
+  const handleToggleActive = async (customer) => {
+    const nextActive = !(customer.is_active !== false);
+    setTogglingId(customer.id);
+    try {
+      const res = await fetch(`/api/admin/users/${customer.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: nextActive }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi cập nhật trạng thái');
+      setUsers((prev) => prev.map((u) => (u.id === customer.id ? { ...u, is_active: nextActive } : u)));
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const totalCustomers = customers.length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.totalSpent, 0);
@@ -121,6 +145,15 @@ const CustomerManager = () => {
         </div>
         <select
           className="px-6 py-3.5 bg-slate-50 rounded-2xl font-bold text-sm text-slate-600 outline-none"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="locked">Đã khoá</option>
+        </select>
+        <select
+          className="px-6 py-3.5 bg-slate-50 rounded-2xl font-bold text-sm text-slate-600 outline-none"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
         >
@@ -139,6 +172,7 @@ const CustomerManager = () => {
                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400">Liên hệ</th>
                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400 text-center">Số đơn</th>
                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400 text-right">Tổng chi tiêu</th>
+                <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400 text-center">Trạng thái</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -171,10 +205,22 @@ const CustomerManager = () => {
                   <td className="px-8 py-5 text-right font-black text-slate-900">
                     {c.totalSpent.toLocaleString()}₫
                   </td>
+                  <td className="px-8 py-5 text-center">
+                    <button
+                      onClick={() => handleToggleActive(c)}
+                      disabled={togglingId === c.id}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase transition-all disabled:opacity-50 ${
+                        c.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-red-50 text-red-600 hover:bg-red-100'
+                      }`}
+                    >
+                      {c.is_active !== false ? <Unlock size={12} /> : <Lock size={12} />}
+                      {c.is_active !== false ? 'Hoạt động' : 'Đã khoá'}
+                    </button>
+                  </td>
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan="4" className="py-20 text-center text-slate-300 font-bold text-sm uppercase tracking-widest italic">
+                  <td colSpan="5" className="py-20 text-center text-slate-300 font-bold text-sm uppercase tracking-widest italic">
                     Không tìm thấy khách hàng nào
                   </td>
                 </tr>

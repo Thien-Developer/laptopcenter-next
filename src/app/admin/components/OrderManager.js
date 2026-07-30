@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import {
   ShoppingBag, Search, Clock, Plus, X,
   Edit3, Trash2, ChevronRight, Save,
@@ -294,7 +295,7 @@ const OrderAdmin = () => {
                       <td className="px-8 py-5 text-right">
                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button onClick={() => handleOpenEdit(order)} className="p-2 text-slate-400 hover:text-blue-600 bg-slate-100 rounded-lg"><Edit3 size={16}/></button>
-                          <button onClick={() => { setSelectedOrder(order); setIsDetailModal(true); setIsEditMode(false); }} className="p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-lg"><ChevronRight size={16}/></button>
+                          <Link href={`/admin/orders/view/${order.id}`} className="p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-lg"><ChevronRight size={16}/></Link>
                         </div>
                       </td>
                     </tr>

@@ -28,7 +28,7 @@ export async function POST(request) {
 
     const { data: user, error } = await supabaseAdmin
       .from('users')
-      .select('id, name, email, phone, address, gender, role, password')
+      .select('id, name, email, phone, address, gender, role, password, is_active')
       .eq('email', email.trim())
       .single();
 
@@ -36,6 +36,13 @@ export async function POST(request) {
       return NextResponse.json(
         { status: "Error", message: "Sai tài khoản hoặc mật khẩu!" },
         { status: 401 }
+      );
+    }
+
+    if (user.is_active === false) {
+      return NextResponse.json(
+        { status: "Error", message: "Tài khoản này đã bị khoá. Vui lòng liên hệ quản trị viên." },
+        { status: 403 }
       );
     }
 

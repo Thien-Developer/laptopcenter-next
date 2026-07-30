@@ -1,12 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, requireRole } from '@/lib/auth';
+import { ROLES } from '@/lib/roles';
+import { logAction } from '@/lib/auditLog';
 import { NextResponse } from 'next/server';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
+
+const STAFF_EDIT_WINDOW_MS = 15 * 60 * 1000; // 15 phút
 
 export async function GET(request, { params }) {
   try {
@@ -37,17 +41,40 @@ export async function GET(request, { params }) {
   }
 }
 
+// Admin/Manager sửa được mọi sản phẩm. Staff chỉ sửa được sản phẩm do
+// chính mình tạo (created_by), và chỉ trong 15 phút kể từ created_at.
 export async function PUT(request, { params }) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requireRole([ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF]);
+  if (!user) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
 
   try {
     const { id } = await params;
+
+    if (Number(user.role) === ROLES.STAFF) {
+      const { data: existing, error: fetchError } = await supabaseAdmin
+        .from('products')
+        .select('created_by, created_at')
+        .eq('id', id)
+        .single();
+
+      if (fetchError || !existing) {
+        return NextResponse.json({ message: "Sản phẩm không tồn tại" }, { status: 404 });
+      }
+      if (String(existing.created_by) !== String(user.id)) {
+        return NextResponse.json({ message: "Bạn chỉ được sửa sản phẩm do chính mình tạo" }, { status: 403 });
+      }
+      const ageMs = Date.now() - new Date(existing.created_at).getTime();
+      if (ageMs > STAFF_EDIT_WINDOW_MS) {
+        return NextResponse.json({ message: "Đã quá 15 phút kể từ khi tạo — không thể sửa sản phẩm này nữa" }, { status: 403 });
+      }
+    }
+
     const body = await request.json();
     delete body.id;
     delete body.created_at;
+    delete body.created_by;
 
     const { data, error } = await supabaseAdmin
       .from('products')
@@ -58,12 +85,15 @@ export async function PUT(request, { params }) {
 
     if (error) throw error;
 
+    await logAction({ actor: user, action: 'product.update', entityType: 'product', entityId: id, detail: { name: data.name } });
+
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json({ message: "Lỗi cập nhật sản phẩm: " + error.message }, { status: 400 });
   }
 }
 
+// Chỉ Admin được xoá sản phẩm.
 export async function DELETE(request, { params }) {
   const admin = await requireAdmin();
   if (!admin) {
@@ -74,6 +104,8 @@ export async function DELETE(request, { params }) {
     const { id } = await params;
     const { error } = await supabaseAdmin.from('products').delete().eq('id', id);
     if (error) throw error;
+
+    await logAction({ actor: admin, action: 'product.delete', entityType: 'product', entityId: id });
 
     return NextResponse.json({ status: "Success" });
   } catch (error) {

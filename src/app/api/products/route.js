@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { requireAdmin } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
+import { ROLES } from '@/lib/roles';
+import { logAction } from '@/lib/auditLog';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -24,9 +26,10 @@ export async function GET() {
   }
 }
 
+// Admin/Manager/Staff đều được tạo sản phẩm mới.
 export async function POST(request) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requireRole([ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF]);
+  if (!user) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
 
@@ -34,14 +37,17 @@ export async function POST(request) {
     const body = await request.json();
     delete body.id;
     delete body.created_at;
+    delete body.created_by;
 
     const { data, error } = await supabaseAdmin
       .from('products')
-      .insert([body])
+      .insert([{ ...body, created_by: user.id }])
       .select()
       .single();
 
     if (error) throw error;
+
+    await logAction({ actor: user, action: 'product.create', entityType: 'product', entityId: data.id, detail: { name: data.name } });
 
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
