@@ -170,14 +170,6 @@ export default function CartPage() {
           </div>
         )}
       </div>
-      
-      <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        .font-vietnam { 
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-        }
-        body { background-color: #fcfcfd; }
-      `}</style>
     </div>
   );
 }

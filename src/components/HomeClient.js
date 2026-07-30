@@ -506,60 +506,6 @@ export default function HomeClient({
         </div>
       </section>
 
-      <style jsx global>{`
-        .category-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 1rem;
-        }
-        @media (min-width: 640px) {
-          .category-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-        }
-        @media (min-width: 1024px) {
-          .category-grid { grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
-        }
-        .hc-wrap {
-          max-width: 80rem;
-          margin-left: auto;
-          margin-right: auto;
-          padding-left: 1rem;
-          padding-right: 1rem;
-          padding-top: 4rem;
-          padding-bottom: 4rem;
-        }
-        .hc-wrap-sm { max-width: 56rem; }
-        @media (min-width: 640px) {
-          .hc-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
-        }
-        @media (min-width: 768px) {
-          .hc-wrap { padding-top: 5rem; padding-bottom: 5rem; }
-        }
-        @media (min-width: 1024px) {
-          .hc-wrap { padding-left: 2rem; padding-right: 2rem; }
-        }
-        .hc-h1 { font-size: 2.25rem; }
-        @media (min-width: 640px) {
-          .hc-h1 { font-size: 3rem; }
-        }
-        @media (min-width: 1024px) {
-          .hc-h1 { font-size: 3.25rem; }
-        }
-        .hc-h2 { font-size: 1.5rem; }
-        @media (min-width: 768px) {
-          .hc-h2 { font-size: 1.875rem; }
-        }
-        .brand-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 1.5rem;
-        }
-        @media (min-width: 768px) {
-          .brand-grid { gap: 2rem; }
-        }
-        @media (min-width: 1024px) {
-          .brand-grid { grid-template-columns: repeat(4, 1fr); }
-        }
-      `}</style>
     </main>
   );
 }

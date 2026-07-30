@@ -182,7 +182,7 @@ const OrderAdmin = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-20 font-sans text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] pb-20 font-sans text-slate-900 order-manager-font">
       {/* HEADER */}
       <div className="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-sm">
         <div className="max-w-[1440px] mx-auto px-6 py-4 flex justify-between items-center">
@@ -433,12 +433,6 @@ const OrderAdmin = () => {
           </div>
         </div>
       )}
-
-      <style jsx global>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; }
-      `}</style>
     </div>
   );
 };
