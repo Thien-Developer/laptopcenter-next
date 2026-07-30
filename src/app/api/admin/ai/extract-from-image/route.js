@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
+import { ROLES } from '@/lib/roles';
 import { getGroqClient, GROQ_VISION_MODEL } from '@/lib/groq';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -17,8 +18,8 @@ Hãy phân tích ảnh và trả về ĐÚNG một object JSON (không thêm mar
 CHỈ điền name/brand/cpu/ram nếu thực sự đọc được chữ/thông tin đó trong ảnh — không đoán hay bịa. Luôn điền trường "description".`;
 
 export async function POST(request) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requireRole([ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF]);
+  if (!user) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
 
