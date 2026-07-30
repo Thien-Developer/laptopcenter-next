@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { LayoutDashboard, Package, Users, ReceiptText, LogOut, Laptop, X, UserCircle } from 'lucide-react';
 
-const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onCloseMobile }) => {
+const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onCloseMobile, isDesktop }) => {
   const menuItems = [
     { id: 'dashboard', icon: <LayoutDashboard size={20} />, label: 'Bảng điều khiển' },
     { id: 'products', icon: <Package size={20} />, label: 'Cập nhật sản phẩm' },
@@ -19,25 +19,30 @@ const Sidebar = ({ isSidebarOpen, activeTab, setActiveTab, isMobileOpen, onClose
   return (
     <>
       {/* Overlay cho drawer - CHỈ dưới 768px (mobile thật), không phải tablet */}
-      {isMobileOpen && (
+      {!isDesktop && isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 z-40"
           onClick={onCloseMobile}
         />
       )}
 
       <motion.aside
-        animate={{ width: isSidebarOpen ? '280px' : '80px' }}
-        className={`fixed left-0 top-0 h-full bg-[#1A1A1A] text-white z-50 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out
-          ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
+        animate={{
+          width: isSidebarOpen ? '280px' : '80px',
+          x: isDesktop ? 0 : (isMobileOpen ? 0 : '-100%'),
+        }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="fixed left-0 top-0 h-full bg-[#1A1A1A] text-white z-50 shadow-2xl flex flex-col"
       >
-        <button
-          onClick={onCloseMobile}
-          aria-label="Đóng menu"
-          className="md:hidden absolute top-5 right-5 text-white/50 hover:text-white transition-colors"
-        >
-          <X size={20} />
-        </button>
+        {!isDesktop && (
+          <button
+            onClick={onCloseMobile}
+            aria-label="Đóng menu"
+            className="absolute top-5 right-5 text-white/50 hover:text-white transition-colors"
+          >
+            <X size={20} />
+          </button>
+        )}
 
         {/* LOGO SECTION */}
         <div className="p-6 flex items-center gap-4 mb-8">

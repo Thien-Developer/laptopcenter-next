@@ -17,7 +17,20 @@ const AdminDashboard = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState(''); 
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  // Theo dõi breakpoint bằng matchMedia thật (JS) thay vì class Tailwind
+  // md:/lg: — vì môi trường dev đôi khi không compile kịp các class
+  // responsive, khiến sidebar admin đè lên nội dung. matchMedia luôn đúng
+  // bất kể CSS có compile hay không.
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mql.matches);
+    update();
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
+  }, []);
   
   const [data, setData] = useState({
     stats: { totalRevenue: 0, totalOrders: 0, totalUsers: 0, totalProducts: 0 },
@@ -80,20 +93,26 @@ const AdminDashboard = () => {
         setActiveTab={setActiveTab}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
+        isDesktop={isDesktop}
       />
 
-      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'md:ml-[280px]' : 'md:ml-[80px]'} p-4 md:p-8`}>
+      <main
+        className="flex-1 transition-all duration-300 p-4 md:p-8"
+        style={{ marginLeft: isDesktop ? (isSidebarOpen ? 280 : 80) : 0 }}
+      >
 
         {/* Header Section */}
         <header className="flex justify-between items-center mb-6 md:mb-10 gap-3">
           <div className="flex items-center gap-3 md:gap-8 min-w-0">
-            <button
-              onClick={() => setMobileSidebarOpen(true)}
-              aria-label="Mở menu"
-              className="md:hidden shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
-            >
-              <Menu size={20} />
-            </button>
+            {!isDesktop && (
+              <button
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-label="Mở menu"
+                className="shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
+              >
+                <Menu size={20} />
+              </button>
+            )}
             {/* Ô tìm kiếm chỉ hiển thị khi ở tab Dashboard */}
             {activeTab === 'dashboard' ? (
               <div className="relative w-full max-w-96 group">
