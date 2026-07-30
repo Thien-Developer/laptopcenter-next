@@ -35,9 +35,9 @@ export default async function Home() {
     };
   });
 
-  // 3. Phân loại sản phẩm (Lấy 4 sản phẩm tiêu biểu)
+  // 3. Phân loại sản phẩm (Lấy 8 sản phẩm tiêu biểu để trang chủ đủ nội dung)
   const featured = processedData.filter(p => p.is_featured === 1);
-  const finalProducts = featured.length > 0 ? featured.slice(0, 4) : processedData.slice(0, 4);
+  const finalProducts = featured.length > 0 ? featured.slice(0, 8) : processedData.slice(0, 8);
 
   // 4. Flash Sale: 5 sản phẩm giảm giá nhiều nhất, tối đa 2 sản phẩm/category
   // để tránh hiển thị nhiều ảnh giống nhau cạnh nhau (mỗi category chỉ xoay
@@ -56,6 +56,27 @@ export default async function Home() {
     countByCategory[p.category_name] = count + 1;
   }
 
+  // 5. Hàng mới về: các sản phẩm mới nhất (theo created_at) chưa xuất hiện
+  // ở 2 dải trên, để trang chủ có thêm 1 dải sản phẩm riêng, đa dạng hơn.
+  const usedIds = new Set([...finalProducts, ...flashSaleProducts].map(p => p.id));
+  const newArrivals = processedData.filter(p => !usedIds.has(p.id)).slice(0, 8);
+
+  // 6. Ảnh đại diện cho từng danh mục (lấy sản phẩm đầu tiên khớp category)
+  // để ô danh mục ở trang chủ có ảnh thật thay vì chỉ icon trơn.
+  const CATEGORY_NAMES = ['Laptop Văn Phòng', 'Laptop Gaming', 'MacBook', 'Ultrabook', 'Workstation'];
+  const categoryPreview = {};
+  for (const name of CATEGORY_NAMES) {
+    const match = processedData.find(p => p.category_name === name);
+    if (match) categoryPreview[name] = match.display_image;
+  }
+
   // Truyền dữ liệu đã xử lý xuống Client Component
-  return <HomeClient initialProducts={finalProducts} flashSaleProducts={flashSaleProducts} />;
+  return (
+    <HomeClient
+      initialProducts={finalProducts}
+      flashSaleProducts={flashSaleProducts}
+      newArrivals={newArrivals}
+      categoryPreview={categoryPreview}
+    />
+  );
 }

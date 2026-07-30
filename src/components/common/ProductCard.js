@@ -10,6 +10,7 @@ export default function ProductCard({ product }) {
   const oldPrice = Number(product.old_price) || 0;
   const hasDiscount = oldPrice > price;
   const percentOff = hasDiscount ? Math.round((1 - price / oldPrice) * 100) : 0;
+  const specLine = [product.cpu, product.ram, product.storage].filter(Boolean).join(' · ');
 
   return (
     <Link
@@ -38,6 +39,9 @@ export default function ProductCard({ product }) {
         <h3 className="text-sm font-semibold text-slate-900 mt-1 line-clamp-2 min-h-[2.6rem] leading-snug group-hover:text-red-600 transition-colors">
           {product.name}
         </h3>
+        {specLine && (
+          <p className="text-xs text-slate-500 mt-1 line-clamp-1">{specLine}</p>
+        )}
 
         <div className="mt-auto pt-3 flex items-baseline gap-2">
           <span className="text-red-600 font-bold text-lg leading-none">{price.toLocaleString()}₫</span>

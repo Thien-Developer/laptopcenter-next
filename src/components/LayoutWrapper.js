@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation';
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SupportChatBubble from "@/components/SupportChatBubble";
 
 export default function LayoutWrapper({ children }) {
   const pathname = usePathname();
@@ -20,6 +21,9 @@ export default function LayoutWrapper({ children }) {
 
       {/* Chỉ hiện Footer nếu KHÔNG PHẢI trang admin */}
       {!isAdminPage && <Footer />}
+
+      {/* Nút chat hỗ trợ nổi, ẩn ở trang admin */}
+      {!isAdminPage && <SupportChatBubble />}
     </>
   );
 }

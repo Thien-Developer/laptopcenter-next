@@ -2,12 +2,43 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
-  ChevronRight, Laptop, ShieldCheck, Truck, RefreshCw,
-  Star, Quote, Flame, Clock,
-  Briefcase, Gamepad2, Wind, Boxes,
+  ChevronRight, ShieldCheck, Truck, RefreshCw, Headphones, Search,
+  Star, Quote, Flame, Clock, PhoneCall,
+  Briefcase, Gamepad2, Laptop, Wind, Boxes,
 } from 'lucide-react';
 import ProductCard from '@/components/common/ProductCard';
+
+const RED = '#E31E24';
+const RED_DARK = '#B71518';
+const BLACK = '#1A1A1A';
+const GRAY_BG = '#F8F9FA';
+
+const TRUST_ITEMS = [
+  { icon: <Truck />, title: 'Giao Hàng Nhanh', desc: 'Nhận hàng trong 2 giờ' },
+  { icon: <ShieldCheck />, title: 'Bảo Hành Chính Hãng', desc: 'Lỗi 1 đổi 1 tận nhà' },
+  { icon: <RefreshCw />, title: 'Đổi Trả 30 Ngày', desc: 'Thủ tục đơn giản' },
+  { icon: <Headphones />, title: 'Hỗ Trợ 24/7', desc: 'Chuyên gia kỹ thuật' },
+];
+
+const CATEGORIES = [
+  { icon: <Briefcase />, name: 'Văn Phòng', category: 'Laptop Văn Phòng' },
+  { icon: <Gamepad2 />, name: 'Gaming', category: 'Laptop Gaming' },
+  { icon: <Laptop />, name: 'MacBook', category: 'MacBook' },
+  { icon: <Wind />, name: 'Ultrabook', category: 'Ultrabook' },
+  { icon: <Boxes />, name: 'Workstation', category: 'Workstation' },
+];
+
+const BRAND_CHIPS = ['Dell', 'Asus', 'HP', 'Lenovo', 'Acer', 'MSI', 'Apple'];
+
+const NEED_CHIPS = [
+  { label: 'Học sinh - Sinh viên', href: { pathname: '/products', query: { maxPrice: '15000000' } } },
+  { label: 'Gaming nặng', href: { pathname: '/products', query: { category: 'Laptop Gaming' } } },
+  { label: 'Đồ họa - Dựng phim', href: { pathname: '/products', query: { category: 'Workstation' } } },
+  { label: 'Từ 10-20 triệu', href: { pathname: '/products', query: { minPrice: '10000000', maxPrice: '20000000' } } },
+  { label: 'Trên 20 triệu', href: { pathname: '/products', query: { minPrice: '20000000' } } },
+];
 
 const PARTNER_BRANDS = ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Samsung'];
 
@@ -29,94 +60,12 @@ const TESTIMONIALS = [
   },
 ];
 
-// --- BANNER CAROUSEL ---
-const SLIDES = [
-  {
-    image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&q=80&w=2000',
-    eyebrow: 'The Future of Gaming',
-    title: <>VƯỢT MỌI <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">GIỚI HẠN</span></>,
-    desc: 'Laptop Gaming trang bị RTX Series mới nhất — chiến mọi tựa game AAA không giật lag.',
-    ctaHref: { pathname: '/products', query: { category: 'Laptop Gaming' } },
-    ctaLabel: 'Khám phá Gaming',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&q=80&w=2000',
-    eyebrow: 'Sáng tạo không giới hạn',
-    title: <>MACBOOK <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">CHÍNH HÃNG</span></>,
-    desc: 'Hiệu năng chip Apple Silicon, thiết kế bền bỉ — lựa chọn hàng đầu cho dân sáng tạo nội dung.',
-    ctaHref: { pathname: '/products', query: { category: 'MacBook' } },
-    ctaLabel: 'Khám phá MacBook',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&q=80&w=2000',
-    eyebrow: 'Mỏng nhẹ — Bền bỉ cả ngày',
-    title: <>LÀM VIỆC <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-400">MỌI LÚC MỌI NƠI</span></>,
-    desc: 'Ultrabook siêu mỏng nhẹ, pin trâu cả ngày — người bạn đồng hành lý tưởng khi di chuyển.',
-    ctaHref: { pathname: '/products', query: { category: 'Ultrabook' } },
-    ctaLabel: 'Khám phá Ultrabook',
-  },
+const STATS = [
+  { value: '500+', label: 'Mẫu laptop' },
+  { value: '12K+', label: 'Khách hàng' },
+  { value: '4.8/5', label: 'Đánh giá' },
 ];
 
-function BannerCarousel() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 5500);
-    return () => clearInterval(id);
-  }, []);
-
-  const slide = SLIDES[index];
-
-  return (
-    <section className="relative h-[560px] md:h-[620px] flex items-center overflow-hidden bg-slate-950">
-      {SLIDES.map((s, i) => (
-        <div
-          key={i}
-          className={`absolute inset-0 transition-opacity duration-700 ${i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        >
-          <img src={s.image} alt="" className="w-full h-full object-cover opacity-40 scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-950/80 to-transparent"></div>
-        </div>
-      ))}
-      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-red-600/20 rounded-full blur-[120px] pointer-events-none"></div>
-
-      <div className="container mx-auto px-[5%] relative z-10">
-        <div className="max-w-[900px]">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="h-[1px] w-8 bg-red-500"></span>
-            <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">{slide.eyebrow}</span>
-          </div>
-          <h1 className="text-[clamp(2.2rem,6vw,4.5rem)] font-black text-white leading-[1.05] tracking-tight mb-6">
-            {slide.title}
-          </h1>
-          <p className="text-slate-400 text-[clamp(1rem,1.5vw,1.2rem)] mb-10 max-w-xl leading-relaxed font-medium">
-            {slide.desc}
-          </p>
-          <Link
-            href={slide.ctaHref}
-            className="inline-flex items-center gap-2 bg-red-600 text-white font-bold py-4 px-8 md:py-5 md:px-10 rounded-2xl transition-all duration-300 shadow-2xl shadow-red-600/30 hover:shadow-red-600/50 active:scale-95"
-          >
-            {slide.ctaLabel} <ChevronRight size={20} />
-          </Link>
-        </div>
-      </div>
-
-      {/* Dấu chấm điều hướng */}
-      <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-3 z-10">
-        {SLIDES.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setIndex(i)}
-            aria-label={`Slide ${i + 1}`}
-            className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-8 bg-red-500' : 'w-2 bg-white/30 hover:bg-white/50'}`}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// --- FLASH SALE COUNTDOWN ---
 function useCountdown(hoursFromNow) {
   const [target] = useState(() => Date.now() + hoursFromNow * 60 * 60 * 1000);
   const [remainingMs, setRemainingMs] = useState(() => Math.max(0, target - Date.now()));
@@ -134,82 +83,177 @@ function useCountdown(hoursFromNow) {
   };
 }
 
-const BRAND_CHIPS = ['Dell', 'Asus', 'HP', 'Lenovo', 'Acer', 'MSI', 'Gigabyte', 'Apple'];
+function SectionLabel({ children }) {
+  return (
+    <p className="text-slate-400 font-bold tracking-[0.2em] text-xs uppercase mb-4 text-center">
+      {children}
+    </p>
+  );
+}
 
-const NEED_CHIPS = [
-  { label: 'Học sinh - Sinh viên', href: { pathname: '/products', query: { maxPrice: '15000000' } } },
-  { label: 'Gaming', href: { pathname: '/products', query: { category: 'Laptop Gaming' } } },
-  { label: 'Văn phòng', href: { pathname: '/products', query: { category: 'Laptop Văn Phòng' } } },
-  { label: 'Đồ họa', href: { pathname: '/products', query: { category: 'Workstation' } } },
-  { label: 'Từ 10-20 triệu', href: { pathname: '/products', query: { minPrice: '10000000', maxPrice: '20000000' } } },
-  { label: 'Trên 20 triệu', href: { pathname: '/products', query: { minPrice: '20000000' } } },
-];
+const CHIP_CLASS =
+  'px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-bold hover:text-white transition-colors';
 
-const CATEGORIES = [
-  { icon: <Briefcase />, name: 'Văn Phòng', category: 'Laptop Văn Phòng' },
-  { icon: <Gamepad2 />, name: 'Gaming', category: 'Laptop Gaming' },
-  { icon: <Laptop />, name: 'MacBook', category: 'MacBook' },
-  { icon: <Wind />, name: 'Ultrabook', category: 'Ultrabook' },
-  { icon: <Boxes />, name: 'Workstation', category: 'Workstation' },
-];
-
-export default function HomeClient({ initialProducts, flashSaleProducts = [] }) {
+export default function HomeClient({
+  initialProducts = [],
+  flashSaleProducts = [],
+  newArrivals = [],
+  categoryPreview = {},
+}) {
   const countdown = useCountdown(8);
+  const router = useRouter();
+  const [heroSearch, setHeroSearch] = useState('');
+
+  const submitHeroSearch = (e) => {
+    e.preventDefault();
+    const q = heroSearch.trim();
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
+  };
+
+  const heroProduct = initialProducts[0] || null;
+  const heroPrice = Number(heroProduct?.price) || 0;
+  const heroOldPrice = Number(heroProduct?.old_price) || 0;
+  const heroHasDiscount = heroOldPrice > heroPrice;
+  const heroDiscountPercent = heroHasDiscount ? Math.round((1 - heroPrice / heroOldPrice) * 100) : 0;
+
+  const minPrice = initialProducts.reduce((min, p) => {
+    const price = Number(p.price) || 0;
+    if (price <= 0) return min;
+    return min === 0 ? price : Math.min(min, price);
+  }, 0);
 
   return (
-    <main className="bg-white min-h-screen font-sans antialiased text-slate-900 selection:bg-red-100 selection:text-red-600">
+    <main className="bg-white min-h-screen font-sans antialiased" style={{ color: BLACK }}>
 
-      {/* 1. BANNER CAROUSEL */}
-      <BannerCarousel />
+      {/* 1. HERO */}
+      <section
+        className="relative overflow-hidden border-b border-slate-200"
+        style={{ background: `linear-gradient(180deg, ${GRAY_BG} 0%, #FFFFFF 100%)` }}
+      >
+        <div
+          className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full pointer-events-none"
+          style={{ background: `radial-gradient(circle, ${RED}22 0%, transparent 70%)` }}
+        />
+        <div className="hc-wrap relative">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="text-center lg:text-left">
+              <h1
+                className="hc-h1 font-black leading-[1.1] tracking-tight"
+                style={{ color: BLACK, marginBottom: '1.25rem' }}
+              >
+                LAPTOP CHÍNH HÃNG,<br />
+                <span style={{ color: RED }}>GIÁ TỐT NHẤT</span> THỊ TRƯỜNG
+              </h1>
+              <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-6 max-w-lg mx-auto lg:mx-0">
+                Hàng trăm mẫu laptop Gaming, Văn phòng, MacBook, Ultrabook — bảo hành chính hãng, giao nhanh 2 giờ tại Cần Thơ.
+              </p>
 
-      {/* 2. TRUST BADGES */}
-      <div className="container mx-auto px-[5%] -mt-10 relative z-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
-          {[
-            { icon: <Truck />, title: "Giao Siêu Tốc", desc: "Nhận hàng trong 2h", color: "bg-blue-50 text-blue-600" },
-            { icon: <ShieldCheck />, title: "Bảo Hành Vàng", desc: "Lỗi 1 đổi 1 tận nhà", color: "bg-emerald-50 text-emerald-600" },
-            { icon: <RefreshCw />, title: "Đổi Trả 30 Ngày", desc: "Thủ tục cực đơn giản", color: "bg-orange-50 text-orange-600" },
-            { icon: <Flame />, title: "Hỗ Trợ 24/7", desc: "Chuyên gia kỹ thuật", color: "bg-red-50 text-red-600" }
-          ].map((item, index) => (
-            <div key={index} className="flex items-center gap-5 p-8 border-r border-b border-slate-50 hover:bg-slate-50/50 transition-colors group">
-              <div className={`p-4 rounded-2xl transition-transform group-hover:scale-110 duration-300 ${item.color}`}>
-                {React.cloneElement(item.icon, { size: 24 })}
-              </div>
-              <div>
-                <h4 className="font-bold text-slate-900 leading-tight">{item.title}</h4>
-                <p className="text-xs text-slate-500 mt-1">{item.desc}</p>
+              <form
+                onSubmit={submitHeroSearch}
+                className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl p-1.5 pl-4 mb-6 max-w-md mx-auto lg:mx-0 shadow-sm"
+              >
+                <Search size={18} className="text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={heroSearch}
+                  onChange={(e) => setHeroSearch(e.target.value)}
+                  placeholder="Tìm laptop theo tên, CPU, hãng..."
+                  className="flex-1 min-w-0 outline-none text-sm placeholder:text-slate-400"
+                  style={{ color: BLACK }}
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 text-white text-sm font-bold px-4 py-2.5 rounded-lg transition-colors"
+                  style={{ backgroundColor: RED }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED_DARK; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = RED; }}
+                >
+                  Tìm
+                </button>
+              </form>
+
+              {minPrice > 0 && (
+                <p className="font-bold text-base mb-6" style={{ color: BLACK }}>
+                  Từ <span className="text-2xl font-black" style={{ color: RED }}>{minPrice.toLocaleString()}đ</span>
+                </p>
+              )}
+
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center gap-2 text-white font-bold py-4 rounded-xl transition-transform active:scale-95 shadow-lg mb-10"
+                style={{ backgroundColor: RED, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
+              >
+                Mua ngay <ChevronRight size={20} />
+              </Link>
+
+              <div className="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-6 border-t border-slate-200">
+                {STATS.map((s) => (
+                  <div key={s.label} className="text-center lg:text-left">
+                    <p className="font-black text-xl sm:text-2xl" style={{ color: BLACK }}>{s.value}</p>
+                    <p className="text-slate-500 text-xs font-medium">{s.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* 3. CHIP LỌC NHANH */}
-      <section className="py-16">
-        <div className="container mx-auto px-[5%] space-y-6">
+            <div>
+              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-xl">
+                {heroProduct ? (
+                  <img
+                    src={heroProduct.display_image}
+                    alt={heroProduct.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-300">
+                    <Laptop size={96} strokeWidth={1} />
+                  </div>
+                )}
+                {heroHasDiscount && (
+                  <span
+                    className="absolute top-4 left-4 text-white text-sm font-black px-3 py-1.5 rounded-lg shadow-lg"
+                    style={{ backgroundColor: RED }}
+                  >
+                    -{heroDiscountPercent}%
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. BỘ LỌC NHANH — tìm theo thương hiệu / nhu cầu */}
+      <section className="bg-white">
+        <div className="hc-wrap space-y-8">
           <div>
-            <p className="text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-4">Chọn theo thương hiệu</p>
+            <p className="text-slate-400 font-bold tracking-[0.2em] text-xs uppercase mb-4">Chọn theo thương hiệu</p>
             <div className="flex flex-wrap gap-3">
               {BRAND_CHIPS.map((b) => (
                 <Link
                   key={b}
                   href={{ pathname: '/products', query: { brand: b } }}
-                  className="px-5 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:border-red-500 hover:text-red-600 hover:bg-red-50/50 transition-all"
+                  className={CHIP_CLASS}
+                  style={{ color: BLACK }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED; e.currentTarget.style.borderColor = RED; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
                   {b}
                 </Link>
               ))}
             </div>
           </div>
-
           <div>
-            <p className="text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-4">Chọn theo nhu cầu</p>
+            <p className="text-slate-400 font-bold tracking-[0.2em] text-xs uppercase mb-4">Chọn theo nhu cầu</p>
             <div className="flex flex-wrap gap-3">
               {NEED_CHIPS.map((c) => (
                 <Link
                   key={c.label}
                   href={c.href}
-                  className="px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-red-600 transition-all"
+                  className={CHIP_CLASS}
+                  style={{ color: BLACK }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED; e.currentTarget.style.borderColor = RED; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
                   {c.label}
                 </Link>
@@ -219,28 +263,126 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
         </div>
       </section>
 
-      {/* 4. FLASH SALE */}
+      {/* 3. DẢI TIN CẬY */}
+      <section style={{ backgroundColor: GRAY_BG }}>
+        <div className="hc-wrap">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {TRUST_ITEMS.map((item, index) => (
+              <div key={index} className="flex items-center gap-4">
+                <div
+                  className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
+                  style={{ backgroundColor: '#FDECEC', color: RED }}
+                >
+                  {React.cloneElement(item.icon, { size: 24 })}
+                </div>
+                <div>
+                  <h4 className="font-bold leading-tight" style={{ color: BLACK }}>{item.title}</h4>
+                  <p className="text-sm text-slate-500 mt-0.5">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. DANH MỤC SẢN PHẨM — ảnh thật + overlay */}
+      <section className="bg-white">
+        <div className="hc-wrap">
+          <SectionLabel>Danh mục sản phẩm</SectionLabel>
+          <div className="category-grid">
+            {CATEGORIES.map((cat, i) => {
+              const img = categoryPreview[cat.category];
+              return (
+                <Link
+                  key={i}
+                  href={{ pathname: '/products', query: { category: cat.category } }}
+                  className="group relative aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-sm"
+                >
+                  {img ? (
+                    <img
+                      src={img}
+                      alt={cat.name}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-slate-300" style={{ backgroundColor: GRAY_BG }}>
+                      {React.cloneElement(cat.icon, { size: 40, strokeWidth: 1.5 })}
+                    </div>
+                  )}
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.75) 100%)' }}
+                  />
+                  <span className="absolute bottom-3 left-0 right-0 text-center text-white font-black text-xs sm:text-sm uppercase tracking-wide">
+                    {cat.name}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. BÁN CHẠY NHẤT */}
+      <section style={{ backgroundColor: GRAY_BG }}>
+        <div className="hc-wrap">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="w-8 h-1 rounded-full" style={{ backgroundColor: RED }} />
+                <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>Best Sellers</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
+                Bán chạy nhất
+              </h2>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 rounded-xl font-bold text-sm transition-colors shrink-0"
+              style={{ color: BLACK }}
+            >
+              Xem tất cả <ChevronRight size={16} />
+            </Link>
+          </div>
+
+          {initialProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {initialProducts.map((prod) => (
+                <ProductCard key={prod.id} product={prod} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-slate-400 text-center py-12">Chưa có sản phẩm nổi bật.</p>
+          )}
+        </div>
+      </section>
+
+      {/* 6. FLASH SALE */}
       {flashSaleProducts.length > 0 && (
-        <section className="bg-slate-950 py-24 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-red-600/10 to-transparent pointer-events-none"></div>
-          <div className="container mx-auto px-[5%] relative z-10">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+        <section className="bg-white">
+          <div className="hc-wrap">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: RED }}>
                   <Flame size={28} className="text-white" />
                 </div>
                 <div>
-                  <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight uppercase">Flash Sale</h2>
-                  <p className="text-slate-400 text-sm font-medium">Giá sốc — số lượng có hạn</p>
+                  <h2 className="hc-h2 font-black tracking-tight uppercase" style={{ color: BLACK }}>Flash Sale</h2>
+                  <p className="text-slate-500 text-sm font-medium">Giá sốc — số lượng có hạn</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-5 py-3">
-                <Clock size={18} className="text-red-500" />
+              <div className="flex items-center gap-3 border border-slate-200 rounded-2xl px-5 py-3" style={{ backgroundColor: GRAY_BG }}>
+                <Clock size={18} style={{ color: RED }} />
                 {[countdown.hours, countdown.minutes, countdown.seconds].map((val, i) => (
                   <React.Fragment key={i}>
-                    {i > 0 && <span className="text-slate-500 font-black">:</span>}
-                    <span className="font-mono font-black text-white text-lg tabular-nums bg-white/10 rounded-lg px-2.5 py-1">{val}</span>
+                    {i > 0 && <span className="text-slate-400 font-black">:</span>}
+                    <span
+                      className="font-mono font-black text-lg tabular-nums rounded-lg py-1"
+                      style={{ color: BLACK, backgroundColor: '#FFFFFF', border: '1px solid #e5e5e5', paddingLeft: '0.625rem', paddingRight: '0.625rem' }}
+                    >
+                      {val}
+                    </span>
                   </React.Fragment>
                 ))}
               </div>
@@ -255,97 +397,84 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
         </section>
       )}
 
-      {/* 5. FEATURED PRODUCTS */}
-      <section className="bg-slate-50/50 py-24 border-y border-slate-100">
-        <div className="container mx-auto px-[5%]">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-            <div className="max-w-xl">
-              <div className="flex items-center gap-2 mb-4">
-                <Star size={14} className="fill-red-500 text-red-500" />
-                <span className="text-red-600 font-black tracking-widest text-[10px] uppercase">Best Sellers</span>
-              </div>
-              <h2 className="text-[clamp(2rem,4vw,3rem)] font-black text-slate-900 tracking-tighter leading-none mb-4">
-                SẢN PHẨM <span className="text-red-600 italic">NỔI BẬT</span>
-              </h2>
-              <p className="text-slate-500 font-medium">Những siêu phẩm được cộng đồng game thủ săn đón nhất mùa này.</p>
-            </div>
-            <Link
-              href="/products"
-              className="px-8 py-4 bg-white border border-slate-200 rounded-xl font-bold text-sm hover:border-red-500 transition-all flex items-center gap-2"
-            >
-              Xem tất cả <ChevronRight size={16} />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {initialProducts.map(prod => (
-              <ProductCard key={prod.id} product={prod} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. DANH MỤC */}
-      <section className="py-24">
-        <div className="container mx-auto px-[5%] text-center">
-          <h3 className="text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-12">Danh mục sản phẩm</h3>
-          <div className="flex flex-wrap justify-center gap-6 md:gap-12">
-            {CATEGORIES.map((cat, i) => (
-              <Link key={i} href={{ pathname: '/products', query: { category: cat.category } }} className="group cursor-pointer">
-                <div className="w-20 h-20 md:w-24 md:h-24 bg-white rounded-[2rem] flex items-center justify-center group-hover:shadow-2xl group-hover:shadow-red-600/20 group-hover:-translate-y-2 transition-all duration-500 border border-slate-100 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  <div className="relative z-10 text-slate-400 group-hover:text-white transition-colors">
-                    {React.cloneElement(cat.icon, { size: 32, strokeWidth: 1.5 })}
-                  </div>
+      {/* 7. HÀNG MỚI VỀ */}
+      {newArrivals.length > 0 && (
+        <section style={{ backgroundColor: GRAY_BG }}>
+          <div className="hc-wrap">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="w-8 h-1 rounded-full" style={{ backgroundColor: RED }} />
+                  <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>New Arrivals</span>
                 </div>
-                <p className="mt-4 text-[11px] font-black text-slate-400 group-hover:text-slate-900 uppercase tracking-tighter transition-colors">
-                  {cat.name}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. BRAND PARTNERS STRIP */}
-      <section className="py-16 border-b border-slate-100">
-        <div className="container mx-auto px-[5%]">
-          <p className="text-center text-slate-400 font-bold tracking-[0.2em] text-[10px] uppercase mb-10">
-            Thương hiệu chính hãng phân phối
-          </p>
-          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-6">
-            {PARTNER_BRANDS.map((brand) => (
-              <span
-                key={brand}
-                className="text-slate-300 hover:text-slate-900 transition-colors font-black text-lg md:text-xl tracking-tighter uppercase italic cursor-default"
+                <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
+                  Hàng mới về
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 rounded-xl font-bold text-sm transition-colors shrink-0"
+                style={{ color: BLACK }}
               >
-                {brand}
-              </span>
+                Xem tất cả <ChevronRight size={16} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {newArrivals.map((prod) => (
+                <ProductCard key={prod.id} product={prod} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. DẢI THƯƠNG HIỆU */}
+      <section className="bg-white">
+        <div className="hc-wrap">
+          <SectionLabel>Thương hiệu chính hãng phân phối</SectionLabel>
+          <div className="brand-grid">
+            {PARTNER_BRANDS.map((brand) => (
+              <div
+                key={brand}
+                className="h-20 md:h-24 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-shadow"
+              >
+                <span className="font-black text-base md:text-lg tracking-tight uppercase" style={{ color: BLACK }}>
+                  {brand}
+                </span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 8. TESTIMONIALS */}
-      <section className="py-24 bg-slate-50/50 border-b border-slate-100">
-        <div className="container mx-auto px-[5%]">
-          <div className="text-center max-w-xl mx-auto mb-16">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Star size={14} className="fill-red-500 text-red-500" />
-              <span className="text-red-600 font-black tracking-widest text-[10px] uppercase">Khách hàng nói gì</span>
+      {/* 9. TESTIMONIALS */}
+      <section style={{ backgroundColor: GRAY_BG }}>
+        <div className="hc-wrap">
+          <div className="text-center max-w-xl mx-auto" style={{ marginBottom: '3.5rem' }}>
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <Star size={14} style={{ fill: RED, color: RED }} />
+              <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>Khách hàng nói gì</span>
             </div>
-            <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black text-slate-900 tracking-tighter leading-none">
-              CẢM NHẬN TỪ <span className="text-red-600 italic">KHÁCH HÀNG</span>
+            <h2 className="hc-h2 font-black tracking-tight" style={{ color: BLACK }}>
+              Cảm nhận từ khách hàng
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {TESTIMONIALS.map((t, i) => (
-              <div key={i} className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col h-full">
-                <Quote size={28} className="text-red-100 mb-4 shrink-0" fill="currentColor" />
+              <div
+                key={i}
+                className="flex flex-col h-full p-8 rounded-2xl border border-slate-200 bg-white"
+              >
+                <div className="flex items-center gap-1 mb-4">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star key={idx} size={14} style={{ fill: RED, color: RED }} />
+                  ))}
+                </div>
+                <Quote size={22} className="mb-3 shrink-0" style={{ color: '#F3B4B6' }} fill="currentColor" />
                 <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
-                <div className="pt-4 border-t border-slate-50">
-                  <p className="font-bold text-slate-900 text-sm">{t.name}</p>
+                <div className="pt-4 border-t border-slate-200">
+                  <p className="font-bold text-sm" style={{ color: BLACK }}>{t.name}</p>
                   <p className="text-slate-400 text-xs font-medium">{t.role}</p>
                 </div>
               </div>
@@ -354,62 +483,82 @@ export default function HomeClient({ initialProducts, flashSaleProducts = [] }) 
         </div>
       </section>
 
-      {/* 9. CTA CONSULTATION */}
-      <section className="container mx-auto px-[5%] py-24">
-        <div className="relative bg-slate-950 rounded-[4rem] p-[clamp(2.5rem,8vw,5rem)] overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-red-600/20 to-transparent"></div>
-          <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]"></div>
-
-          <div className="relative z-10 grid lg:grid-cols-2 gap-16 items-center">
-            <div className="text-center lg:text-left">
-              <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-black text-white mb-6 leading-[1.1] tracking-tighter">
-                BẠN ĐANG TÌM <br/>
-                <span className="text-red-500 italic">CẤU HÌNH TRONG MƠ?</span>
-              </h2>
-              <p className="text-slate-400 text-lg mb-12 font-medium">
-                Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto lg:mx-0 p-2 bg-white/5 backdrop-blur-md rounded-[2rem] border border-white/10">
-                <input
-                  type="tel"
-                  placeholder="Nhập số điện thoại..."
-                  className="bg-transparent text-white px-6 py-4 outline-none flex-grow font-medium placeholder:text-slate-600"
-                />
-                <button className="bg-red-600 text-white font-bold px-8 py-4 rounded-[1.5rem] hover:bg-white hover:text-red-600 transition-all shadow-xl active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
-                  Nhận tư vấn ngay
-                </button>
-              </div>
-            </div>
-
-            <div className="hidden lg:flex justify-around items-center border-l border-white/5 pl-16">
-              <div className="text-center">
-                <p className="text-5xl font-black text-white mb-2 tracking-tighter">5<span className="text-red-500">m</span></p>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Phản hồi tối đa</p>
-              </div>
-              <div className="text-center">
-                <p className="text-5xl font-black text-white mb-2 tracking-tighter">12<span className="text-red-500">k</span></p>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Khách hàng tin dùng</p>
-              </div>
-            </div>
-          </div>
+      {/* 10. CTA TƯ VẤN */}
+      <section className="relative overflow-hidden" style={{ backgroundColor: BLACK }}>
+        <div
+          className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
+          style={{ background: `radial-gradient(circle, ${RED}33 0%, transparent 70%)` }}
+        />
+        <div className="hc-wrap hc-wrap-sm text-center relative">
+          <h2 className="text-2xl md:text-4xl font-black text-white mb-4 tracking-tight">
+            BẠN ĐANG TÌM <span style={{ color: RED }}>CẤU HÌNH TRONG MƠ?</span>
+          </h2>
+          <p className="text-slate-400 mb-8 max-w-xl mx-auto">
+            Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.
+          </p>
+          <a
+            href="tel:19008198"
+            className="inline-flex items-center justify-center gap-2 text-white font-bold py-4 rounded-xl transition-transform active:scale-95 shadow-lg"
+            style={{ backgroundColor: RED, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
+          >
+            <PhoneCall size={20} /> Gọi ngay 1900 8198
+          </a>
         </div>
       </section>
 
-      {/* FOOTER-LIKE INFO */}
-      <div className="bg-white py-12 border-t border-slate-100">
-         <div className="container mx-auto px-[5%] flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.2em]">© 2026 LaptopCenter - 230 Lê Hồng Phong, Cần Thơ</p>
-            <div className="flex gap-8">
-               {['Facebook', 'Youtube', 'Instagram'].map(social => (
-                 <a key={social} href="#" className="text-xs font-black text-slate-900 hover:text-red-600 uppercase tracking-widest transition-colors">{social}</a>
-               ))}
-            </div>
-         </div>
-      </div>
-
       <style jsx global>{`
-        .container { max-width: 1400px !important; }
+        .category-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+        }
+        @media (min-width: 640px) {
+          .category-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+        }
+        @media (min-width: 1024px) {
+          .category-grid { grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+        }
+        .hc-wrap {
+          max-width: 80rem;
+          margin-left: auto;
+          margin-right: auto;
+          padding-left: 1rem;
+          padding-right: 1rem;
+          padding-top: 4rem;
+          padding-bottom: 4rem;
+        }
+        .hc-wrap-sm { max-width: 56rem; }
+        @media (min-width: 640px) {
+          .hc-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+        }
+        @media (min-width: 768px) {
+          .hc-wrap { padding-top: 5rem; padding-bottom: 5rem; }
+        }
+        @media (min-width: 1024px) {
+          .hc-wrap { padding-left: 2rem; padding-right: 2rem; }
+        }
+        .hc-h1 { font-size: 2.25rem; }
+        @media (min-width: 640px) {
+          .hc-h1 { font-size: 3rem; }
+        }
+        @media (min-width: 1024px) {
+          .hc-h1 { font-size: 3.25rem; }
+        }
+        .hc-h2 { font-size: 1.5rem; }
+        @media (min-width: 768px) {
+          .hc-h2 { font-size: 1.875rem; }
+        }
+        .brand-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+          .brand-grid { gap: 2rem; }
+        }
+        @media (min-width: 1024px) {
+          .brand-grid { grid-template-columns: repeat(4, 1fr); }
+        }
       `}</style>
     </main>
   );
