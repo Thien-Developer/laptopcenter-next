@@ -44,7 +44,7 @@ export default function AdminAiReportPage() {
 
       {!data && !loading && !error && (
         <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm p-16 text-center">
-          <p className="text-slate-300 font-bold uppercase text-sm tracking-widest">Bấm "Tạo báo cáo" để AI phân tích dữ liệu bán hàng hiện tại</p>
+          <p className="text-slate-300 font-bold uppercase text-sm tracking-widest">Bấm &quot;Tạo báo cáo&quot; để AI phân tích dữ liệu bán hàng hiện tại</p>
         </div>
       )}
 

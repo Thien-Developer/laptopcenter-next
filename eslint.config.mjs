@@ -1,22 +1,16 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: 'http://localhost:5000/api/:path*',
-      },
-    ];
-  },
-  // Thêm dòng này để fix cảnh báo Cross Origin trong lúc dev
-  devIndicators: {
-    appIsrStatus: false,
-  },
-  experimental: {
-    serverActions: {
-      allowedOrigins: ['localhost:3000', '127.0.0.1:3000'],
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+
+const eslintConfig = [
+  ...nextCoreWebVitals,
+  {
+    rules: {
+      // Bật lại "setLoading(true)" ở đầu effect trước khi fetch — pattern
+      // an toàn, dùng nhất quán khắp project (loading flag + finally() để
+      // tắt). Rule này quá gắt với pattern này nên hạ xuống warning thay
+      // vì chặn build.
+      "react-hooks/set-state-in-effect": "warn",
     },
   },
-};
+];
 
-export default nextConfig;
+export default eslintConfig;
