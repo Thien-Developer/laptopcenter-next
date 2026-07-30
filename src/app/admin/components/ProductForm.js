@@ -68,9 +68,22 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
   const [isReadingImage, setIsReadingImage] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState(OPTIONS.category);
   const fileInputRef = useRef(null);
   const aiImageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
+
+  // Danh mục lấy từ /admin/categories (bảng categories) — fallback về
+  // danh sách mặc định nếu API lỗi/chưa có danh mục nào.
+  useEffect(() => {
+    fetch('/api/categories')
+      .then((r) => r.json())
+      .then((data) => {
+        const names = Array.isArray(data) ? data.map((c) => c.name) : [];
+        if (names.length > 0) setCategoryOptions(names);
+      })
+      .catch(() => {});
+  }, []);
 
   // Nạp ảnh phụ hiện có khi mở form sửa sản phẩm
   useEffect(() => {
@@ -258,7 +271,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           <InputField label="Model máy" name="name" placeholder="ROG Strix G16" value={formData.name} onChange={handleUpdateField} required />
           <div className="grid grid-cols-2 gap-4">
             <InputField label="Thương hiệu" name="brand" isSelect selectOptions={OPTIONS.brands} value={formData.brand} onChange={handleUpdateField} required />
-            <InputField label="Dòng máy" name="category_name" isSelect selectOptions={OPTIONS.category} value={formData.category_name} onChange={handleUpdateField} required />
+            <InputField label="Dòng máy" name="category_name" isSelect selectOptions={categoryOptions} value={formData.category_name} onChange={handleUpdateField} required />
           </div>
           <InputField icon={Cpu} label="RAM" name="ram" isSelect selectOptions={OPTIONS.ram} value={formData.ram} onChange={handleUpdateField} />
           <InputField icon={HardDrive} label="Ổ cứng" name="storage" isSelect selectOptions={OPTIONS.storage} value={formData.storage} onChange={handleUpdateField} />
