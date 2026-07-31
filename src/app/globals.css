@@ -14,14 +14,14 @@
   --font-mono: var(--font-geist-mono);
 
   /* Màu thương hiệu — thay thế toàn bộ điểm nhấn đỏ trước đây bằng
-     #0000FF (brand-600 = giá trị chính xác #0000FF). */
+     #0000DD (brand-600 = giá trị chính xác #0000DD). */
   --color-brand-50: #e6e6ff;
   --color-brand-100: #ccccff;
   --color-brand-200: #9999ff;
   --color-brand-300: #6666ff;
   --color-brand-400: #4d4dff;
   --color-brand-500: #1a1aff;
-  --color-brand-600: #0000ff;
+  --color-brand-600: #0000dd;
   --color-brand-700: #0000cc;
   --color-brand-800: #000099;
   --color-brand-900: #000066;
@@ -52,7 +52,7 @@ body {
 
 /* ---------- Header.js ---------- */
 :root {
-  --primary-brand: #0000ff;
+  --primary-brand: #0000dd;
   --bg-dark: #1A1A1A; /* ĐÃ ĐỔI THÀNH MÀU ĐEN CỦA SIDEBAR */
   --text-white: #ffffff;
   --header-height: 75px;
@@ -202,7 +202,7 @@ body {
   display: flex;
   padding: 4px;
 }
-.search-clear:hover { color: #0000ff; }
+.search-clear:hover { color: #0000dd; }
 
 .search-results {
   margin-top: 0.75rem;
@@ -264,7 +264,7 @@ body {
 .search-result-price {
   font-size: 0.82rem;
   font-weight: 800;
-  color: #0000ff;
+  color: #0000dd;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -275,7 +275,7 @@ body {
   padding: 0.75rem;
   border: none;
   background: #e6e6ff;
-  color: #0000ff;
+  color: #0000dd;
   border-radius: 10px;
   font-size: 0.78rem;
   font-weight: 800;
@@ -354,7 +354,7 @@ body {
 }
 
 .dropdown-item:hover { background: #f8f9fa; color: var(--primary-brand); }
-.dropdown-item.logout { color: #0000ff; border-top: 1px solid #eee; margin-top: 5px; }
+.dropdown-item.logout { color: #0000dd; border-top: 1px solid #eee; margin-top: 5px; }
 
 .login-btn {
   background: var(--primary-brand);

@@ -134,7 +134,7 @@ const Profile = () => {
       1: { label: 'Đang xử lý', color: '#3b82f6', bg: '#eff6ff' },
       2: { label: 'Đang giao', color: '#8b5cf6', bg: '#f5f3ff' },
       3: { label: 'Hoàn thành', color: '#10b981', bg: '#ecfdf5' },
-      4: { label: 'Đã hủy', color: '#0000ff', bg: '#e6e6ff' }
+      4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff' }
     };
     return config[status] || { label: 'N/A', color: '#64748b', bg: '#f8fafc' };
   };
@@ -168,8 +168,8 @@ const Profile = () => {
       </div>
 
       {message.text && (
-        <div style={{...messageBox, borderLeft: `6px solid ${message.type === 'success' ? '#10b981' : '#0000ff'}`}}>
-          {message.type === 'success' ? <CheckCircle color="#10b981" size={24} /> : <AlertCircle color="#0000ff" size={24} />}
+        <div style={{...messageBox, borderLeft: `6px solid ${message.type === 'success' ? '#10b981' : '#0000dd'}`}}>
+          {message.type === 'success' ? <CheckCircle color="#10b981" size={24} /> : <AlertCircle color="#0000dd" size={24} />}
           <span style={{fontWeight: '600'}}>{message.text}</span>
         </div>
       )}
@@ -229,7 +229,7 @@ const Profile = () => {
                   {passwordMessage.text && (
                     <div style={{
                       fontSize: '12px', fontWeight: 600, padding: '10px 12px', borderRadius: '10px',
-                      color: passwordMessage.type === 'success' ? '#10b981' : '#0000ff',
+                      color: passwordMessage.type === 'success' ? '#10b981' : '#0000dd',
                       background: passwordMessage.type === 'success' ? '#ecfdf5' : '#e6e6ff',
                     }}>
                       {passwordMessage.text}
@@ -323,16 +323,16 @@ const Profile = () => {
 // --- STYLES (Giữ nguyên các styles cũ của bạn và fix border) ---
 const containerStyle = { maxWidth: '1100px', margin: '30px auto', padding: '0 20px', fontFamily: '"Inter", sans-serif' };
 const profileHeaderCard = { background: '#fff', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', marginBottom: '30px', position: 'relative' };
-const headerOverlay = { height: '120px', background: 'linear-gradient(135deg, #0000ff 0%, #000099 100%)' };
+const headerOverlay = { height: '120px', background: 'linear-gradient(135deg, #0000dd 0%, #000099 100%)' };
 const headerContent = { padding: '0 40px', marginTop: '-50px', display: 'flex', alignItems: 'flex-end', gap: '25px', marginBottom: '30px' };
-const avatarWrapper = { width: '120px', height: '120px', background: '#0000ff', borderRadius: '30px', border: '6px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', boxShadow: '0 10px 20px rgba(0,0,0,0.1)' };
+const avatarWrapper = { width: '120px', height: '120px', background: '#0000dd', borderRadius: '30px', border: '6px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', boxShadow: '0 10px 20px rgba(0,0,0,0.1)' };
 const roleBadge = { position: 'absolute', bottom: '-10px', background: '#1e293b', color: '#fff', fontSize: '10px', fontWeight: 'bold', padding: '4px 10px', borderRadius: '10px' };
 const headerInfo = { paddingBottom: '10px' };
 const titleStyle = { fontSize: '28px', fontWeight: '800', color: '#1e293b', margin: '0 0 5px 0' };
 const subtitleStyle = { color: '#94a3b8', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '5px' };
 const tabNavigation = { display: 'flex', gap: '30px', padding: '0 40px', borderTop: '1px solid #f1f5f9' };
 const tabBase = { padding: '20px 0', borderTop: 'none', borderLeft: 'none', borderRight: 'none', borderBottomWidth: '3px', borderBottomStyle: 'solid', borderBottomColor: 'transparent', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px', fontWeight: '600', transition: 'all 0.3s' };
-const tabActive = { ...tabBase, color: '#0000ff', borderBottomColor: '#0000ff' };
+const tabActive = { ...tabBase, color: '#0000dd', borderBottomColor: '#0000dd' };
 const tabInactive = { ...tabBase, color: '#94a3b8', borderBottomColor: 'transparent' };
 const contentLayout = { display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '30px' };
 const sidebarCard = { background: '#fff', padding: '30px', borderRadius: '24px', border: '1px solid #f1f5f9' };
@@ -350,18 +350,18 @@ const fieldLabel = { display: 'block', fontSize: '13px', fontWeight: '600', colo
 const inputGroup = { position: 'relative' };
 const inputIcon = { position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#cbd5e1' };
 const baseInput = { width: '100%', padding: '14px 16px 14px 16px', borderRadius: '14px', borderWidth: '1.5px', borderStyle: 'solid', borderColor: '#e2e8f0', fontSize: '14px', outline: 'none' };
-const inputActive = { ...baseInput, borderColor: '#0000ff' };
+const inputActive = { ...baseInput, borderColor: '#0000dd' };
 const inputDisabled = { ...baseInput, background: '#f8fafc', color: '#94a3b8', borderStyle: 'dashed' };
 const selectActive = { ...inputActive, cursor: 'pointer' };
 const cardHeader = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' };
-const editBtn = { background: '#e6e6ff', color: '#0000ff', border: 'none', padding: '8px 16px', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', display: 'flex', gap: '8px', alignItems: 'center' };
+const editBtn = { background: '#e6e6ff', color: '#0000dd', border: 'none', padding: '8px 16px', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', display: 'flex', gap: '8px', alignItems: 'center' };
 const cancelBtn = { ...editBtn, background: '#f1f5f9', color: '#64748b' };
-const saveBtn = { width: '100%', background: '#0000ff', color: '#fff', border: 'none', padding: '16px', borderRadius: '16px', fontWeight: '700', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '10px' };
+const saveBtn = { width: '100%', background: '#0000dd', color: '#fff', border: 'none', padding: '16px', borderRadius: '16px', fontWeight: '700', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '10px' };
 const messageBox = { display: 'flex', alignItems: 'center', gap: '15px', padding: '20px', background: '#fff', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', marginBottom: '30px' };
 const orderContent = { display: 'flex', flexDirection: 'column', gap: '25px' };
 const orderStats = { display: 'flex', gap: '20px' };
 const statItem = { flex: 1, background: '#fff', padding: '20px', borderRadius: '20px', border: '1px solid #f1f5f9', textAlign: 'center' };
-const statNum = { display: 'block', fontSize: '24px', fontWeight: '800', color: '#0000ff' };
+const statNum = { display: 'block', fontSize: '24px', fontWeight: '800', color: '#0000dd' };
 const statLabel = { fontSize: '12px', color: '#94a3b8', fontWeight: '600' };
 const orderList = { display: 'flex', flexDirection: 'column', gap: '15px' };
 const orderItemCard = { background: '#fff', borderRadius: '20px', padding: '20px', border: '1px solid #f1f5f9' };
@@ -381,7 +381,7 @@ const orderDetailRow = { display: 'flex', alignItems: 'center', gap: '10px', mar
 const orderBottom = { display: 'flex', justifyContent: 'space-between', alignItems: 'center' };
 const totalGroup = { display: 'flex', flexDirection: 'column' };
 const totalLabel = { fontSize: '12px', color: '#94a3b8' };
-const totalAmount = { fontSize: '18px', fontWeight: '800', color: '#0000ff' };
+const totalAmount = { fontSize: '18px', fontWeight: '800', color: '#0000dd' };
 const detailBtn = { background: '#f8fafc', border: '1.5px solid #e2e8f0', padding: '8px 16px', borderRadius: '10px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center' };
 const centerStyle = { textAlign: 'center', padding: '100px', color: '#64748b' };
 const emptyState = { textAlign: 'center', padding: '40px', color: '#94a3b8' };

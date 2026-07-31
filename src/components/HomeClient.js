@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import ProductCard from '@/components/common/ProductCard';
 
-const BRAND = '#0000FF';
+const BRAND = '#0000DD';
 const BRAND_DARK = '#0000CC';
 const GRAY_DARK = '#374151';
 const GRAY_BG = '#F8F9FA';
@@ -129,7 +129,7 @@ function BannerCarousel({ banners }) {
                   aria-label={`Banner ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className="w-2.5 h-2.5 rounded-full transition-all"
-                  style={{ backgroundColor: i === index ? '#0000FF' : 'rgba(255,255,255,0.7)' }}
+                  style={{ backgroundColor: i === index ? '#0000DD' : 'rgba(255,255,255,0.7)' }}
                 />
               ))}
             </div>

@@ -36,7 +36,7 @@ const OrderAdmin = () => {
     1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF', dot: 'bg-blue-500' },
     2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF', dot: 'bg-purple-500' },
     3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5', dot: 'bg-emerald-500' },
-    4: { label: 'Đã hủy', color: '#0000ff', bg: '#e6e6ff', dot: 'bg-brand-500' }
+    4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff', dot: 'bg-brand-500' }
   };
 
   // --- LOGIC FETCH DỮ LIỆU TỪ API ---

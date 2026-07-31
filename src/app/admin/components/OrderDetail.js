@@ -10,7 +10,7 @@ const STATUS_CONFIG = {
   1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF' },
   2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF' },
   3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5' },
-  4: { label: 'Đã hủy', color: '#0000ff', bg: '#e6e6ff' },
+  4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff' },
 };
 
 // Chi tiết 1 đơn hàng (trang /admin/orders/view/[id]) — xem thông tin,
