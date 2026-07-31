@@ -2,15 +2,28 @@ import { supabase } from '@/lib/supabase';
 import HomeClient from '@/components/HomeClient';
 
 // Tối ưu ISR: Tự động cập nhật dữ liệu mới mỗi 60 giây
-export const revalidate = 60; 
+export const revalidate = 60;
 
 export default async function Home() {
   // 1. Fetch dữ liệu trực tiếp từ Supabase tại Server
   // Việc fetch tại đây giúp tránh lộ API Key và tận dụng tốc độ kết nối Server-to-Server
-  const { data: rawProducts, error } = await supabase
-    .from('products')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const [{ data: rawProducts, error }, { data: banners }, { data: settings }] = await Promise.all([
+    supabase
+      .from('products')
+      .select('*')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('banners')
+      .select('*')
+      .eq('active', true)
+      .order('sort_order', { ascending: true }),
+    supabase
+      .from('home_settings')
+      .select('*')
+      .eq('id', 1)
+      .maybeSingle(),
+  ]);
 
   if (error) {
     console.error("Lỗi lấy dữ liệu:", error);
@@ -29,15 +42,25 @@ export default async function Home() {
       }
     }
 
-    return { 
-      ...p, 
-      display_image: finalImageUrl 
+    return {
+      ...p,
+      display_image: finalImageUrl
     };
   });
 
   // 3. Phân loại sản phẩm (Lấy 8 sản phẩm tiêu biểu để trang chủ đủ nội dung)
-  const featured = processedData.filter(p => p.is_featured === 1);
-  const finalProducts = featured.length > 0 ? featured.slice(0, 8) : processedData.slice(0, 8);
+  // Nếu Admin đã chọn thủ công ở /admin/assets (settings.featured_product_ids
+  // có giá trị), dùng đúng danh sách + thứ tự đó. Ngược lại giữ nguyên logic
+  // tự động cũ (is_featured) — không đổi hành vi mặc định.
+  const featuredIds = Array.isArray(settings?.featured_product_ids) ? settings.featured_product_ids : [];
+  let finalProducts;
+  if (featuredIds.length > 0) {
+    const byId = new Map(processedData.map(p => [p.id, p]));
+    finalProducts = featuredIds.map(id => byId.get(id)).filter(Boolean).slice(0, 8);
+  } else {
+    const featured = processedData.filter(p => p.is_featured === 1);
+    finalProducts = featured.length > 0 ? featured.slice(0, 8) : processedData.slice(0, 8);
+  }
 
   // 4. Flash Sale: 5 sản phẩm giảm giá nhiều nhất, tối đa 2 sản phẩm/category
   // để tránh hiển thị nhiều ảnh giống nhau cạnh nhau (mỗi category chỉ xoay
@@ -77,6 +100,8 @@ export default async function Home() {
       flashSaleProducts={flashSaleProducts}
       newArrivals={newArrivals}
       categoryPreview={categoryPreview}
+      banners={banners || []}
+      settings={settings || {}}
     />
   );
 }

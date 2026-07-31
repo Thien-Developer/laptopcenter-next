@@ -3,12 +3,10 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   Plus, X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Tag, Package, Shield, Zap, Sparkles, ScanEye, Images,
-  Search, Eraser, Check, Globe, Layers,
+  Search, Layers, Check,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB — đồng bộ giới hạn với /api/admin/upload
+import ImagePicker, { validateImageFile } from './ImagePicker';
 
 // --- CONFIG OPTIONS ---
 // TODO(Phase 2): category sẽ chuyển sang fetch từ GET /api/categories
@@ -67,23 +65,17 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     price: 0, old_price: 0, stock_quantity: 1,
     image_main: '', description: '', short_description: '', is_featured: 0, status: 1,
   });
-  const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isReadingImage, setIsReadingImage] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [categoryOptions, setCategoryOptions] = useState(OPTIONS.category);
-  const [isSearchingImage, setIsSearchingImage] = useState(false);
-  const [imageSearchResults, setImageSearchResults] = useState(null);
-  const [imageSearchError, setImageSearchError] = useState('');
-  const [isRemovingBg, setIsRemovingBg] = useState(false);
   const [isAttachingLogo, setIsAttachingLogo] = useState(false);
-  const [isDraggingMain, setIsDraggingMain] = useState(false);
   const [isDraggingGallery, setIsDraggingGallery] = useState(false);
   const [isSearchingGallery, setIsSearchingGallery] = useState(false);
   const [galleryImageSearchResults, setGalleryImageSearchResults] = useState(null);
   const [galleryImageSearchError, setGalleryImageSearchError] = useState('');
-  const fileInputRef = useRef(null);
   const aiImageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
 
@@ -111,36 +103,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     }
   }, [product?.id]);
 
-  // Ctrl+V dán ảnh trực tiếp vào ảnh chính. Chỉ preventDefault khi clipboard
-  // thực sự có ảnh — dán text bình thường ở các ô nhập khác không bị ảnh hưởng.
-  useEffect(() => {
-    const handlePaste = (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      const imageItem = Array.from(items).find((item) => item.type?.startsWith('image/'));
-      if (!imageItem) return;
-      e.preventDefault();
-      const file = imageItem.getAsFile();
-      if (file) uploadMainImageFile(file);
-    };
-    window.addEventListener('paste', handlePaste);
-    return () => window.removeEventListener('paste', handlePaste);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleUpdateField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
-
-  const validateImageFile = (file) => {
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      alert('Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.');
-      return false;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      alert('Ảnh vượt quá 5MB, vui lòng chọn ảnh nhỏ hơn.');
-      return false;
-    }
-    return true;
-  };
 
   const uploadGalleryFiles = async (files) => {
     if (files.length === 0) return;
@@ -283,37 +246,6 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     }
   };
 
-  const uploadMainImageFile = async (file) => {
-    if (!validateImageFile(file)) return;
-    try {
-      setIsUploading(true);
-      const fd = new FormData();
-      fd.append('file', file);
-
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Lỗi tải ảnh');
-
-      handleUpdateField('image_main', result.publicUrl);
-    } catch (err) { alert('Lỗi tải ảnh: ' + err.message); }
-    finally { setIsUploading(false); }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) uploadMainImageFile(file);
-    e.target.value = '';
-  };
-
-  const handleMainDragOver = (e) => { e.preventDefault(); setIsDraggingMain(true); };
-  const handleMainDragLeave = (e) => { e.preventDefault(); setIsDraggingMain(false); };
-  const handleMainDrop = (e) => {
-    e.preventDefault();
-    setIsDraggingMain(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) uploadMainImageFile(file);
-  };
-
   // Gắn logo watermark (vẽ chữ "LAPTOPCENTER" góc dưới phải) lên ảnh chính
   // hiện có, dùng canvas — không cần file logo ảnh riêng.
   const handleAttachLogo = async () => {
@@ -378,71 +310,9 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     }
   };
 
-  const handleSearchImageByName = async () => {
-    if (!formData.name?.trim()) {
-      alert('Vui lòng nhập tên sản phẩm trước khi tìm ảnh.');
-      return;
-    }
-    setIsSearchingImage(true);
-    setImageSearchError('');
-    setImageSearchResults(null);
-    try {
-      const res = await fetch('/api/admin/ai/search-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: formData.name }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Lỗi tìm ảnh');
-      setImageSearchResults(result.images || []);
-    } catch (err) {
-      setImageSearchError(err.message);
-    } finally {
-      setIsSearchingImage(false);
-    }
-  };
-
-  const handlePickSearchResult = (url) => {
-    handleUpdateField('image_main', url);
-    setImageSearchResults(null);
-  };
-
-  const handleRemoveBackground = async () => {
-    if (!formData.image_main) {
-      alert('Vui lòng tải ảnh máy lên trước khi tách nền.');
-      return;
-    }
-    setIsRemovingBg(true);
-    try {
-      // Lấy lại ảnh hiện tại từ URL đã upload để gửi đi tách nền
-      const imgRes = await fetch(formData.image_main);
-      const imgBlob = await imgRes.blob();
-
-      const fd = new FormData();
-      fd.append('file', imgBlob, 'product.png');
-      const res = await fetch('/api/admin/ai/remove-bg', { method: 'POST', body: fd });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Lỗi tách nền');
-
-      // Upload lại ảnh đã tách nền để có URL lưu trữ lâu dài (không dùng data URL)
-      const cleanedRes = await fetch(result.imageDataUrl);
-      const cleanedBlob = await cleanedRes.blob();
-      const uploadFd = new FormData();
-      uploadFd.append('file', cleanedBlob, 'product-no-bg.png');
-      const uploadRes = await fetch('/api/admin/upload', { method: 'POST', body: uploadFd });
-      const uploadResult = await uploadRes.json();
-      if (!uploadRes.ok) throw new Error(uploadResult.message || 'Lỗi lưu ảnh đã tách nền');
-
-      handleUpdateField('image_main', uploadResult.publicUrl);
-    } catch (err) {
-      alert('Lỗi tách nền: ' + err.message);
-    } finally {
-      setIsRemovingBg(false);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSaving(true);
     try {
       const dataToSave = { ...formData };
       delete dataToSave.created_at;
@@ -467,41 +337,25 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       });
 
       onSuccess(finalProduct, !product);
-    } catch (err) { alert('Lỗi: ' + err.message); }
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-10">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="space-y-6">
-          <div className="flex items-center justify-between ml-2">
-            <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Ảnh chính</label>
-            <button
-              type="button"
-              onClick={handleSearchImageByName}
-              disabled={isSearchingImage}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full font-black text-[10px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
-            >
-              {isSearchingImage ? <Loader2 size={12} className="animate-spin" /> : <Globe size={12} />}
-              {isSearchingImage ? 'Đang tìm...' : 'Tìm ảnh Google'}
-            </button>
-          </div>
-
-          <div
-            onClick={() => !isUploading && fileInputRef.current.click()}
-            onDragOver={handleMainDragOver}
-            onDragLeave={handleMainDragLeave}
-            onDrop={handleMainDrop}
-            className={`aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group ${isDraggingMain ? 'border-brand-500 bg-brand-50/40' : 'border-slate-200 hover:border-brand-500'}`}
-          >
-            {formData.image_main ? <img src={formData.image_main} className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform" alt="" /> : <div className="text-center"><ImageIcon className="text-slate-200 mx-auto" size={48} /><p className="text-[10px] font-black text-slate-300 uppercase mt-4">Tải ảnh máy</p></div>}
-            {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-brand-600" size={32} /></div>}
-            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/jpeg,image/png,image/webp" />
-          </div>
-          <div className="text-center -mt-2">
-            <p className="text-[10px] font-bold text-slate-400">Click / Kéo thả / Ctrl+V để tải ảnh</p>
-            <p className="text-[9px] text-slate-300 font-black uppercase tracking-wider mt-0.5">JPG · PNG · WEBP ≤ 5MB</p>
-          </div>
+          <ImagePicker
+            value={formData.image_main}
+            onChange={(url) => handleUpdateField('image_main', url)}
+            searchQuery={formData.name}
+            aspectClass="aspect-square"
+            roundedClass="rounded-[40px]"
+            imgPadding="p-8"
+          />
 
           <button
             type="button"
@@ -514,52 +368,15 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           </button>
           <input type="file" ref={aiImageInputRef} onChange={handleReadImageWithAI} className="hidden" accept="image/jpeg,image/png,image/webp" />
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleRemoveBackground}
-              disabled={isRemovingBg || !formData.image_main}
-              className="flex items-center justify-center gap-2 py-3 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-emerald-100 transition-all disabled:opacity-50"
-            >
-              {isRemovingBg ? <Loader2 size={16} className="animate-spin" /> : <Eraser size={16} />}
-              {isRemovingBg ? 'Đang tách...' : 'Tách nền ảnh'}
-            </button>
-            <button
-              type="button"
-              onClick={handleAttachLogo}
-              disabled={isAttachingLogo || !formData.image_main}
-              className="flex items-center justify-center gap-2 py-3 bg-amber-50 text-amber-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-amber-100 transition-all disabled:opacity-50"
-            >
-              {isAttachingLogo ? <Loader2 size={16} className="animate-spin" /> : <Layers size={16} />}
-              {isAttachingLogo ? 'Đang gắn...' : 'Gắn logo'}
-            </button>
-          </div>
-
-          {imageSearchError && (
-            <p className="text-[11px] font-bold text-brand-600 bg-brand-50 rounded-xl px-4 py-3">{imageSearchError}</p>
-          )}
-
-          {imageSearchResults && (
-            imageSearchResults.length === 0 ? (
-              <p className="text-[11px] font-bold text-slate-400 bg-slate-50 rounded-xl px-4 py-3">Không tìm thấy ảnh phù hợp.</p>
-            ) : (
-              <div className="grid grid-cols-4 gap-2 bg-slate-50 rounded-2xl p-3">
-                {imageSearchResults.map((url, idx) => (
-                  <button
-                    type="button"
-                    key={idx}
-                    onClick={() => handlePickSearchResult(url)}
-                    className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-brand-500 transition-all relative group bg-white"
-                  >
-                    <img src={url} alt="" className="w-full h-full object-contain p-1" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all">
-                      <Check size={18} className="text-white opacity-0 group-hover:opacity-100" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )
-          )}
+          <button
+            type="button"
+            onClick={handleAttachLogo}
+            disabled={isAttachingLogo || !formData.image_main}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-amber-50 text-amber-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-amber-100 transition-all disabled:opacity-50"
+          >
+            {isAttachingLogo ? <Loader2 size={16} className="animate-spin" /> : <Layers size={16} />}
+            {isAttachingLogo ? 'Đang gắn...' : 'Gắn logo'}
+          </button>
 
           <InputField icon={Tag} label="Giá bán (VND)" name="price" type="number" value={formData.price} onChange={handleUpdateField} required />
           <div className="grid grid-cols-2 gap-4">
@@ -732,8 +549,8 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
         {onCancel && (
           <button type="button" onClick={onCancel} className="flex-1 py-5 bg-slate-100 text-slate-500 rounded-[28px] font-black uppercase text-xs">Hủy</button>
         )}
-        <button type="submit" disabled={isUploading} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-brand-600 shadow-xl transition-all">
-          {isUploading ? 'Đang xử lý...' : (submitLabel || (product ? 'Lưu thay đổi' : 'Nhập kho ngay'))}
+        <button type="submit" disabled={isSaving} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-brand-600 shadow-xl transition-all disabled:opacity-50">
+          {isSaving ? 'Đang lưu...' : (submitLabel || (product ? 'Lưu thay đổi' : 'Nhập kho ngay'))}
         </button>
       </div>
     </form>

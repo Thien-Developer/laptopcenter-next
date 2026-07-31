@@ -94,15 +94,84 @@ function SectionLabel({ children }) {
 const CHIP_CLASS =
   'px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-bold hover:text-white transition-colors';
 
+// Icon cho trust_items cấu hình qua /admin/assets — chỉ nhận key cố định,
+// không cho nhập icon tự do.
+const TRUST_ICON_MAP = { truck: Truck, shield: ShieldCheck, refresh: RefreshCw, headphones: Headphones, clock: Clock, star: Star, phone: PhoneCall };
+
+function BannerCarousel({ banners }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const id = setInterval(() => setIndex((i) => (i + 1) % banners.length), 5000);
+    return () => clearInterval(id);
+  }, [banners.length]);
+
+  if (banners.length === 0) return null;
+  const current = banners[index];
+  const content = (
+    <img src={current.image_url} alt={current.title || ''} className="w-full h-full object-cover" />
+  );
+
+  return (
+    <section className="bg-white">
+      <div className="hc-wrap">
+        <div className="relative aspect-[21/9] sm:aspect-[3/1] rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+          {current.link_url ? (
+            <Link href={current.link_url} className="block w-full h-full">{content}</Link>
+          ) : content}
+          {banners.length > 1 && (
+            <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-2">
+              {banners.map((b, i) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  aria-label={`Banner ${i + 1}`}
+                  onClick={() => setIndex(i)}
+                  className="w-2.5 h-2.5 rounded-full transition-all"
+                  style={{ backgroundColor: i === index ? '#0000FF' : 'rgba(255,255,255,0.7)' }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomeClient({
   initialProducts = [],
   flashSaleProducts = [],
   newArrivals = [],
   categoryPreview = {},
+  banners = [],
+  settings = {},
 }) {
   const countdown = useCountdown(8);
   const router = useRouter();
   const [heroSearch, setHeroSearch] = useState('');
+
+  const heroTitleLine1 = settings?.hero_title_line1 || 'LAPTOP CHÍNH HÃNG,';
+  const heroTitleHighlight = settings?.hero_title_highlight || 'GIÁ TỐT NHẤT';
+  const heroTitleLine2 = settings?.hero_title_line2 || 'THỊ TRƯỜNG';
+  const heroSubtitle = settings?.hero_subtitle || 'Hàng trăm mẫu laptop Gaming, Văn phòng, MacBook, Ultrabook — bảo hành chính hãng, giao nhanh 2 giờ tại Cần Thơ.';
+  const ctaTitle = settings?.cta_title || '';
+  const ctaSubtitle = settings?.cta_subtitle || 'Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.';
+
+  const trustItems = Array.isArray(settings?.trust_items) && settings.trust_items.length > 0
+    ? settings.trust_items.map((item) => ({
+        icon: React.createElement(TRUST_ICON_MAP[item.icon] || Truck),
+        title: item.title,
+        desc: item.desc,
+      }))
+    : TRUST_ITEMS;
+
+  const theme = settings?.theme || {};
+  const heroLayout = theme.heroLayout || 'image-right';
+  const showTrustBar = theme.showTrustBar !== false;
+  const showTestimonials = theme.showTestimonials !== false;
+  const showNewArrivals = theme.showNewArrivals !== false;
 
   const submitHeroSearch = (e) => {
     e.preventDefault();
@@ -135,17 +204,17 @@ export default function HomeClient({
           style={{ background: `radial-gradient(circle, ${BRAND}22 0%, transparent 70%)` }}
         />
         <div className="hc-wrap relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <div className="text-center lg:text-left">
+          <div className={`grid grid-cols-1 ${heroLayout === 'centered' ? '' : 'lg:grid-cols-2'} gap-10 lg:gap-16 items-center`}>
+            <div className={`text-center ${heroLayout === 'centered' ? 'max-w-2xl mx-auto' : 'lg:text-left'} ${heroLayout === 'image-left' ? 'lg:order-2' : ''}`}>
               <h1
                 className="hc-h1 font-black leading-[1.1] tracking-tight"
                 style={{ color: GRAY_DARK, marginBottom: '1.25rem' }}
               >
-                LAPTOP CHÍNH HÃNG,<br />
-                <span style={{ color: BRAND }}>GIÁ TỐT NHẤT</span> THỊ TRƯỜNG
+                {heroTitleLine1}<br />
+                <span style={{ color: BRAND }}>{heroTitleHighlight}</span> {heroTitleLine2}
               </h1>
               <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-6 max-w-lg mx-auto lg:mx-0">
-                Hàng trăm mẫu laptop Gaming, Văn phòng, MacBook, Ultrabook — bảo hành chính hãng, giao nhanh 2 giờ tại Cần Thơ.
+                {heroSubtitle}
               </p>
 
               <form
@@ -196,7 +265,8 @@ export default function HomeClient({
               </div>
             </div>
 
-            <div>
+            {heroLayout !== 'centered' && (
+            <div className={heroLayout === 'image-left' ? 'lg:order-1' : ''}>
               <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-xl">
                 {heroProduct ? (
                   <img
@@ -219,9 +289,13 @@ export default function HomeClient({
                 )}
               </div>
             </div>
+            )}
           </div>
         </div>
       </section>
+
+      {/* BANNER — quản lý qua /admin/assets, ẩn hoàn toàn nếu chưa có banner nào */}
+      <BannerCarousel banners={banners} />
 
       {/* 2. BỘ LỌC NHANH — tìm theo thương hiệu / nhu cầu */}
       <section className="bg-white">
@@ -264,26 +338,28 @@ export default function HomeClient({
       </section>
 
       {/* 3. DẢI TIN CẬY */}
-      <section style={{ backgroundColor: GRAY_BG }}>
-        <div className="hc-wrap">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {TRUST_ITEMS.map((item, index) => (
-              <div key={index} className="flex items-center gap-4">
-                <div
-                  className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
-                  style={{ backgroundColor: '#E6E6FF', color: BRAND }}
-                >
-                  {React.cloneElement(item.icon, { size: 24 })}
+      {showTrustBar && (
+        <section style={{ backgroundColor: GRAY_BG }}>
+          <div className="hc-wrap">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {trustItems.map((item, index) => (
+                <div key={index} className="flex items-center gap-4">
+                  <div
+                    className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
+                    style={{ backgroundColor: '#E6E6FF', color: BRAND }}
+                  >
+                    {React.cloneElement(item.icon, { size: 24 })}
+                  </div>
+                  <div>
+                    <h4 className="font-bold leading-tight" style={{ color: GRAY_DARK }}>{item.title}</h4>
+                    <p className="text-sm text-slate-500 mt-0.5">{item.desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold leading-tight" style={{ color: GRAY_DARK }}>{item.title}</h4>
-                  <p className="text-sm text-slate-500 mt-0.5">{item.desc}</p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. DANH MỤC SẢN PHẨM — ảnh thật + overlay */}
       <section className="bg-white">
@@ -398,7 +474,7 @@ export default function HomeClient({
       )}
 
       {/* 7. HÀNG MỚI VỀ */}
-      {newArrivals.length > 0 && (
+      {showNewArrivals && newArrivals.length > 0 && (
         <section style={{ backgroundColor: GRAY_BG }}>
           <div className="hc-wrap">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
@@ -448,40 +524,42 @@ export default function HomeClient({
       </section>
 
       {/* 9. TESTIMONIALS */}
-      <section style={{ backgroundColor: GRAY_BG }}>
-        <div className="hc-wrap">
-          <div className="text-center max-w-xl mx-auto" style={{ marginBottom: '3.5rem' }}>
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <Star size={14} style={{ fill: BRAND, color: BRAND }} />
-              <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Khách hàng nói gì</span>
-            </div>
-            <h2 className="hc-h2 font-black tracking-tight" style={{ color: GRAY_DARK }}>
-              Cảm nhận từ khách hàng
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {TESTIMONIALS.map((t, i) => (
-              <div
-                key={i}
-                className="flex flex-col h-full p-8 rounded-2xl border border-slate-200 bg-white"
-              >
-                <div className="flex items-center gap-1 mb-4">
-                  {Array.from({ length: 5 }).map((_, idx) => (
-                    <Star key={idx} size={14} style={{ fill: BRAND, color: BRAND }} />
-                  ))}
-                </div>
-                <Quote size={22} className="mb-3 shrink-0" style={{ color: '#9999FF' }} fill="currentColor" />
-                <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
-                <div className="pt-4 border-t border-slate-200">
-                  <p className="font-bold text-sm" style={{ color: GRAY_DARK }}>{t.name}</p>
-                  <p className="text-slate-400 text-xs font-medium">{t.role}</p>
-                </div>
+      {showTestimonials && (
+        <section style={{ backgroundColor: GRAY_BG }}>
+          <div className="hc-wrap">
+            <div className="text-center max-w-xl mx-auto" style={{ marginBottom: '3.5rem' }}>
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Star size={14} style={{ fill: BRAND, color: BRAND }} />
+                <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Khách hàng nói gì</span>
               </div>
-            ))}
+              <h2 className="hc-h2 font-black tracking-tight" style={{ color: GRAY_DARK }}>
+                Cảm nhận từ khách hàng
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {TESTIMONIALS.map((t, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col h-full p-8 rounded-2xl border border-slate-200 bg-white"
+                >
+                  <div className="flex items-center gap-1 mb-4">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star key={idx} size={14} style={{ fill: BRAND, color: BRAND }} />
+                    ))}
+                  </div>
+                  <Quote size={22} className="mb-3 shrink-0" style={{ color: '#9999FF' }} fill="currentColor" />
+                  <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
+                  <div className="pt-4 border-t border-slate-200">
+                    <p className="font-bold text-sm" style={{ color: GRAY_DARK }}>{t.name}</p>
+                    <p className="text-slate-400 text-xs font-medium">{t.role}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 10. CTA TƯ VẤN */}
       <section className="relative overflow-hidden" style={{ backgroundColor: GRAY_DARK }}>
@@ -491,10 +569,10 @@ export default function HomeClient({
         />
         <div className="hc-wrap hc-wrap-sm text-center relative">
           <h2 className="text-2xl md:text-4xl font-black text-white mb-4 tracking-tight">
-            BẠN ĐANG TÌM <span style={{ color: BRAND }}>CẤU HÌNH TRONG MƠ?</span>
+            {ctaTitle ? ctaTitle : (<>BẠN ĐANG TÌM <span style={{ color: BRAND }}>CẤU HÌNH TRONG MƠ?</span></>)}
           </h2>
           <p className="text-slate-400 mb-8 max-w-xl mx-auto">
-            Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.
+            {ctaSubtitle}
           </p>
           <a
             href="tel:19008198"
