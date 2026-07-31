@@ -12,7 +12,7 @@ import ProductCard from '@/components/common/ProductCard';
 
 const BRAND = '#0000FF';
 const BRAND_DARK = '#0000CC';
-const BLACK = '#1A1A1A';
+const GRAY_DARK = '#374151';
 const GRAY_BG = '#F8F9FA';
 
 const TRUST_ITEMS = [
@@ -123,7 +123,7 @@ export default function HomeClient({
   }, 0);
 
   return (
-    <main className="bg-white min-h-screen font-sans antialiased" style={{ color: BLACK }}>
+    <main className="bg-white min-h-screen font-sans antialiased" style={{ color: GRAY_DARK }}>
 
       {/* 1. HERO */}
       <section
@@ -139,7 +139,7 @@ export default function HomeClient({
             <div className="text-center lg:text-left">
               <h1
                 className="hc-h1 font-black leading-[1.1] tracking-tight"
-                style={{ color: BLACK, marginBottom: '1.25rem' }}
+                style={{ color: GRAY_DARK, marginBottom: '1.25rem' }}
               >
                 LAPTOP CHÍNH HÃNG,<br />
                 <span style={{ color: BRAND }}>GIÁ TỐT NHẤT</span> THỊ TRƯỜNG
@@ -159,7 +159,7 @@ export default function HomeClient({
                   onChange={(e) => setHeroSearch(e.target.value)}
                   placeholder="Tìm laptop theo tên, CPU, hãng..."
                   className="flex-1 min-w-0 outline-none text-sm placeholder:text-slate-400"
-                  style={{ color: BLACK }}
+                  style={{ color: GRAY_DARK }}
                 />
                 <button
                   type="submit"
@@ -173,7 +173,7 @@ export default function HomeClient({
               </form>
 
               {minPrice > 0 && (
-                <p className="font-bold text-base mb-6" style={{ color: BLACK }}>
+                <p className="font-bold text-base mb-6" style={{ color: GRAY_DARK }}>
                   Từ <span className="text-2xl font-black" style={{ color: BRAND }}>{minPrice.toLocaleString()}đ</span>
                 </p>
               )}
@@ -189,7 +189,7 @@ export default function HomeClient({
               <div className="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-6 border-t border-slate-200">
                 {STATS.map((s) => (
                   <div key={s.label} className="text-center lg:text-left">
-                    <p className="font-black text-xl sm:text-2xl" style={{ color: BLACK }}>{s.value}</p>
+                    <p className="font-black text-xl sm:text-2xl" style={{ color: GRAY_DARK }}>{s.value}</p>
                     <p className="text-slate-500 text-xs font-medium">{s.label}</p>
                   </div>
                 ))}
@@ -234,7 +234,7 @@ export default function HomeClient({
                   key={b}
                   href={{ pathname: '/products', query: { brand: b } }}
                   className={CHIP_CLASS}
-                  style={{ color: BLACK }}
+                  style={{ color: GRAY_DARK }}
                   onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BRAND; e.currentTarget.style.borderColor = BRAND; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
@@ -251,7 +251,7 @@ export default function HomeClient({
                   key={c.label}
                   href={c.href}
                   className={CHIP_CLASS}
-                  style={{ color: BLACK }}
+                  style={{ color: GRAY_DARK }}
                   onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BRAND; e.currentTarget.style.borderColor = BRAND; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
@@ -276,7 +276,7 @@ export default function HomeClient({
                   {React.cloneElement(item.icon, { size: 24 })}
                 </div>
                 <div>
-                  <h4 className="font-bold leading-tight" style={{ color: BLACK }}>{item.title}</h4>
+                  <h4 className="font-bold leading-tight" style={{ color: GRAY_DARK }}>{item.title}</h4>
                   <p className="text-sm text-slate-500 mt-0.5">{item.desc}</p>
                 </div>
               </div>
@@ -332,14 +332,14 @@ export default function HomeClient({
                 <span className="w-8 h-1 rounded-full" style={{ backgroundColor: BRAND }} />
                 <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Best Sellers</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: GRAY_DARK }}>
                 Bán chạy nhất
               </h2>
             </div>
             <Link
               href="/products"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 rounded-xl font-bold text-sm transition-colors shrink-0"
-              style={{ color: BLACK }}
+              style={{ color: GRAY_DARK }}
             >
               Xem tất cả <ChevronRight size={16} />
             </Link>
@@ -367,7 +367,7 @@ export default function HomeClient({
                   <Flame size={28} className="text-white" />
                 </div>
                 <div>
-                  <h2 className="hc-h2 font-black tracking-tight uppercase" style={{ color: BLACK }}>Flash Sale</h2>
+                  <h2 className="hc-h2 font-black tracking-tight uppercase" style={{ color: GRAY_DARK }}>Flash Sale</h2>
                   <p className="text-slate-500 text-sm font-medium">Giá sốc — số lượng có hạn</p>
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function HomeClient({
                     {i > 0 && <span className="text-slate-400 font-black">:</span>}
                     <span
                       className="font-mono font-black text-lg tabular-nums rounded-lg py-1"
-                      style={{ color: BLACK, backgroundColor: '#FFFFFF', border: '1px solid #e5e5e5', paddingLeft: '0.625rem', paddingRight: '0.625rem' }}
+                      style={{ color: GRAY_DARK, backgroundColor: '#FFFFFF', border: '1px solid #e5e5e5', paddingLeft: '0.625rem', paddingRight: '0.625rem' }}
                     >
                       {val}
                     </span>
@@ -407,14 +407,14 @@ export default function HomeClient({
                   <span className="w-8 h-1 rounded-full" style={{ backgroundColor: BRAND }} />
                   <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>New Arrivals</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
+                <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: GRAY_DARK }}>
                   Hàng mới về
                 </h2>
               </div>
               <Link
                 href="/products"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 rounded-xl font-bold text-sm transition-colors shrink-0"
-                style={{ color: BLACK }}
+                style={{ color: GRAY_DARK }}
               >
                 Xem tất cả <ChevronRight size={16} />
               </Link>
@@ -438,7 +438,7 @@ export default function HomeClient({
                 key={brand}
                 className="h-20 md:h-24 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-shadow"
               >
-                <span className="font-black text-base md:text-lg tracking-tight uppercase" style={{ color: BLACK }}>
+                <span className="font-black text-base md:text-lg tracking-tight uppercase" style={{ color: GRAY_DARK }}>
                   {brand}
                 </span>
               </div>
@@ -455,7 +455,7 @@ export default function HomeClient({
               <Star size={14} style={{ fill: BRAND, color: BRAND }} />
               <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Khách hàng nói gì</span>
             </div>
-            <h2 className="hc-h2 font-black tracking-tight" style={{ color: BLACK }}>
+            <h2 className="hc-h2 font-black tracking-tight" style={{ color: GRAY_DARK }}>
               Cảm nhận từ khách hàng
             </h2>
           </div>
@@ -474,7 +474,7 @@ export default function HomeClient({
                 <Quote size={22} className="mb-3 shrink-0" style={{ color: '#9999FF' }} fill="currentColor" />
                 <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
                 <div className="pt-4 border-t border-slate-200">
-                  <p className="font-bold text-sm" style={{ color: BLACK }}>{t.name}</p>
+                  <p className="font-bold text-sm" style={{ color: GRAY_DARK }}>{t.name}</p>
                   <p className="text-slate-400 text-xs font-medium">{t.role}</p>
                 </div>
               </div>
@@ -484,7 +484,7 @@ export default function HomeClient({
       </section>
 
       {/* 10. CTA TƯ VẤN */}
-      <section className="relative overflow-hidden" style={{ backgroundColor: BLACK }}>
+      <section className="relative overflow-hidden" style={{ backgroundColor: GRAY_DARK }}>
         <div
           className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
           style={{ background: `radial-gradient(circle, ${BRAND}33 0%, transparent 70%)` }}
