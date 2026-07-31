@@ -280,7 +280,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       const x = canvas.width - boxWidth - fontSize * 0.6;
       const y = canvas.height - boxHeight - fontSize * 0.6;
 
-      ctx.fillStyle = 'rgba(36, 84, 255, 0.88)';
+      ctx.fillStyle = 'rgba(161, 98, 7, 0.88)';
       if (ctx.roundRect) {
         ctx.beginPath();
         ctx.roundRect(x, y, boxWidth, boxHeight, 8);

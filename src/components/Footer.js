@@ -16,7 +16,7 @@ const Footer = () => {
           {/* Cột 1: Về chúng tôi */}
           <div style={columnStyle}>
             <h3 style={logoStyle}>
-              LAPTOP<span style={{ color: '#2454ff' }}>CENTER</span>
+              LAPTOP<span style={{ color: '#eab308' }}>CENTER</span>
             </h3>
             <p style={descriptionStyle}>
               Hệ thống bán lẻ laptop Gaming, Văn phòng và Macbook uy tín hàng đầu Việt Nam. 
@@ -97,7 +97,7 @@ const footerStyle = {
   color: '#fff',
   paddingTop: '64px',
   paddingBottom: '32px',
-  borderTop: '4px solid #2454ff',
+  borderTop: '4px solid #eab308',
   fontFamily: 'sans-serif'
 };
 
@@ -149,7 +149,7 @@ const headingStyle = {
   fontWeight: 'bold',
   fontSize: '18px',
   marginBottom: '24px',
-  borderLeft: '4px solid #2454ff',
+  borderLeft: '4px solid #eab308',
   paddingLeft: '12px'
 };
 
@@ -179,7 +179,7 @@ const contactItem = {
 };
 
 const redIcon = {
-  color: '#2454ff',
+  color: '#eab308',
   flexShrink: 0
 };
 

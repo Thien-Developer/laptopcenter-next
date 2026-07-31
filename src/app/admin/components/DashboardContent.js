@@ -71,8 +71,8 @@ const DashboardContent = ({ stats, recentOrders }) => {
               <AreaChart data={analytics.revenueByDay} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2454ff" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#2454ff" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#ca8a04" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#ca8a04" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -91,7 +91,7 @@ const DashboardContent = ({ stats, recentOrders }) => {
                   width={40}
                 />
                 <Tooltip content={<RevenueTooltip />} />
-                <Area type="monotone" dataKey="revenue" stroke="#2454ff" strokeWidth={2.5} fill="url(#revenueGradient)" />
+                <Area type="monotone" dataKey="revenue" stroke="#ca8a04" strokeWidth={2.5} fill="url(#revenueGradient)" />
               </AreaChart>
             </ResponsiveContainer>
           )}
