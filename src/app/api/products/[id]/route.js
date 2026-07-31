@@ -93,7 +93,9 @@ export async function PUT(request, { params }) {
   }
 }
 
-// Chỉ Admin được xoá sản phẩm.
+// Chỉ Admin được xoá sản phẩm. Đây là xoá MỀM (chuyển vào thùng rác,
+// deleted_at = now()) — sản phẩm ẩn khỏi cửa hàng/danh sách admin mặc
+// định nhưng khôi phục được ở /admin/products?trash=1.
 export async function DELETE(request, { params }) {
   const admin = await requireAdmin();
   if (!admin) {
@@ -102,10 +104,13 @@ export async function DELETE(request, { params }) {
 
   try {
     const { id } = await params;
-    const { error } = await supabaseAdmin.from('products').delete().eq('id', id);
+    const { error } = await supabaseAdmin
+      .from('products')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id);
     if (error) throw error;
 
-    await logAction({ actor: admin, action: 'product.delete', entityType: 'product', entityId: id });
+    await logAction({ actor: admin, action: 'product.trash', entityType: 'product', entityId: id });
 
     return NextResponse.json({ status: "Success" });
   } catch (error) {

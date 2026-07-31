@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   Plus, X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Tag, Package, Shield, Zap, Sparkles, ScanEye, Images,
+  Search, Eraser, Check,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -69,6 +70,10 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
   const [galleryImages, setGalleryImages] = useState([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [categoryOptions, setCategoryOptions] = useState(OPTIONS.category);
+  const [isSearchingImage, setIsSearchingImage] = useState(false);
+  const [imageSearchResults, setImageSearchResults] = useState(null);
+  const [imageSearchError, setImageSearchError] = useState('');
+  const [isRemovingBg, setIsRemovingBg] = useState(false);
   const fileInputRef = useRef(null);
   const aiImageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
@@ -211,6 +216,69 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     finally { setIsUploading(false); }
   };
 
+  const handleSearchImageByName = async () => {
+    if (!formData.name?.trim()) {
+      alert('Vui lòng nhập tên sản phẩm trước khi tìm ảnh.');
+      return;
+    }
+    setIsSearchingImage(true);
+    setImageSearchError('');
+    setImageSearchResults(null);
+    try {
+      const res = await fetch('/api/admin/ai/search-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: formData.name }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi tìm ảnh');
+      setImageSearchResults(result.images || []);
+    } catch (err) {
+      setImageSearchError(err.message);
+    } finally {
+      setIsSearchingImage(false);
+    }
+  };
+
+  const handlePickSearchResult = (url) => {
+    handleUpdateField('image_main', url);
+    setImageSearchResults(null);
+  };
+
+  const handleRemoveBackground = async () => {
+    if (!formData.image_main) {
+      alert('Vui lòng tải ảnh máy lên trước khi tách nền.');
+      return;
+    }
+    setIsRemovingBg(true);
+    try {
+      // Lấy lại ảnh hiện tại từ URL đã upload để gửi đi tách nền
+      const imgRes = await fetch(formData.image_main);
+      const imgBlob = await imgRes.blob();
+
+      const fd = new FormData();
+      fd.append('file', imgBlob, 'product.png');
+      const res = await fetch('/api/admin/ai/remove-bg', { method: 'POST', body: fd });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi tách nền');
+
+      // Upload lại ảnh đã tách nền để có URL lưu trữ lâu dài (không dùng data URL)
+      const cleanedRes = await fetch(result.imageDataUrl);
+      const cleanedBlob = await cleanedRes.blob();
+      const uploadFd = new FormData();
+      uploadFd.append('file', cleanedBlob, 'product-no-bg.png');
+      const uploadRes = await fetch('/api/admin/upload', { method: 'POST', body: uploadFd });
+      const uploadResult = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploadResult.message || 'Lỗi lưu ảnh đã tách nền');
+
+      handleUpdateField('image_main', uploadResult.publicUrl);
+    } catch (err) {
+      alert('Lỗi tách nền: ' + err.message);
+    } finally {
+      setIsRemovingBg(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -260,6 +328,53 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
             {isReadingImage ? 'AI đang đọc ảnh...' : 'Đọc thông tin từ ảnh (AI)'}
           </button>
           <input type="file" ref={aiImageInputRef} onChange={handleReadImageWithAI} className="hidden" accept="image/jpeg,image/png,image/webp" />
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleSearchImageByName}
+              disabled={isSearchingImage}
+              className="flex items-center justify-center gap-2 py-3 bg-blue-50 text-blue-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
+            >
+              {isSearchingImage ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+              {isSearchingImage ? 'Đang tìm...' : 'Tìm ảnh theo tên'}
+            </button>
+            <button
+              type="button"
+              onClick={handleRemoveBackground}
+              disabled={isRemovingBg || !formData.image_main}
+              className="flex items-center justify-center gap-2 py-3 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-emerald-100 transition-all disabled:opacity-50"
+            >
+              {isRemovingBg ? <Loader2 size={16} className="animate-spin" /> : <Eraser size={16} />}
+              {isRemovingBg ? 'Đang tách...' : 'Tách nền ảnh'}
+            </button>
+          </div>
+
+          {imageSearchError && (
+            <p className="text-[11px] font-bold text-red-600 bg-red-50 rounded-xl px-4 py-3">{imageSearchError}</p>
+          )}
+
+          {imageSearchResults && (
+            imageSearchResults.length === 0 ? (
+              <p className="text-[11px] font-bold text-slate-400 bg-slate-50 rounded-xl px-4 py-3">Không tìm thấy ảnh phù hợp.</p>
+            ) : (
+              <div className="grid grid-cols-4 gap-2 bg-slate-50 rounded-2xl p-3">
+                {imageSearchResults.map((url, idx) => (
+                  <button
+                    type="button"
+                    key={idx}
+                    onClick={() => handlePickSearchResult(url)}
+                    className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-red-500 transition-all relative group bg-white"
+                  >
+                    <img src={url} alt="" className="w-full h-full object-contain p-1" />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all">
+                      <Check size={18} className="text-white opacity-0 group-hover:opacity-100" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )
+          )}
 
           <InputField icon={Tag} label="Giá bán (VND)" name="price" type="number" value={formData.price} onChange={handleUpdateField} required />
           <div className="grid grid-cols-2 gap-4">
