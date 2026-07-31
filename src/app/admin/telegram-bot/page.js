@@ -86,7 +86,7 @@ export default function AdminTelegramBotPage() {
             </button>
 
             {testResult && (
-              <p className={`text-xs font-bold p-3 rounded-xl ${testResult.ok ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-600'}`}>
+              <p className={`text-xs font-bold p-3 rounded-xl ${testResult.ok ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                 {testResult.message}
               </p>
             )}

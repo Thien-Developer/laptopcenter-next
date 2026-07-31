@@ -92,7 +92,7 @@ DANH SÁCH TÀI KHOẢN
                 <div className="flex gap-1">
                   <button
                     onClick={() => handleDelete(user.id)}
-                    className="p-2.5 text-slate-300 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"
+                    className="p-2.5 text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
                   >
                     <Trash2 size={18} />
                   </button>

@@ -112,7 +112,7 @@ export default function CartPage() {
                         <button onClick={() => updateQuantity(item.id, 1)} className="w-7 h-7 flex items-center justify-center hover:bg-white rounded-md transition-all text-slate-500"><Plus size={12} /></button>
                       </div>
                       
-                      <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-brand-600 transition-colors p-2">
+                      <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-red-600 transition-colors p-2">
                         <Trash2 size={18} />
                       </button>
                     </div>

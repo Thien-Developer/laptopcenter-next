@@ -97,7 +97,7 @@ export default function AdminInventoryPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`px-3 py-1 rounded-full text-xs font-black ${p.stock_quantity > 5 ? 'bg-green-50 text-green-600' : p.stock_quantity > 0 ? 'bg-amber-50 text-amber-600' : 'bg-brand-50 text-brand-600'}`}>
+                      <span className={`px-3 py-1 rounded-full text-xs font-black ${p.stock_quantity > 5 ? 'bg-green-50 text-green-600' : p.stock_quantity > 0 ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'}`}>
                         {p.stock_quantity} máy
                       </span>
                     </td>
@@ -119,12 +119,12 @@ export default function AdminInventoryPage() {
             <div className="space-y-3 max-h-[500px] overflow-y-auto">
               {transactions.length > 0 ? transactions.map((tx) => (
                 <div key={tx.id} className="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl">
-                  {tx.delta > 0 ? <ArrowUpCircle size={18} className="text-green-500 shrink-0" /> : <ArrowDownCircle size={18} className="text-brand-500 shrink-0" />}
+                  {tx.delta > 0 ? <ArrowUpCircle size={18} className="text-green-500 shrink-0" /> : <ArrowDownCircle size={18} className="text-red-500 shrink-0" />}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-black text-slate-700 truncate">{productMap.get(tx.product_id)?.name || `SP #${tx.product_id}`}</p>
                     <p className="text-[10px] text-slate-400 font-bold">{tx.reason || 'Không ghi lý do'} • {new Date(tx.created_at).toLocaleString('vi-VN')}</p>
                   </div>
-                  <span className={`text-xs font-black ${tx.delta > 0 ? 'text-green-600' : 'text-brand-600'}`}>{tx.delta > 0 ? '+' : ''}{tx.delta}</span>
+                  <span className={`text-xs font-black ${tx.delta > 0 ? 'text-green-600' : 'text-red-600'}`}>{tx.delta > 0 ? '+' : ''}{tx.delta}</span>
                 </div>
               )) : (
                 <p className="text-center text-slate-300 font-bold text-xs uppercase tracking-widest py-10">Chưa có lịch sử</p>

@@ -134,7 +134,7 @@ const Profile = () => {
       1: { label: 'Đang xử lý', color: '#3b82f6', bg: '#eff6ff' },
       2: { label: 'Đang giao', color: '#8b5cf6', bg: '#f5f3ff' },
       3: { label: 'Hoàn thành', color: '#10b981', bg: '#ecfdf5' },
-      4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff' }
+      4: { label: 'Đã hủy', color: '#dc2626', bg: '#fef2f2' }
     };
     return config[status] || { label: 'N/A', color: '#64748b', bg: '#f8fafc' };
   };
@@ -168,8 +168,8 @@ const Profile = () => {
       </div>
 
       {message.text && (
-        <div style={{...messageBox, borderLeft: `6px solid ${message.type === 'success' ? '#10b981' : '#0000dd'}`}}>
-          {message.type === 'success' ? <CheckCircle color="#10b981" size={24} /> : <AlertCircle color="#0000dd" size={24} />}
+        <div style={{...messageBox, borderLeft: `6px solid ${message.type === 'success' ? '#10b981' : '#dc2626'}`}}>
+          {message.type === 'success' ? <CheckCircle color="#10b981" size={24} /> : <AlertCircle color="#dc2626" size={24} />}
           <span style={{fontWeight: '600'}}>{message.text}</span>
         </div>
       )}
@@ -229,8 +229,8 @@ const Profile = () => {
                   {passwordMessage.text && (
                     <div style={{
                       fontSize: '12px', fontWeight: 600, padding: '10px 12px', borderRadius: '10px',
-                      color: passwordMessage.type === 'success' ? '#10b981' : '#0000dd',
-                      background: passwordMessage.type === 'success' ? '#ecfdf5' : '#e6e6ff',
+                      color: passwordMessage.type === 'success' ? '#10b981' : '#dc2626',
+                      background: passwordMessage.type === 'success' ? '#ecfdf5' : '#fef2f2',
                     }}>
                       {passwordMessage.text}
                     </div>

@@ -290,7 +290,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                         <p className={`font-black text-sm line-clamp-1 uppercase tracking-tighter ${view === 'trash' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{product.name}</p>
                         <div className="flex items-center gap-2">
                           {view === 'trash' ? (
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border bg-brand-50 text-brand-500 border-brand-100">
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border bg-red-50 text-red-500 border-red-100">
                               <Trash2 size={10} />
                               <span className="text-[8px] font-black uppercase">Đã xoá</span>
                             </div>
@@ -331,7 +331,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                         <span className="text-[10px] font-black text-slate-600 uppercase">Tồn: {product.stock_quantity} máy</span>
                         <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-50">
                           <div
-                            className={`h-full rounded-full transition-all duration-500 ${product.stock_quantity > 5 ? 'bg-green-500' : product.stock_quantity > 0 ? 'bg-amber-500' : 'bg-brand-500'}`}
+                            className={`h-full rounded-full transition-all duration-500 ${product.stock_quantity > 5 ? 'bg-green-500' : product.stock_quantity > 0 ? 'bg-amber-500' : 'bg-red-500'}`}
                             style={{ width: `${Math.min((product.stock_quantity / 20) * 100, 100)}%` }}
                           />
                         </div>
@@ -347,7 +347,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                           <button onClick={() => setViewProduct(product)} className="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"><Eye size={18}/></button>
                           <button onClick={() => openModal(product)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={18}/></button>
                           {isAdmin && (
-                            <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={18}/></button>
+                            <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={18}/></button>
                           )}
                         </>
                       )}

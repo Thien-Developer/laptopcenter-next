@@ -210,7 +210,7 @@ const CustomerManager = () => {
                       onClick={() => handleToggleActive(c)}
                       disabled={togglingId === c.id}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase transition-all disabled:opacity-50 ${
-                        c.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-brand-50 text-brand-600 hover:bg-brand-100'
+                        c.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-red-50 text-red-600 hover:bg-red-100'
                       }`}
                     >
                       {c.is_active !== false ? <Unlock size={12} /> : <Lock size={12} />}

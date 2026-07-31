@@ -255,7 +255,7 @@ export default function AdminAssetsPage() {
                       <Power size={12} /> {b.active ? 'Đang bật' : 'Đang tắt'}
                     </button>
                     <button onClick={() => openEdit(b)} className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={16} /></button>
-                    <button onClick={() => handleDeleteBanner(b.id)} className="p-2 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={16} /></button>
+                    <button onClick={() => handleDeleteBanner(b.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={16} /></button>
                   </div>
                 </div>
               </div>

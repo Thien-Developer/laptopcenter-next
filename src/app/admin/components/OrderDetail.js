@@ -10,7 +10,7 @@ const STATUS_CONFIG = {
   1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF' },
   2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF' },
   3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5' },
-  4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff' },
+  4: { label: 'Đã hủy', color: '#DC2626', bg: '#FEF2F2' },
 };
 
 // Chi tiết 1 đơn hàng (trang /admin/orders/view/[id]) — xem thông tin,
@@ -115,7 +115,7 @@ export default function OrderDetail({ order: initialOrder }) {
           </button>
           <button
             onClick={handleDelete}
-            className="flex items-center gap-2 px-5 py-3 bg-brand-50 text-brand-600 rounded-2xl hover:bg-brand-100 transition-all font-black text-xs uppercase tracking-wider"
+            className="flex items-center gap-2 px-5 py-3 bg-red-50 text-red-600 rounded-2xl hover:bg-red-100 transition-all font-black text-xs uppercase tracking-wider"
           >
             <Trash2 size={16} /> Xoá đơn
           </button>

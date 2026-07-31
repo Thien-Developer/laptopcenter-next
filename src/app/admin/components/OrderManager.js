@@ -36,7 +36,7 @@ const OrderAdmin = () => {
     1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF', dot: 'bg-blue-500' },
     2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF', dot: 'bg-purple-500' },
     3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5', dot: 'bg-emerald-500' },
-    4: { label: 'Đã hủy', color: '#0000dd', bg: '#e6e6ff', dot: 'bg-brand-500' }
+    4: { label: 'Đã hủy', color: '#DC2626', bg: '#FEF2F2', dot: 'bg-red-500' }
   };
 
   // --- LOGIC FETCH DỮ LIỆU TỪ API ---
@@ -421,7 +421,7 @@ const OrderAdmin = () => {
                 </>
               ) : (
                 <>
-                  <button onClick={() => handleDeleteOrder(selectedOrder.id)} className="text-brand-400 hover:text-brand-600 transition-colors font-black text-[10px] uppercase flex items-center gap-2 tracking-widest">
+                  <button onClick={() => handleDeleteOrder(selectedOrder.id)} className="text-red-400 hover:text-red-600 transition-colors font-black text-[10px] uppercase flex items-center gap-2 tracking-widest">
                     <Trash2 size={16}/> Delete Order
                   </button>
                   <button onClick={() => handleOpenEdit(selectedOrder)} className="bg-slate-900 hover:bg-slate-800 text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase shadow-md transition-transform active:scale-95">

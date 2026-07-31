@@ -189,7 +189,7 @@ export default function ImagePicker({
       </button>
 
       {searchError && (
-        <p className="text-[11px] font-bold text-brand-600 bg-brand-50 rounded-xl px-4 py-3">{searchError}</p>
+        <p className="text-[11px] font-bold text-red-600 bg-red-50 rounded-xl px-4 py-3">{searchError}</p>
       )}
 
       {searchResults && (

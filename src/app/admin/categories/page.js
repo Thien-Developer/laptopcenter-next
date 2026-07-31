@@ -96,7 +96,7 @@ export default function AdminCategoriesPage() {
                   <td className="px-8 py-5 text-right">
                     <div className="flex justify-end gap-2">
                       <button onClick={() => openEdit(c)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={16} /></button>
-                      <button onClick={() => handleDelete(c.id)} className="p-2.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={16} /></button>
+                      <button onClick={() => handleDelete(c.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>

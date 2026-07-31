@@ -89,7 +89,7 @@ const Login = () => {
           </div>
 
           {errorMsg && (
-            <div className="flex items-center gap-2 text-brand-600 bg-brand-50 p-4 rounded-xl mb-6 text-xs font-semibold border border-brand-100 italic">
+            <div className="flex items-center gap-2 text-red-600 bg-red-50 p-4 rounded-xl mb-6 text-xs font-semibold border border-red-100 italic">
               <AlertCircle size={14} />
               <span>{errorMsg}</span>
             </div>
