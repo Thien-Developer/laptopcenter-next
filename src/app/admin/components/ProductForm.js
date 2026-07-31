@@ -3,9 +3,12 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   Plus, X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Tag, Package, Shield, Zap, Sparkles, ScanEye, Images,
-  Search, Eraser, Check,
+  Search, Eraser, Check, Globe, Layers,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB — đồng bộ giới hạn với /api/admin/upload
 
 // --- CONFIG OPTIONS ---
 // TODO(Phase 2): category sẽ chuyển sang fetch từ GET /api/categories
@@ -74,6 +77,12 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
   const [imageSearchResults, setImageSearchResults] = useState(null);
   const [imageSearchError, setImageSearchError] = useState('');
   const [isRemovingBg, setIsRemovingBg] = useState(false);
+  const [isAttachingLogo, setIsAttachingLogo] = useState(false);
+  const [isDraggingMain, setIsDraggingMain] = useState(false);
+  const [isDraggingGallery, setIsDraggingGallery] = useState(false);
+  const [isSearchingGallery, setIsSearchingGallery] = useState(false);
+  const [galleryImageSearchResults, setGalleryImageSearchResults] = useState(null);
+  const [galleryImageSearchError, setGalleryImageSearchError] = useState('');
   const fileInputRef = useRef(null);
   const aiImageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
@@ -102,19 +111,49 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     }
   }, [product?.id]);
 
+  // Ctrl+V dán ảnh trực tiếp vào ảnh chính. Chỉ preventDefault khi clipboard
+  // thực sự có ảnh — dán text bình thường ở các ô nhập khác không bị ảnh hưởng.
+  useEffect(() => {
+    const handlePaste = (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const imageItem = Array.from(items).find((item) => item.type?.startsWith('image/'));
+      if (!imageItem) return;
+      e.preventDefault();
+      const file = imageItem.getAsFile();
+      if (file) uploadMainImageFile(file);
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleUpdateField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
 
-  const handleGalleryFileChange = async (e) => {
-    const files = Array.from(e.target.files || []);
+  const validateImageFile = (file) => {
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      alert('Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.');
+      return false;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert('Ảnh vượt quá 5MB, vui lòng chọn ảnh nhỏ hơn.');
+      return false;
+    }
+    return true;
+  };
+
+  const uploadGalleryFiles = async (files) => {
     if (files.length === 0) return;
     const remaining = 4 - galleryImages.length;
     if (remaining <= 0) {
       alert('Đã đủ 4 ảnh phụ, xoá bớt trước khi thêm ảnh mới.');
       return;
     }
+    const validFiles = files.filter(validateImageFile);
+    if (validFiles.length === 0) return;
     setIsUploadingGallery(true);
     try {
-      const filesToUpload = files.slice(0, remaining);
+      const filesToUpload = validFiles.slice(0, remaining);
       const uploadedUrls = [];
       for (const file of filesToUpload) {
         const fd = new FormData();
@@ -126,10 +165,55 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       }
       setGalleryImages((prev) => [...prev, ...uploadedUrls]);
     } catch (err) { alert('Lỗi: ' + err.message); }
-    finally {
-      setIsUploadingGallery(false);
-      if (galleryInputRef.current) galleryInputRef.current.value = '';
+    finally { setIsUploadingGallery(false); }
+  };
+
+  const handleGalleryFileChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    uploadGalleryFiles(files);
+    e.target.value = '';
+  };
+
+  const handleGalleryDragOver = (e) => { e.preventDefault(); setIsDraggingGallery(true); };
+  const handleGalleryDragLeave = (e) => { e.preventDefault(); setIsDraggingGallery(false); };
+  const handleGalleryDrop = (e) => {
+    e.preventDefault();
+    setIsDraggingGallery(false);
+    uploadGalleryFiles(Array.from(e.dataTransfer.files || []));
+  };
+
+  const handleSearchGalleryImage = async () => {
+    if (!formData.name?.trim()) {
+      alert('Vui lòng nhập tên sản phẩm trước khi tìm ảnh.');
+      return;
     }
+    if (galleryImages.length >= 4) {
+      alert('Đã đủ 4 ảnh phụ, xoá bớt trước khi tìm thêm.');
+      return;
+    }
+    setIsSearchingGallery(true);
+    setGalleryImageSearchError('');
+    setGalleryImageSearchResults(null);
+    try {
+      const res = await fetch('/api/admin/ai/search-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: formData.name }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi tìm ảnh');
+      setGalleryImageSearchResults(result.images || []);
+    } catch (err) {
+      setGalleryImageSearchError(err.message);
+    } finally {
+      setIsSearchingGallery(false);
+    }
+  };
+
+  const handlePickGalleryResult = (url) => {
+    if (galleryImages.length >= 4) return;
+    setGalleryImages((prev) => [...prev, url]);
+    setGalleryImageSearchResults((prev) => (prev || []).filter((u) => u !== url));
   };
 
   const removeGalleryImage = (index) => {
@@ -199,9 +283,8 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     }
   };
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const uploadMainImageFile = async (file) => {
+    if (!validateImageFile(file)) return;
     try {
       setIsUploading(true);
       const fd = new FormData();
@@ -214,6 +297,85 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       handleUpdateField('image_main', result.publicUrl);
     } catch (err) { alert('Lỗi tải ảnh: ' + err.message); }
     finally { setIsUploading(false); }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) uploadMainImageFile(file);
+    e.target.value = '';
+  };
+
+  const handleMainDragOver = (e) => { e.preventDefault(); setIsDraggingMain(true); };
+  const handleMainDragLeave = (e) => { e.preventDefault(); setIsDraggingMain(false); };
+  const handleMainDrop = (e) => {
+    e.preventDefault();
+    setIsDraggingMain(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) uploadMainImageFile(file);
+  };
+
+  // Gắn logo watermark (vẽ chữ "LAPTOPCENTER" góc dưới phải) lên ảnh chính
+  // hiện có, dùng canvas — không cần file logo ảnh riêng.
+  const handleAttachLogo = async () => {
+    if (!formData.image_main) {
+      alert('Vui lòng tải ảnh máy lên trước khi gắn logo.');
+      return;
+    }
+    setIsAttachingLogo(true);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const image = new window.Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Không tải được ảnh để gắn logo (có thể do CORS)'));
+        image.src = formData.image_main;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const fontSize = Math.max(16, Math.round(canvas.width * 0.035));
+      ctx.font = `900 ${fontSize}px sans-serif`;
+      const text = 'LAPTOPCENTER';
+      const paddingX = fontSize * 0.7;
+      const paddingY = fontSize * 0.5;
+      const textWidth = ctx.measureText(text).width;
+      const boxWidth = textWidth + paddingX * 2;
+      const boxHeight = fontSize + paddingY * 2;
+      const x = canvas.width - boxWidth - fontSize * 0.6;
+      const y = canvas.height - boxHeight - fontSize * 0.6;
+
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.88)';
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxWidth, boxHeight, 8);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x, y, boxWidth, boxHeight);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + paddingX, y + boxHeight / 2);
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Không tạo được ảnh sau khi gắn logo');
+
+      const fd = new FormData();
+      fd.append('file', blob, 'product-logo.png');
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi lưu ảnh đã gắn logo');
+
+      handleUpdateField('image_main', result.publicUrl);
+    } catch (err) {
+      alert('Lỗi gắn logo: ' + err.message);
+    } finally {
+      setIsAttachingLogo(false);
+    }
   };
 
   const handleSearchImageByName = async () => {
@@ -312,10 +474,33 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     <form onSubmit={handleSubmit} className="space-y-10">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="space-y-6">
-          <div onClick={() => !isUploading && fileInputRef.current.click()} className="aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative border-slate-200 hover:border-red-500 transition-all group">
+          <div className="flex items-center justify-between ml-2">
+            <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Ảnh chính</label>
+            <button
+              type="button"
+              onClick={handleSearchImageByName}
+              disabled={isSearchingImage}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full font-black text-[10px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
+            >
+              {isSearchingImage ? <Loader2 size={12} className="animate-spin" /> : <Globe size={12} />}
+              {isSearchingImage ? 'Đang tìm...' : 'Tìm ảnh Google'}
+            </button>
+          </div>
+
+          <div
+            onClick={() => !isUploading && fileInputRef.current.click()}
+            onDragOver={handleMainDragOver}
+            onDragLeave={handleMainDragLeave}
+            onDrop={handleMainDrop}
+            className={`aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group ${isDraggingMain ? 'border-red-500 bg-red-50/40' : 'border-slate-200 hover:border-red-500'}`}
+          >
             {formData.image_main ? <img src={formData.image_main} className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform" alt="" /> : <div className="text-center"><ImageIcon className="text-slate-200 mx-auto" size={48} /><p className="text-[10px] font-black text-slate-300 uppercase mt-4">Tải ảnh máy</p></div>}
             {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" size={32} /></div>}
-            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/jpeg,image/png,image/webp" />
+          </div>
+          <div className="text-center -mt-2">
+            <p className="text-[10px] font-bold text-slate-400">Click / Kéo thả / Ctrl+V để tải ảnh</p>
+            <p className="text-[9px] text-slate-300 font-black uppercase tracking-wider mt-0.5">JPG · PNG · WEBP ≤ 5MB</p>
           </div>
 
           <button
@@ -332,21 +517,21 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={handleSearchImageByName}
-              disabled={isSearchingImage}
-              className="flex items-center justify-center gap-2 py-3 bg-blue-50 text-blue-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
-            >
-              {isSearchingImage ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-              {isSearchingImage ? 'Đang tìm...' : 'Tìm ảnh theo tên'}
-            </button>
-            <button
-              type="button"
               onClick={handleRemoveBackground}
               disabled={isRemovingBg || !formData.image_main}
               className="flex items-center justify-center gap-2 py-3 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-emerald-100 transition-all disabled:opacity-50"
             >
               {isRemovingBg ? <Loader2 size={16} className="animate-spin" /> : <Eraser size={16} />}
               {isRemovingBg ? 'Đang tách...' : 'Tách nền ảnh'}
+            </button>
+            <button
+              type="button"
+              onClick={handleAttachLogo}
+              disabled={isAttachingLogo || !formData.image_main}
+              className="flex items-center justify-center gap-2 py-3 bg-amber-50 text-amber-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-amber-100 transition-all disabled:opacity-50"
+            >
+              {isAttachingLogo ? <Loader2 size={16} className="animate-spin" /> : <Layers size={16} />}
+              {isAttachingLogo ? 'Đang gắn...' : 'Gắn logo'}
             </button>
           </div>
 
@@ -415,56 +600,105 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       </div>
 
       <div className="space-y-4 pt-6 border-t border-slate-100">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider ml-2 flex items-center gap-2">
             <Images size={14} /> Ảnh phụ (tối đa 4 ảnh)
           </label>
-          <button
-            type="button"
-            onClick={() => !isUploadingGallery && galleryImages.length < 4 && galleryInputRef.current.click()}
-            disabled={isUploadingGallery || galleryImages.length >= 4}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-slate-200 transition-all disabled:opacity-50"
-          >
-            {isUploadingGallery ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-            {isUploadingGallery ? 'Đang tải...' : `Thêm ảnh (${galleryImages.length}/4)`}
-          </button>
-          <input type="file" ref={galleryInputRef} onChange={handleGalleryFileChange} className="hidden" accept="image/*" multiple />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSearchGalleryImage}
+              disabled={isSearchingGallery || galleryImages.length >= 4}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
+            >
+              {isSearchingGallery ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+              {isSearchingGallery ? 'Đang tìm...' : 'Tìm ảnh'}
+            </button>
+            <button
+              type="button"
+              onClick={() => !isUploadingGallery && galleryImages.length < 4 && galleryInputRef.current.click()}
+              disabled={isUploadingGallery || galleryImages.length >= 4}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-slate-200 transition-all disabled:opacity-50"
+            >
+              {isUploadingGallery ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+              {isUploadingGallery ? 'Đang tải...' : `Thêm ảnh (${galleryImages.length}/4)`}
+            </button>
+            <input type="file" ref={galleryInputRef} onChange={handleGalleryFileChange} className="hidden" accept="image/jpeg,image/png,image/webp" multiple />
+          </div>
         </div>
 
-        {galleryImages.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {galleryImages.map((url, idx) => (
-              <div key={url + idx} className="relative aspect-square bg-slate-50 rounded-2xl border border-slate-100 p-2 group">
-                <img src={url} alt={`Ảnh phụ ${idx + 1}`} className="w-full h-full object-contain" />
+        {galleryImageSearchError && (
+          <p className="text-[11px] font-bold text-red-600 bg-red-50 rounded-xl px-4 py-3">{galleryImageSearchError}</p>
+        )}
+
+        {galleryImageSearchResults && (
+          galleryImageSearchResults.length === 0 ? (
+            <p className="text-[11px] font-bold text-slate-400 bg-slate-50 rounded-xl px-4 py-3">Không tìm thấy ảnh phù hợp.</p>
+          ) : (
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 bg-slate-50 rounded-2xl p-3">
+              {galleryImageSearchResults.map((url, idx) => (
                 <button
                   type="button"
-                  onClick={() => removeGalleryImage(idx)}
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                  key={idx}
+                  onClick={() => handlePickGalleryResult(url)}
+                  className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-red-500 transition-all relative group bg-white"
                 >
-                  <X size={14} />
+                  <img src={url} alt="" className="w-full h-full object-contain p-1" />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all">
+                    <Check size={16} className="text-white opacity-0 group-hover:opacity-100" />
+                  </div>
                 </button>
-                <div className="absolute bottom-1.5 left-1.5 right-1.5 flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => moveGalleryImage(idx, -1)}
-                    disabled={idx === 0}
-                    className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                  >
-                    <ChevronLeft size={12} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveGalleryImage(idx, 1)}
-                    disabled={idx === galleryImages.length - 1}
-                    className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                  >
-                    <ChevronRight size={12} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )
         )}
+
+        <div
+          onDragOver={handleGalleryDragOver}
+          onDragLeave={handleGalleryDragLeave}
+          onDrop={handleGalleryDrop}
+          className={`grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl transition-all ${isDraggingGallery ? 'ring-2 ring-red-500 bg-red-50/30 p-2' : ''}`}
+        >
+          {galleryImages.map((url, idx) => (
+            <div key={url + idx} className="relative aspect-square bg-slate-50 rounded-2xl border border-slate-100 p-2 group">
+              <img src={url} alt={`Ảnh phụ ${idx + 1}`} className="w-full h-full object-contain" />
+              <button
+                type="button"
+                onClick={() => removeGalleryImage(idx)}
+                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <X size={14} />
+              </button>
+              <div className="absolute bottom-1.5 left-1.5 right-1.5 flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  type="button"
+                  onClick={() => moveGalleryImage(idx, -1)}
+                  disabled={idx === 0}
+                  className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                >
+                  <ChevronLeft size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveGalleryImage(idx, 1)}
+                  disabled={idx === galleryImages.length - 1}
+                  className="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                >
+                  <ChevronRight size={12} />
+                </button>
+              </div>
+            </div>
+          ))}
+          {galleryImages.length < 4 && (
+            <div
+              onClick={() => !isUploadingGallery && galleryInputRef.current.click()}
+              className="aspect-square rounded-2xl border-2 border-dashed border-slate-200 hover:border-red-500 flex flex-col items-center justify-center cursor-pointer transition-all text-center p-2"
+            >
+              <ImageIcon className="text-slate-200" size={28} />
+              <p className="text-[9px] font-black text-slate-300 uppercase mt-2">Kéo thả<br/>hoặc bấm để chọn</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="space-y-4 pt-6 border-t border-slate-100">

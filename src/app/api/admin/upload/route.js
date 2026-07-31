@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { requireAdmin } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
+import { ROLES } from '@/lib/roles';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
+// Admin/Manager/Staff đều được tạo sản phẩm (xem POST /api/products) nên
+// đều cần tải ảnh lên được — không giới hạn riêng Admin.
 export async function POST(request) {
-  const admin = await requireAdmin();
-  if (!admin) {
+  const user = await requireRole([ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF]);
+  if (!user) {
     return NextResponse.json({ message: "Không có quyền" }, { status: 403 });
   }
 
