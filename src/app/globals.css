@@ -13,18 +13,18 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Màu thương hiệu — thay thế toàn bộ điểm nhấn đỏ trước đây bằng
-     #0000DD (brand-600 = giá trị chính xác #0000DD). */
-  --color-brand-50: #e6e6ff;
-  --color-brand-100: #ccccff;
-  --color-brand-200: #9999ff;
-  --color-brand-300: #6666ff;
-  --color-brand-400: #4d4dff;
-  --color-brand-500: #1a1aff;
-  --color-brand-600: #0000dd;
-  --color-brand-700: #0000cc;
-  --color-brand-800: #000099;
-  --color-brand-900: #000066;
+  /* Màu thương hiệu — xanh điện tử tinh chỉnh (đã duyệt qua bản đề xuất
+     phối màu), brand-600 = giá trị chính xác #2454FF. */
+  --color-brand-50: #eef1ff;
+  --color-brand-100: #dfe4ff;
+  --color-brand-200: #c0c9ff;
+  --color-brand-300: #97a5ff;
+  --color-brand-400: #6478ff;
+  --color-brand-500: #3a5cff;
+  --color-brand-600: #2454ff;
+  --color-brand-700: #1638cc;
+  --color-brand-800: #132fa6;
+  --color-brand-900: #0c1f6e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,7 +52,7 @@ body {
 
 /* ---------- Header.js ---------- */
 :root {
-  --primary-brand: #0000dd;
+  --primary-brand: #2454ff;
   --bg-dark: #1A1A1A; /* ĐÃ ĐỔI THÀNH MÀU ĐEN CỦA SIDEBAR */
   --text-white: #ffffff;
   --header-height: 75px;
@@ -202,7 +202,7 @@ body {
   display: flex;
   padding: 4px;
 }
-.search-clear:hover { color: #0000dd; }
+.search-clear:hover { color: #2454ff; }
 
 .search-results {
   margin-top: 0.75rem;
@@ -264,7 +264,7 @@ body {
 .search-result-price {
   font-size: 0.82rem;
   font-weight: 800;
-  color: #0000dd;
+  color: #2454ff;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -274,8 +274,8 @@ body {
   margin-top: 0.5rem;
   padding: 0.75rem;
   border: none;
-  background: #e6e6ff;
-  color: #0000dd;
+  background: #eef1ff;
+  color: #2454ff;
   border-radius: 10px;
   font-size: 0.78rem;
   font-weight: 800;
@@ -283,7 +283,7 @@ body {
   letter-spacing: 0.05em;
   cursor: pointer;
 }
-.search-view-all:hover { background: #ccccff; }
+.search-view-all:hover { background: #dfe4ff; }
 
 .badge {
   position: absolute;
@@ -354,7 +354,7 @@ body {
 }
 
 .dropdown-item:hover { background: #f8f9fa; color: var(--primary-brand); }
-.dropdown-item.logout { color: #0000dd; border-top: 1px solid #eee; margin-top: 5px; }
+.dropdown-item.logout { color: #2454ff; border-top: 1px solid #eee; margin-top: 5px; }
 
 .login-btn {
   background: var(--primary-brand);
@@ -368,7 +368,7 @@ body {
 }
 
 .login-btn:hover {
-  background: #0000cc;
+  background: #1638cc;
   box-shadow: 0 4px 15px rgba(0, 0, 255, 0.4);
 }
 

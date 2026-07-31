@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import ProductCard from '@/components/common/ProductCard';
 
-const BRAND = '#0000DD';
-const BRAND_DARK = '#0000CC';
+const BRAND = '#2454FF';
+const BRAND_DARK = '#1638CC';
 const GRAY_DARK = '#374151';
 const GRAY_BG = '#F8F9FA';
 
@@ -129,7 +129,7 @@ function BannerCarousel({ banners }) {
                   aria-label={`Banner ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className="w-2.5 h-2.5 rounded-full transition-all"
-                  style={{ backgroundColor: i === index ? '#0000DD' : 'rgba(255,255,255,0.7)' }}
+                  style={{ backgroundColor: i === index ? '#2454FF' : 'rgba(255,255,255,0.7)' }}
                 />
               ))}
             </div>
@@ -346,7 +346,7 @@ export default function HomeClient({
                 <div key={index} className="flex items-center gap-4">
                   <div
                     className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
-                    style={{ backgroundColor: '#E6E6FF', color: BRAND }}
+                    style={{ backgroundColor: '#EEF1FF', color: BRAND }}
                   >
                     {React.cloneElement(item.icon, { size: 24 })}
                   </div>
@@ -548,7 +548,7 @@ export default function HomeClient({
                       <Star key={idx} size={14} style={{ fill: BRAND, color: BRAND }} />
                     ))}
                   </div>
-                  <Quote size={22} className="mb-3 shrink-0" style={{ color: '#9999FF' }} fill="currentColor" />
+                  <Quote size={22} className="mb-3 shrink-0" style={{ color: '#C0C9FF' }} fill="currentColor" />
                   <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
                   <div className="pt-4 border-t border-slate-200">
                     <p className="font-bold text-sm" style={{ color: GRAY_DARK }}>{t.name}</p>

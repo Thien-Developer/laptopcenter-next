@@ -88,8 +88,8 @@ export default function AdminStatsPage() {
               <AreaChart data={data.revenueByDay} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0000dd" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#0000dd" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#2454ff" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#2454ff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -108,7 +108,7 @@ export default function AdminStatsPage() {
                   width={40}
                 />
                 <Tooltip content={<RevenueTooltip granularity={granularity} />} />
-                <Area type="monotone" dataKey="revenue" stroke="#0000dd" strokeWidth={2.5} fill="url(#revenueGradient)" />
+                <Area type="monotone" dataKey="revenue" stroke="#2454ff" strokeWidth={2.5} fill="url(#revenueGradient)" />
               </AreaChart>
             </ResponsiveContainer>
           )}
