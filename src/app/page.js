@@ -62,9 +62,10 @@ export default async function Home() {
     finalProducts = featured.length > 0 ? featured.slice(0, 8) : processedData.slice(0, 8);
   }
 
-  // 4. Flash Sale: 5 sản phẩm giảm giá nhiều nhất, tối đa 2 sản phẩm/category
-  // để tránh hiển thị nhiều ảnh giống nhau cạnh nhau (mỗi category chỉ xoay
-  // vòng vài ảnh) đồng thời khiến Flash Sale đa dạng hơn thay vì toàn 1 loại.
+  // 4. Flash Sale: 8 sản phẩm giảm giá nhiều nhất (đồng bộ số lượng với
+  // "Bán chạy nhất"/"Hàng mới về" cho đều hàng ở trang chủ), tối đa 2 sản
+  // phẩm/category để tránh hiển thị nhiều ảnh giống nhau cạnh nhau (mỗi
+  // category chỉ xoay vòng vài ảnh) đồng thời khiến Flash Sale đa dạng hơn.
   const discountedSorted = processedData
     .filter(p => Number(p.old_price) > Number(p.price))
     .sort((a, b) => (Number(b.old_price) - Number(b.price)) - (Number(a.old_price) - Number(a.price)));
@@ -72,7 +73,7 @@ export default async function Home() {
   const flashSaleProducts = [];
   const countByCategory = {};
   for (const p of discountedSorted) {
-    if (flashSaleProducts.length >= 5) break;
+    if (flashSaleProducts.length >= 8) break;
     const count = countByCategory[p.category_name] || 0;
     if (count >= 2) continue;
     flashSaleProducts.push(p);

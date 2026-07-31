@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ChevronRight, ShieldCheck, Truck, RefreshCw, Headphones, Search,
-  Star, Quote, Flame, Clock, PhoneCall,
+  Star, Flame, Clock, PhoneCall, MapPin, Mail,
   Briefcase, Gamepad2, Laptop, Wind, Boxes,
 } from 'lucide-react';
 import ProductCard from '@/components/common/ProductCard';
@@ -14,6 +14,15 @@ const BRAND = '#A16207';
 const BRAND_DARK = '#854D0E';
 const GRAY_DARK = '#141414';
 const GRAY_BG = '#F8F9FA';
+
+const ABOUT_TEXT = 'Hệ thống bán lẻ laptop Gaming, Văn phòng và Macbook uy tín hàng đầu Việt Nam. Cam kết chất lượng chính hãng và dịch vụ hậu mãi tốt nhất.';
+
+const CONTACT_INFO = [
+  { icon: <MapPin />, title: 'Địa chỉ', desc: '230 Lê Hồng Phong, Cần Thơ' },
+  { icon: <PhoneCall />, title: 'Hotline', desc: '1900 8198' },
+  { icon: <Mail />, title: 'Email', desc: 'support@laptopcenter.vn' },
+  { icon: <Clock />, title: 'Giờ làm việc', desc: '8:00 - 21:00, tất cả các ngày trong tuần' },
+];
 
 const TRUST_ITEMS = [
   { icon: <Truck />, title: 'Giao Hàng Nhanh', desc: 'Nhận hàng trong 2 giờ' },
@@ -42,23 +51,6 @@ const NEED_CHIPS = [
 
 const PARTNER_BRANDS = ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Samsung'];
 
-const TESTIMONIALS = [
-  {
-    name: 'Minh Tuấn',
-    role: 'Sinh viên CNTT',
-    quote: 'Tư vấn nhiệt tình, máy giao đúng cấu hình mình đặt. Đóng gói cẩn thận, chạy êm ngay từ lúc mở hộp.',
-  },
-  {
-    name: 'Thu Hà',
-    role: 'Nhân viên thiết kế',
-    quote: 'Đổi trả nhanh gọn khi mình cần nâng cấp RAM sau khi mua. Dịch vụ hậu mãi là điểm cộng lớn nhất.',
-  },
-  {
-    name: 'Quốc Bảo',
-    role: 'Streamer / Content Creator',
-    quote: 'Máy gaming chạy mượt, giao hàng đúng hẹn trong 2 tiếng như cam kết. Chắc chắn quay lại lần sau.',
-  },
-];
 
 const STATS = [
   { value: '500+', label: 'Mẫu laptop' },
@@ -523,39 +515,55 @@ export default function HomeClient({
         </div>
       </section>
 
-      {/* 9. TESTIMONIALS */}
+      {/* 9. GIỚI THIỆU · DỊCH VỤ · LIÊN HỆ */}
       {showTestimonials && (
         <section style={{ backgroundColor: GRAY_BG }}>
           <div className="hc-wrap">
-            <div className="text-center max-w-xl mx-auto" style={{ marginBottom: '3.5rem' }}>
-              <div className="flex items-center justify-center gap-2 mb-3">
-                <Star size={14} style={{ fill: BRAND, color: BRAND }} />
-                <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Khách hàng nói gì</span>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+              {/* Giới thiệu */}
+              <div>
+                <p className="font-black tracking-widest text-xs uppercase mb-3" style={{ color: BRAND }}>Giới thiệu</p>
+                <h3 className="text-xl font-black tracking-tight mb-3" style={{ color: GRAY_DARK }}>LaptopCenter</h3>
+                <p className="text-slate-500 text-sm leading-relaxed mb-4">{ABOUT_TEXT}</p>
+                <Link href="/about" className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: BRAND }}>
+                  Tìm hiểu thêm <ChevronRight size={16} />
+                </Link>
               </div>
-              <h2 className="hc-h2 font-black tracking-tight" style={{ color: GRAY_DARK }}>
-                Cảm nhận từ khách hàng
-              </h2>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {TESTIMONIALS.map((t, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col h-full p-8 rounded-2xl border border-slate-200 bg-white"
-                >
-                  <div className="flex items-center gap-1 mb-4">
-                    {Array.from({ length: 5 }).map((_, idx) => (
-                      <Star key={idx} size={14} style={{ fill: BRAND, color: BRAND }} />
-                    ))}
-                  </div>
-                  <Quote size={22} className="mb-3 shrink-0" style={{ color: '#FDE047' }} fill="currentColor" />
-                  <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
-                  <div className="pt-4 border-t border-slate-200">
-                    <p className="font-bold text-sm" style={{ color: GRAY_DARK }}>{t.name}</p>
-                    <p className="text-slate-400 text-xs font-medium">{t.role}</p>
-                  </div>
-                </div>
-              ))}
+              {/* Dịch vụ */}
+              <div>
+                <p className="font-black tracking-widest text-xs uppercase mb-3" style={{ color: BRAND }}>Dịch vụ</p>
+                <h3 className="text-xl font-black tracking-tight mb-4" style={{ color: GRAY_DARK }}>Cam kết với khách hàng</h3>
+                <ul className="space-y-3">
+                  {TRUST_ITEMS.map((item, i) => (
+                    <li key={i} className="flex items-center gap-3">
+                      <span className="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#FEFCE8', color: BRAND }}>
+                        {React.cloneElement(item.icon, { size: 16 })}
+                      </span>
+                      <span className="text-sm font-bold" style={{ color: GRAY_DARK }}>{item.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Liên hệ */}
+              <div>
+                <p className="font-black tracking-widest text-xs uppercase mb-3" style={{ color: BRAND }}>Liên hệ</p>
+                <h3 className="text-xl font-black tracking-tight mb-4" style={{ color: GRAY_DARK }}>Cần tư vấn thêm?</h3>
+                <ul className="space-y-3 mb-4">
+                  {CONTACT_INFO.map((item, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <span className="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#FEFCE8', color: BRAND }}>
+                        {React.cloneElement(item.icon, { size: 16 })}
+                      </span>
+                      <span className="text-sm text-slate-500"><span className="font-bold block" style={{ color: GRAY_DARK }}>{item.title}</span>{item.desc}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/contact" className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: BRAND }}>
+                  Gửi yêu cầu tư vấn <ChevronRight size={16} />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

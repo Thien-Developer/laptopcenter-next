@@ -379,7 +379,7 @@ export default function AdminAssetsPage() {
             <div className="space-y-3">
               {[
                 { field: 'showTrustBar', label: 'Dải tin cậy (4 icon dưới Hero)' },
-                { field: 'showTestimonials', label: 'Cảm nhận khách hàng' },
+                { field: 'showTestimonials', label: 'Giới thiệu · Dịch vụ · Liên hệ' },
                 { field: 'showNewArrivals', label: 'Hàng mới về' },
               ].map((opt) => (
                 <label key={opt.field} className="flex items-center gap-3 cursor-pointer">
