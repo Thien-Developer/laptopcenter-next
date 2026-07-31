@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Menu, Loader2 } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import Sidebar from './components/Sidebar';
+import { ROLE_LABELS } from '@/lib/roles';
 
 export default function AdminLayout({ children }) {
   const [isSidebarOpen] = useState(true);
@@ -10,6 +11,20 @@ export default function AdminLayout({ children }) {
   const [isDesktop, setIsDesktop] = useState(false);
   const [me, setMe] = useState(null);
   const [meLoading, setMeLoading] = useState(true);
+  const [showProfileCard, setShowProfileCard] = useState(false);
+  const profileRef = useRef(null);
+
+  // Đóng popover avatar khi bấm ra ngoài
+  useEffect(() => {
+    if (!showProfileCard) return;
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfileCard(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showProfileCard]);
 
   // Theo dõi breakpoint bằng matchMedia thật (JS) thay vì class Tailwind
   // md:/lg: — dev server đôi khi không compile kịp các class responsive,
@@ -59,11 +74,37 @@ export default function AdminLayout({ children }) {
             </button>
           )}
           {me && (
-            <div className="flex items-center gap-3 bg-white p-1.5 pr-4 rounded-2xl border border-gray-100 shadow-sm ml-auto">
-              <div className="w-8 h-8 bg-red-600 text-white rounded-xl flex items-center justify-center font-bold text-xs">
-                {me.name?.charAt(0)?.toUpperCase() || 'A'}
-              </div>
-              <span className="text-sm font-bold text-gray-700">{me.name}</span>
+            <div className="relative ml-auto" ref={profileRef}>
+              <button
+                type="button"
+                onClick={() => setShowProfileCard((v) => !v)}
+                className="flex items-center gap-3 bg-white p-1.5 pr-4 rounded-2xl border border-gray-100 shadow-sm hover:border-red-200 transition-colors"
+              >
+                <div className="w-8 h-8 bg-red-600 text-white rounded-xl flex items-center justify-center font-bold text-xs">
+                  {me.name?.charAt(0)?.toUpperCase() || 'A'}
+                </div>
+                <span className="text-sm font-bold text-gray-700">{me.name}</span>
+              </button>
+
+              {showProfileCard && (
+                <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl border border-gray-100 shadow-xl p-6 z-50 animate-in fade-in zoom-in-95 duration-150 origin-top-right">
+                  <div className="flex flex-col items-center text-center">
+                    <div className="w-20 h-20 bg-red-600 text-white rounded-3xl flex items-center justify-center font-black text-2xl shadow-lg shadow-red-100">
+                      {me.name?.charAt(0)?.toUpperCase() || 'A'}
+                    </div>
+                    <p className="mt-4 font-black text-gray-800 text-base">{me.name}</p>
+                    <span className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-600 rounded-full text-[10px] font-black uppercase tracking-wider">
+                      <ShieldCheck size={12} /> {ROLE_LABELS[me.role] || 'Admin'}
+                    </span>
+                  </div>
+                  <div className="mt-5 pt-4 border-t border-gray-100 space-y-2">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                      <Mail size={14} className="text-gray-300 shrink-0" />
+                      <span className="truncate">{me.email}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
