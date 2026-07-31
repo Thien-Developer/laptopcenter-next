@@ -68,7 +68,7 @@ export default function AdminLayout({ children }) {
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Mở menu"
-              className="shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-red-600 transition-colors"
+              className="shrink-0 p-2.5 bg-white border border-gray-100 rounded-xl shadow-sm text-gray-600 hover:text-brand-600 transition-colors"
             >
               <Menu size={20} />
             </button>
@@ -78,9 +78,9 @@ export default function AdminLayout({ children }) {
               <button
                 type="button"
                 onClick={() => setShowProfileCard((v) => !v)}
-                className="flex items-center gap-3 bg-white p-1.5 pr-4 rounded-2xl border border-gray-100 shadow-sm hover:border-red-200 transition-colors"
+                className="flex items-center gap-3 bg-white p-1.5 pr-4 rounded-2xl border border-gray-100 shadow-sm hover:border-brand-200 transition-colors"
               >
-                <div className="w-8 h-8 bg-red-600 text-white rounded-xl flex items-center justify-center font-bold text-xs">
+                <div className="w-8 h-8 bg-brand-600 text-white rounded-xl flex items-center justify-center font-bold text-xs">
                   {me.name?.charAt(0)?.toUpperCase() || 'A'}
                 </div>
                 <span className="text-sm font-bold text-gray-700">{me.name}</span>
@@ -89,11 +89,11 @@ export default function AdminLayout({ children }) {
               {showProfileCard && (
                 <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl border border-gray-100 shadow-xl p-6 z-50 animate-in fade-in zoom-in-95 duration-150 origin-top-right">
                   <div className="flex flex-col items-center text-center">
-                    <div className="w-20 h-20 bg-red-600 text-white rounded-3xl flex items-center justify-center font-black text-2xl shadow-lg shadow-red-100">
+                    <div className="w-20 h-20 bg-brand-600 text-white rounded-3xl flex items-center justify-center font-black text-2xl shadow-lg shadow-brand-100">
                       {me.name?.charAt(0)?.toUpperCase() || 'A'}
                     </div>
                     <p className="mt-4 font-black text-gray-800 text-base">{me.name}</p>
-                    <span className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-600 rounded-full text-[10px] font-black uppercase tracking-wider">
+                    <span className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 text-brand-600 rounded-full text-[10px] font-black uppercase tracking-wider">
                       <ShieldCheck size={12} /> {ROLE_LABELS[me.role] || 'Admin'}
                     </span>
                   </div>
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }) {
 
         {meLoading ? (
           <div className="flex flex-col items-center justify-center h-[60vh]">
-            <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+            <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
             <p className="text-gray-400 font-medium">Đang tải...</p>
           </div>
         ) : (

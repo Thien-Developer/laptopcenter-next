@@ -86,7 +86,7 @@ export default function ProductsClient({
         
         <div className="mb-12">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-2 h-10 bg-red-600 rounded-full"></div>
+            <div className="w-2 h-10 bg-brand-600 rounded-full"></div>
             <h2 className="text-3xl font-black text-slate-900 tracking-tight">LAPTOP CHÍNH HÃNG</h2>
           </div>
           
@@ -96,7 +96,7 @@ export default function ProductsClient({
               <input
                 type="text"
                 placeholder="Tìm sản phẩm..."
-                className="w-full pl-12 pr-10 py-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 focus:ring-red-500/20"
+                className="w-full pl-12 pr-10 py-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 focus:ring-brand-500/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -146,7 +146,7 @@ export default function ProductsClient({
                     setCurrentPage(p => p - 1);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                   }}
-                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm shrink-0"
+                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-brand-50 transition-all shadow-sm shrink-0"
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -163,8 +163,8 @@ export default function ProductsClient({
                       }}
                       className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl font-bold transition-all shrink-0 ${
                         currentPage === item
-                        ? 'bg-red-600 text-white shadow-xl shadow-red-200 scale-110'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:border-red-600'
+                        ? 'bg-brand-600 text-white shadow-xl shadow-brand-200 scale-110'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-brand-600'
                       }`}
                     >
                       {item}
@@ -178,7 +178,7 @@ export default function ProductsClient({
                     setCurrentPage(p => p + 1);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                   }}
-                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-red-50 transition-all shadow-sm shrink-0"
+                  className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-white border border-slate-200 disabled:opacity-20 hover:bg-brand-50 transition-all shadow-sm shrink-0"
                 >
                   <ChevronRight size={20} />
                 </button>

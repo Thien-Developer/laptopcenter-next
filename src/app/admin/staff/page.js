@@ -99,14 +99,14 @@ export default function AdminStaffPage() {
             <p className="text-slate-400 text-[10px] font-black uppercase tracking-[3px] mt-0.5 italic">Manager & Staff</p>
           </div>
         </div>
-        <button onClick={() => setIsCreating(true)} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-red-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
+        <button onClick={() => setIsCreating(true)} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-brand-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
           <Plus size={18} /> Thêm nhân sự
         </button>
       </header>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center h-[40vh]">
-          <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+          <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         </div>
       ) : (
         <div className="bg-white rounded-[35px] border border-slate-100 shadow-sm overflow-hidden">
@@ -136,7 +136,7 @@ export default function AdminStaffPage() {
                       onClick={() => handleToggleActive(s)}
                       disabled={togglingId === s.id}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase transition-all disabled:opacity-50 ${
-                        s.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-red-50 text-red-600 hover:bg-red-100'
+                        s.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-brand-50 text-brand-600 hover:bg-brand-100'
                       }`}
                     >
                       {s.is_active !== false ? <Unlock size={12} /> : <Lock size={12} />}
@@ -164,18 +164,18 @@ export default function AdminStaffPage() {
       {isCreating && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl relative">
-            <button onClick={() => setIsCreating(false)} className="absolute right-6 top-6 text-slate-300 hover:text-red-600"><X size={24} /></button>
+            <button onClick={() => setIsCreating(false)} className="absolute right-6 top-6 text-slate-300 hover:text-brand-600"><X size={24} /></button>
             <h4 className="text-xl font-black uppercase text-slate-800 mb-6">Thêm nhân sự</h4>
             <form onSubmit={handleCreate} className="space-y-4">
-              <input className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm" placeholder="Họ tên" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-              <input type="email" className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-              <input className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm" placeholder="Số điện thoại (tuỳ chọn)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              <input type="password" className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm" placeholder="Mật khẩu (tối thiểu 6 ký tự)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              <input className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm" placeholder="Họ tên" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <input type="email" className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+              <input className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm" placeholder="Số điện thoại (tuỳ chọn)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input type="password" className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm" placeholder="Mật khẩu (tối thiểu 6 ký tự)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
               <select className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 font-bold text-sm" value={form.role} onChange={(e) => setForm({ ...form, role: Number(e.target.value) })}>
                 <option value={ROLES.MANAGER}>Manager</option>
                 <option value={ROLES.STAFF}>Staff</option>
               </select>
-              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-brand-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Lưu
               </button>
@@ -187,18 +187,18 @@ export default function AdminStaffPage() {
       {resettingId && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white w-full max-w-sm rounded-[32px] p-8 shadow-2xl relative">
-            <button onClick={() => setResettingId(null)} className="absolute right-6 top-6 text-slate-300 hover:text-red-600"><X size={24} /></button>
+            <button onClick={() => setResettingId(null)} className="absolute right-6 top-6 text-slate-300 hover:text-brand-600"><X size={24} /></button>
             <h4 className="text-xl font-black uppercase text-slate-800 mb-6">Đặt lại mật khẩu</h4>
             <form onSubmit={handleResetPassword} className="space-y-4">
               <input
                 type="password"
                 autoFocus
-                className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
+                className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm"
                 placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
-              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-brand-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Đặt lại mật khẩu
               </button>

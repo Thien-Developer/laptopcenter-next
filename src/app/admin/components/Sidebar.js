@@ -85,12 +85,12 @@ const Sidebar = ({ isSidebarOpen, isMobileOpen, onCloseMobile, isDesktop, role }
 
         {/* LOGO SECTION */}
         <div className="p-6 flex items-center gap-4 mb-4 shrink-0">
-          <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-red-900/20">
+          <div className="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-brand-900/20">
             <Laptop size={22} strokeWidth={2.5} className="text-white" />
           </div>
           {isSidebarOpen && (
             <span className="font-black text-xl tracking-tighter uppercase">
-              Laptop<span className="text-red-500">Center</span>
+              Laptop<span className="text-brand-500">Center</span>
             </span>
           )}
         </div>
@@ -116,7 +116,7 @@ const Sidebar = ({ isSidebarOpen, isMobileOpen, onCloseMobile, isDesktop, role }
                       onClick={onCloseMobile}
                       className={`w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all relative ${
                         active
-                          ? 'bg-red-600 text-white shadow-lg shadow-red-900/20'
+                          ? 'bg-brand-600 text-white shadow-lg shadow-brand-900/20'
                           : 'text-gray-400 hover:bg-white/5 hover:text-white'
                       }`}
                     >
@@ -133,7 +133,7 @@ const Sidebar = ({ isSidebarOpen, isMobileOpen, onCloseMobile, isDesktop, role }
         <div className="p-4 mt-auto border-t border-white/5 shrink-0">
           <button
             onClick={() => window.location.href = '/'}
-            className="w-full flex items-center gap-4 px-4 py-4 text-gray-400 hover:text-red-500 transition-all group"
+            className="w-full flex items-center gap-4 px-4 py-4 text-gray-400 hover:text-brand-500 transition-all group"
           >
             <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" />
             {isSidebarOpen && <span className="font-bold text-sm uppercase tracking-widest">Thoát</span>}

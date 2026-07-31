@@ -20,9 +20,9 @@ export default function SupportChatBubble() {
           <div className="p-3 flex flex-col gap-2">
             <a
               href={`tel:${HOTLINE}`}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-neutral-200 hover:border-red-600 hover:bg-red-50/50 transition-colors"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-neutral-200 hover:border-brand-600 hover:bg-brand-50/50 transition-colors"
             >
-              <span className="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                 <Phone size={16} />
               </span>
               <span>
@@ -34,9 +34,9 @@ export default function SupportChatBubble() {
               href={`https://zalo.me/${HOTLINE}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-neutral-200 hover:border-red-600 hover:bg-red-50/50 transition-colors"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-neutral-200 hover:border-brand-600 hover:bg-brand-50/50 transition-colors"
             >
-              <span className="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                 <MessageCircle size={16} />
               </span>
               <span>
@@ -52,7 +52,7 @@ export default function SupportChatBubble() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Đóng hỗ trợ' : 'Mở hỗ trợ khách hàng'}
-        className="w-14 h-14 rounded-full bg-red-600 text-white shadow-xl shadow-red-600/30 flex items-center justify-center hover:bg-red-700 active:scale-95 transition-all"
+        className="w-14 h-14 rounded-full bg-brand-600 text-white shadow-xl shadow-brand-600/30 flex items-center justify-center hover:bg-brand-700 active:scale-95 transition-all"
       >
         {open ? <X size={24} /> : <MessageCircle size={24} />}
       </button>

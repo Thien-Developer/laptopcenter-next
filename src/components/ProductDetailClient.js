@@ -55,12 +55,12 @@ const LoginModal = ({ isOpen, onClose, router }) => {
         </button>
 
         <div className="mb-6">
-          <h2 className="text-3xl font-black text-red-600 tracking-tighter uppercase italic">
+          <h2 className="text-3xl font-black text-brand-600 tracking-tighter uppercase italic">
             Laptop<span className="text-slate-900">Center</span>
           </h2>
           <div className="mt-4 flex justify-center">
-            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center animate-bounce">
-               <Heart size={40} className="text-red-600" fill="currentColor" />
+            <div className="w-20 h-20 bg-brand-50 rounded-full flex items-center justify-center animate-bounce">
+               <Heart size={40} className="text-brand-600" fill="currentColor" />
             </div>
           </div>
         </div>
@@ -73,13 +73,13 @@ const LoginModal = ({ isOpen, onClose, router }) => {
         <div className="grid grid-cols-2 gap-4">
           <button
             onClick={() => router.push('/register')}
-            className="py-4 rounded-2xl border-2 border-red-600 text-red-600 font-black text-xs uppercase tracking-widest hover:bg-red-50 transition-all active:scale-95"
+            className="py-4 rounded-2xl border-2 border-brand-600 text-brand-600 font-black text-xs uppercase tracking-widest hover:bg-brand-50 transition-all active:scale-95"
           >
             Đăng ký
           </button>
           <button
             onClick={() => router.push('/login')}
-            className="py-4 rounded-2xl bg-red-600 text-white font-black text-xs uppercase tracking-widest hover:bg-red-700 shadow-lg shadow-red-100 transition-all active:scale-95"
+            className="py-4 rounded-2xl bg-brand-600 text-white font-black text-xs uppercase tracking-widest hover:bg-brand-700 shadow-lg shadow-brand-100 transition-all active:scale-95"
           >
             Đăng nhập
           </button>
@@ -184,11 +184,11 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
     <div className="bg-[#fcfcfd] min-h-screen pb-20 font-sans text-slate-900 antialiased">
       {/* BREADCRUMB */}
       <nav className="max-w-[1400px] mx-auto px-4 md:px-8 pt-6 flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wide overflow-x-auto whitespace-nowrap">
-        <Link href="/" className="hover:text-red-600 transition-colors shrink-0">Trang chủ</Link>
+        <Link href="/" className="hover:text-brand-600 transition-colors shrink-0">Trang chủ</Link>
         <ChevronRight size={12} className="shrink-0" />
-        <Link href="/products" className="hover:text-red-600 transition-colors shrink-0">Laptop</Link>
+        <Link href="/products" className="hover:text-brand-600 transition-colors shrink-0">Laptop</Link>
         <ChevronRight size={12} className="shrink-0" />
-        <Link href={{ pathname: '/products', query: { brand: product.brand } }} className="hover:text-red-600 transition-colors shrink-0">
+        <Link href={{ pathname: '/products', query: { brand: product.brand } }} className="hover:text-brand-600 transition-colors shrink-0">
           {product.brand}
         </Link>
         <ChevronRight size={12} className="shrink-0" />
@@ -209,7 +209,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   onError={(e) => { e.target.src = '/no-image.png'; }}
                 />
                 {product.is_featured === 1 && (
-                  <span className="absolute top-6 left-6 bg-red-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-200">
+                  <span className="absolute top-6 left-6 bg-brand-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-brand-200">
                     Hot Pick
                   </span>
                 )}
@@ -246,7 +246,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                       key={idx}
                       onClick={() => goToImage(idx)}
                       className={`shrink-0 w-20 h-20 rounded-2xl border-2 bg-white p-2 flex items-center justify-center transition-all ${
-                        idx === activeImageIndex ? 'border-red-600 shadow-md' : 'border-slate-100 hover:border-slate-300'
+                        idx === activeImageIndex ? 'border-brand-600 shadow-md' : 'border-slate-100 hover:border-slate-300'
                       }`}
                     >
                       <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" />
@@ -283,7 +283,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   <div className="grid grid-cols-2 gap-3">
                     {highlightSpecs.map((spec, i) => (
                       <div key={i} className="flex items-center gap-3 p-3.5 bg-white border border-slate-100 rounded-2xl shadow-sm">
-                        <div className="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                           {HIGHLIGHT_ICONS[spec.label] || DEFAULT_HIGHLIGHT_ICON}
                         </div>
                         <div className="min-w-0">
@@ -309,8 +309,8 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                 </div>
 
                 <div className="flex items-center gap-3 px-2">
-                  <div className={`w-2.5 h-2.5 rounded-full ${product.stock_quantity > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
-                  <span className={`text-sm font-bold uppercase tracking-widest ${product.stock_quantity > 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                  <div className={`w-2.5 h-2.5 rounded-full ${product.stock_quantity > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-brand-500'}`}></div>
+                  <span className={`text-sm font-bold uppercase tracking-widest ${product.stock_quantity > 0 ? 'text-emerald-600' : 'text-brand-600'}`}>
                     {product.stock_quantity > 0 ? `Trong kho còn ${product.stock_quantity} máy` : "Hết hàng"}
                   </span>
                 </div>
@@ -351,7 +351,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   <button
                     disabled={product.stock_quantity <= 0}
                     onClick={handleBuyNow}
-                    className="flex-1 bg-red-600 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-[0.15em] transition-all hover:bg-red-700 hover:shadow-xl hover:shadow-red-100 active:scale-[0.98] disabled:opacity-40"
+                    className="flex-1 bg-brand-600 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-[0.15em] transition-all hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-100 active:scale-[0.98] disabled:opacity-40"
                   >
                     Mua ngay
                   </button>
@@ -367,7 +367,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
             {/* BẢNG THÔNG SỐ KỸ THUẬT */}
             <section>
               <h2 className="text-2xl font-black text-slate-900 mb-10 flex items-center gap-4 uppercase tracking-tighter">
-                <Settings2 size={28} className="text-red-600" /> Thông số kỹ thuật
+                <Settings2 size={28} className="text-brand-600" /> Thông số kỹ thuật
               </h2>
 
               <div className="bg-white border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-sm">
@@ -401,7 +401,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   {descriptionSections.map((section, i) => (
                     <div key={i}>
                       {section.heading && (
-                        <h3 className="text-sm font-black text-red-600 uppercase tracking-widest mb-3">{section.heading}</h3>
+                        <h3 className="text-sm font-black text-brand-600 uppercase tracking-widest mb-3">{section.heading}</h3>
                       )}
                       <p className="text-sm text-slate-600 leading-relaxed">{section.body}</p>
                     </div>
@@ -415,7 +415,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
           <aside className="lg:col-span-4">
             <div className="sticky top-10 space-y-8">
               <h2 className="text-2xl font-black text-slate-900 flex items-center gap-4 uppercase tracking-tighter">
-                <CreditCard size={28} className="text-red-600" /> Đặc quyền mua hàng
+                <CreditCard size={28} className="text-brand-600" /> Đặc quyền mua hàng
               </h2>
 
               <div className="flex flex-col gap-4">
@@ -457,7 +457,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
 const VoucherCard = ({ code, title, desc }) => (
   <div className="p-6 rounded-[2rem] border-2 border-slate-100 bg-white relative overflow-hidden">
     <div className="flex justify-between items-start mb-4 relative z-10">
-      <span className="px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-600">
+      <span className="px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest bg-brand-50 text-brand-600">
         {title}
       </span>
     </div>

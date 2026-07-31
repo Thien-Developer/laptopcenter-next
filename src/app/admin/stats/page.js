@@ -26,7 +26,7 @@ const RevenueTooltip = ({ active, payload, label, granularity }) => {
   return (
     <div className="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs">
       <p className="font-bold text-slate-300 mb-1">{formatLabel(granularity, label)}</p>
-      <p className="font-black text-red-400">{Number(payload[0].value).toLocaleString()}₫</p>
+      <p className="font-black text-brand-400">{Number(payload[0].value).toLocaleString()}₫</p>
     </div>
   );
 };
@@ -88,8 +88,8 @@ export default function AdminStatsPage() {
               <AreaChart data={data.revenueByDay} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#dc2626" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0000ff" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#0000ff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -108,7 +108,7 @@ export default function AdminStatsPage() {
                   width={40}
                 />
                 <Tooltip content={<RevenueTooltip granularity={granularity} />} />
-                <Area type="monotone" dataKey="revenue" stroke="#dc2626" strokeWidth={2.5} fill="url(#revenueGradient)" />
+                <Area type="monotone" dataKey="revenue" stroke="#0000ff" strokeWidth={2.5} fill="url(#revenueGradient)" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -131,7 +131,7 @@ export default function AdminStatsPage() {
                     <p className="text-xs font-bold text-slate-700 truncate">{p.product_name}</p>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
                       <div
-                        className="h-full bg-red-600 rounded-full transition-all"
+                        className="h-full bg-brand-600 rounded-full transition-all"
                         style={{ width: `${(p.totalQuantity / maxQuantity) * 100}%` }}
                       />
                     </div>

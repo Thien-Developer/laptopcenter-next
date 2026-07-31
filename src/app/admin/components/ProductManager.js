@@ -158,7 +158,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
     <div className="space-y-6 animate-in fade-in duration-700">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 no-print">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-slate-900 rounded-[22px] flex items-center justify-center text-white shadow-xl shadow-red-100">
+          <div className="w-14 h-14 bg-slate-900 rounded-[22px] flex items-center justify-center text-white shadow-xl shadow-brand-100">
             <Laptop size={28} />
           </div>
           <div>
@@ -174,7 +174,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
             {isExporting ? <Loader2 size={18} className="animate-spin" /> : <FileDown size={18} />} Xuất PDF
           </button>
           {view === 'active' && (
-            <Link href="/admin/products/create" className="bg-slate-900 text-white px-7 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-red-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
+            <Link href="/admin/products/create" className="bg-slate-900 text-white px-7 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-brand-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
               <Plus size={20} /> Nhập máy mới
             </Link>
           )}
@@ -192,7 +192,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
           </button>
           <button
             onClick={() => switchView('trash')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all ${view === 'trash' ? 'bg-red-600 text-white' : 'bg-white text-slate-400 border border-slate-200 hover:text-red-600'}`}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all ${view === 'trash' ? 'bg-brand-600 text-white' : 'bg-white text-slate-400 border border-slate-200 hover:text-brand-600'}`}
           >
             <Archive size={14} /> Thùng rác
           </button>
@@ -200,7 +200,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
       )}
 
       {view === 'trash' && (
-        <div className="flex items-center gap-3 bg-red-50 border border-red-100 text-red-600 rounded-2xl px-5 py-3.5 text-xs font-bold no-print">
+        <div className="flex items-center gap-3 bg-brand-50 border border-brand-100 text-brand-600 rounded-2xl px-5 py-3.5 text-xs font-bold no-print">
           <AlertCircle size={16} />
           Sản phẩm trong thùng rác đã ẩn khỏi website. Chỉ Admin khôi phục được.
         </div>
@@ -210,11 +210,11 @@ const ProductManager = ({ products: initialProducts = [] }) => {
       <section className="bg-white p-5 rounded-[32px] border border-slate-100 shadow-sm space-y-4 no-print">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="relative w-full md:w-96 group">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors" size={18} />
             <input
               type="text"
               placeholder="Tìm theo tên máy, hãng..."
-              className="w-full bg-slate-50 border-none py-4 pl-14 pr-6 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
+              className="w-full bg-slate-50 border-none py-4 pl-14 pr-6 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm"
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             />
@@ -246,7 +246,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
               <button
                 key={name}
                 onClick={() => { setSelectedCategory(name); setCurrentPage(1); }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all ${selectedCategory === name ? 'bg-red-600 text-white' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all ${selectedCategory === name ? 'bg-brand-600 text-white' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
               >
                 {name}
                 <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${selectedCategory === name ? 'bg-white/20' : 'bg-slate-200 text-slate-500'}`}>{count}</span>
@@ -259,7 +259,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
       <main className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden p-3">
         {view === 'trash' && trashLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 size={32} className="animate-spin text-red-600 mb-3" />
+            <Loader2 size={32} className="animate-spin text-brand-600 mb-3" />
             <p className="text-slate-400 text-xs font-bold">Đang tải thùng rác...</p>
           </div>
         ) : (
@@ -290,7 +290,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                         <p className={`font-black text-sm line-clamp-1 uppercase tracking-tighter ${view === 'trash' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{product.name}</p>
                         <div className="flex items-center gap-2">
                           {view === 'trash' ? (
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border bg-red-50 text-red-500 border-red-100">
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border bg-brand-50 text-brand-500 border-brand-100">
                               <Trash2 size={10} />
                               <span className="text-[8px] font-black uppercase">Đã xoá</span>
                             </div>
@@ -306,7 +306,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                   </td>
                   <td className="px-6 py-4 group-hover:border-y group-hover:border-slate-100">
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-black text-red-600 uppercase tracking-tight">{product.brand} • {product.category_name}</p>
+                      <p className="text-[11px] font-black text-brand-600 uppercase tracking-tight">{product.brand} • {product.category_name}</p>
                       <div className="flex items-center gap-3 text-slate-400">
                         <div className="flex items-center gap-1"><Cpu size={12}/> <span className="text-[10px] font-bold">{product.ram}</span></div>
                         <div className="flex items-center gap-1"><HardDrive size={12}/> <span className="text-[10px] font-bold">{product.storage}</span></div>
@@ -331,7 +331,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                         <span className="text-[10px] font-black text-slate-600 uppercase">Tồn: {product.stock_quantity} máy</span>
                         <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-50">
                           <div
-                            className={`h-full rounded-full transition-all duration-500 ${product.stock_quantity > 5 ? 'bg-green-500' : product.stock_quantity > 0 ? 'bg-amber-500' : 'bg-red-500'}`}
+                            className={`h-full rounded-full transition-all duration-500 ${product.stock_quantity > 5 ? 'bg-green-500' : product.stock_quantity > 0 ? 'bg-amber-500' : 'bg-brand-500'}`}
                             style={{ width: `${Math.min((product.stock_quantity / 20) * 100, 100)}%` }}
                           />
                         </div>
@@ -347,7 +347,7 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                           <button onClick={() => setViewProduct(product)} className="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"><Eye size={18}/></button>
                           <button onClick={() => openModal(product)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={18}/></button>
                           {isAdmin && (
-                            <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={18}/></button>
+                            <button onClick={() => handleDelete(product.id)} className="p-2.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={18}/></button>
                           )}
                         </>
                       )}
@@ -387,14 +387,14 @@ const ProductManager = ({ products: initialProducts = [] }) => {
       {viewProduct && (
          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white w-full max-w-4xl rounded-[40px] shadow-2xl overflow-hidden relative">
-            <button onClick={() => setViewProduct(null)} className="absolute right-8 top-8 z-10 p-2 bg-slate-100 rounded-full text-slate-400 hover:text-red-600"><X size={24}/></button>
+            <button onClick={() => setViewProduct(null)} className="absolute right-8 top-8 z-10 p-2 bg-slate-100 rounded-full text-slate-400 hover:text-brand-600"><X size={24}/></button>
             <div className="grid grid-cols-1 md:grid-cols-2">
               <div className="bg-slate-50 p-12 flex items-center justify-center border-r border-slate-100">
                 <img src={viewProduct.image_main} className="w-full h-auto object-contain max-h-[350px]" alt="" />
               </div>
               <div className="p-12 space-y-6">
                 <header>
-                  <span className="text-[10px] font-black uppercase text-red-600 tracking-[3px]">{viewProduct.brand}</span>
+                  <span className="text-[10px] font-black uppercase text-brand-600 tracking-[3px]">{viewProduct.brand}</span>
                   <h5 className="text-2xl font-black text-slate-800 leading-tight mt-1">{viewProduct.name}</h5>
                 </header>
                 <div className="grid grid-cols-2 gap-6">
@@ -402,13 +402,13 @@ const ProductManager = ({ products: initialProducts = [] }) => {
                   <div className="flex items-center gap-3"><Monitor className="text-slate-400" size={20}/> <div><p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Màn hình</p><p className="text-sm font-bold">{viewProduct.screen || 'N/A'}</p></div></div>
                 </div>
                 <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
-                  <p className="text-3xl font-black text-red-600">{Number(viewProduct.price).toLocaleString()}₫</p>
+                  <p className="text-3xl font-black text-brand-600">{Number(viewProduct.price).toLocaleString()}₫</p>
                   <div className="text-right">
                     <p className="text-[10px] font-black text-slate-400 uppercase italic">Trong kho</p>
                     <p className="font-bold text-slate-800">{viewProduct.stock_quantity} Máy</p>
                   </div>
                 </div>
-                <button onClick={() => setViewProduct(null)} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-red-600 transition-all text-xs">Đóng</button>
+                <button onClick={() => setViewProduct(null)} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-brand-600 transition-all text-xs">Đóng</button>
               </div>
             </div>
           </div>
@@ -418,9 +418,9 @@ const ProductManager = ({ products: initialProducts = [] }) => {
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
           <div className="bg-white w-full max-w-6xl rounded-[48px] p-10 shadow-2xl relative my-auto">
-            <button onClick={() => setIsModalOpen(false)} className="absolute right-10 top-10 text-slate-300 hover:text-red-600"><X size={32}/></button>
+            <button onClick={() => setIsModalOpen(false)} className="absolute right-10 top-10 text-slate-300 hover:text-brand-600"><X size={32}/></button>
             <header className="mb-10 flex items-center gap-4">
-              <div className="w-2 h-10 bg-red-600 rounded-full" />
+              <div className="w-2 h-10 bg-brand-600 rounded-full" />
               <h4 className="text-3xl font-black uppercase text-slate-800">Cập nhật</h4>
             </header>
             <ProductForm

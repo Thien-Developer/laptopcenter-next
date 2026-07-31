@@ -38,7 +38,7 @@ export default function AdminLogsPage() {
 
       {loading ? (
         <div className="flex flex-col items-center justify-center h-[40vh]">
-          <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+          <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         </div>
       ) : (
         <>

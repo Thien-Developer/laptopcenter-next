@@ -40,7 +40,7 @@ export default function AdminAiReportPage() {
         </button>
       </header>
 
-      {error && <p className="text-sm text-red-600 font-bold bg-red-50 p-4 rounded-2xl">{error}</p>}
+      {error && <p className="text-sm text-brand-600 font-bold bg-brand-50 p-4 rounded-2xl">{error}</p>}
 
       {!data && !loading && !error && (
         <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm p-16 text-center">

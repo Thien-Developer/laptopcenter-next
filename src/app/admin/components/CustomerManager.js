@@ -90,7 +90,7 @@ const CustomerManager = () => {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+        <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         <p className="text-gray-400 font-medium">Đang tải dữ liệu khách hàng...</p>
       </div>
     );
@@ -124,7 +124,7 @@ const CustomerManager = () => {
           </div>
         </div>
         <div className="bg-white p-7 rounded-[30px] border border-slate-100 shadow-sm flex items-center gap-6">
-          <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center"><TrendingUp size={22} /></div>
+          <div className="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center"><TrendingUp size={22} /></div>
           <div>
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tổng chi tiêu</p>
             <p className="text-2xl font-black text-slate-800">{totalRevenue.toLocaleString()}₫</p>
@@ -138,7 +138,7 @@ const CustomerManager = () => {
           <input
             type="text"
             placeholder="Tìm tên, email, số điện thoại..."
-            className="w-full pl-12 pr-6 py-3.5 bg-slate-50 border-none rounded-2xl font-bold text-sm outline-none focus:ring-2 ring-red-100"
+            className="w-full pl-12 pr-6 py-3.5 bg-slate-50 border-none rounded-2xl font-bold text-sm outline-none focus:ring-2 ring-brand-100"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -210,7 +210,7 @@ const CustomerManager = () => {
                       onClick={() => handleToggleActive(c)}
                       disabled={togglingId === c.id}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase transition-all disabled:opacity-50 ${
-                        c.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-red-50 text-red-600 hover:bg-red-100'
+                        c.is_active !== false ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-brand-50 text-brand-600 hover:bg-brand-100'
                       }`}
                     >
                       {c.is_active !== false ? <Unlock size={12} /> : <Lock size={12} />}

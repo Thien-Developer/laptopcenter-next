@@ -10,7 +10,7 @@ const STATUS_CONFIG = {
   1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF' },
   2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF' },
   3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5' },
-  4: { label: 'Đã hủy', color: '#EF4444', bg: '#FEF2F2' },
+  4: { label: 'Đã hủy', color: '#0000ff', bg: '#e6e6ff' },
 };
 
 // Chi tiết 1 đơn hàng (trang /admin/orders/view/[id]) — xem thông tin,
@@ -115,7 +115,7 @@ export default function OrderDetail({ order: initialOrder }) {
           </button>
           <button
             onClick={handleDelete}
-            className="flex items-center gap-2 px-5 py-3 bg-red-50 text-red-600 rounded-2xl hover:bg-red-100 transition-all font-black text-xs uppercase tracking-wider"
+            className="flex items-center gap-2 px-5 py-3 bg-brand-50 text-brand-600 rounded-2xl hover:bg-brand-100 transition-all font-black text-xs uppercase tracking-wider"
           >
             <Trash2 size={16} /> Xoá đơn
           </button>
@@ -123,12 +123,12 @@ export default function OrderDetail({ order: initialOrder }) {
       </header>
 
       <div className="bg-slate-900 p-8 rounded-[30px] text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/20 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+        <div className="absolute top-0 right-0 w-32 h-32 bg-brand-600/20 rounded-full -mr-16 -mt-16 blur-3xl"></div>
         <div className="flex justify-between items-start relative z-10 flex-wrap gap-6">
           <div>
             <p className="text-[10px] font-black text-slate-400 uppercase mb-4 italic tracking-widest">Đơn hàng #{order.id}</p>
             <h4 className="text-3xl font-black uppercase italic tracking-tighter">{order.full_name}</h4>
-            <p className="text-red-400 font-bold mt-1 text-lg">{order.phone}</p>
+            <p className="text-brand-400 font-bold mt-1 text-lg">{order.phone}</p>
           </div>
           <div className="text-right">
             <p className="text-[10px] font-black text-slate-400 uppercase mb-2 italic tracking-widest">Trạng thái</p>

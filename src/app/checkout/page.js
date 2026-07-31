@@ -139,7 +139,7 @@ export default function CheckoutPage() {
   };
 
   // Các điều kiện render (Loading, Empty, Success)
-  if (!mounted || fetchingUser) return <div className="min-h-screen flex items-center justify-center bg-white"><Loader2 className="animate-spin text-red-600" size={32} /></div>;
+  if (!mounted || fetchingUser) return <div className="min-h-screen flex items-center justify-center bg-white"><Loader2 className="animate-spin text-brand-600" size={32} /></div>;
   if (cartItems.length === 0 && !isSuccess) return <EmptyUI router={router} />;
   if (isSuccess) return <SuccessUI router={router} />;
 
@@ -162,7 +162,7 @@ export default function CheckoutPage() {
           {/* CỘT TRÁI: THÔNG TIN KHÁCH HÀNG */}
           <div className="lg:col-span-7 space-y-10">
             <section>
-              <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase italic mb-8">Thanh toán<span className="text-red-600">.</span></h1>
+              <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase italic mb-8">Thanh toán<span className="text-brand-600">.</span></h1>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <InputBox label="Họ và tên" icon={<User size={14}/>} value={formData.full_name} onChange={v => setFormData({...formData, full_name: v})} placeholder="Nguyễn Văn A" />
                 <InputBox label="Số điện thoại" icon={<Phone size={14}/>} value={formData.phone} onChange={v => setFormData({...formData, phone: v})} placeholder="09xxxxxxx" />
@@ -171,13 +171,13 @@ export default function CheckoutPage() {
                 </div>
                 <div className="md:col-span-2 space-y-2">
                   <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 ml-1">
-                    <MapPin size={14} className="text-red-500"/> Địa chỉ nhận hàng
+                    <MapPin size={14} className="text-brand-500"/> Địa chỉ nhận hàng
                   </label>
                   <textarea 
                     value={formData.address}
                     onChange={e => setFormData({...formData, address: e.target.value})}
                     placeholder="Số nhà, tên đường, phường/xã..."
-                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold min-h-[100px] resize-none"
+                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold min-h-[100px] resize-none"
                   />
                 </div>
               </div>
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
             
             <section className="pt-8 border-t border-slate-100">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                  <CreditCard size={16} className="text-red-600" /> Phương thức thanh toán
+                  <CreditCard size={16} className="text-brand-600" /> Phương thức thanh toán
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <PaymentOption active={formData.payment_method === 'COD'} title="Thanh toán khi nhận hàng" desc="COD" onClick={() => setFormData({...formData, payment_method: 'COD'})} />
@@ -214,7 +214,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold truncate text-slate-200 uppercase">{item.name}</p>
-                      <p className="text-[11px] text-red-500 font-black mt-1">
+                      <p className="text-[11px] text-brand-500 font-black mt-1">
                         {Number(item.price).toLocaleString()}₫ <span className="text-slate-500">x{item.quantity || 1}</span>
                       </p>
                     </div>
@@ -245,7 +245,7 @@ export default function CheckoutPage() {
                       onChange={(e) => setVoucherInput(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleApplyVoucher(); }}
                       placeholder="Nhập mã giảm giá..."
-                      className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-slate-500 outline-none focus:border-red-500 transition-all uppercase"
+                      className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-slate-500 outline-none focus:border-brand-500 transition-all uppercase"
                     />
                     <button
                       onClick={handleApplyVoucher}
@@ -257,7 +257,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
                 {voucherError && (
-                  <p className="text-red-400 text-[11px] font-bold mt-2 flex items-center gap-1.5">
+                  <p className="text-brand-400 text-[11px] font-bold mt-2 flex items-center gap-1.5">
                     <AlertCircle size={12} /> {voucherError}
                   </p>
                 )}
@@ -276,7 +276,7 @@ export default function CheckoutPage() {
                 )}
                 <div className="flex justify-between items-end pt-2">
                   <span className="text-xs font-bold uppercase text-slate-500">Tổng cộng</span>
-                  <span className="text-3xl font-black text-red-500 tracking-tighter italic">
+                  <span className="text-3xl font-black text-brand-500 tracking-tighter italic">
                     {total.toLocaleString()}₫
                   </span>
                 </div>
@@ -284,7 +284,7 @@ export default function CheckoutPage() {
               <button
                 onClick={handleCheckout}
                 disabled={loading}
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-5 rounded-2xl font-black uppercase text-xs tracking-[0.2em] transition-all mt-8 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                className="w-full bg-brand-600 hover:bg-brand-700 text-white py-5 rounded-2xl font-black uppercase text-xs tracking-[0.2em] transition-all mt-8 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="animate-spin" /> : "XÁC NHẬN ĐẶT HÀNG"}
               </button>
@@ -305,7 +305,7 @@ function InputBox({ label, icon, value, onChange, placeholder }) {
       </label>
       <input 
         type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold"
+        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold"
       />
     </div>
   );
@@ -313,13 +313,13 @@ function InputBox({ label, icon, value, onChange, placeholder }) {
 
 function PaymentOption({ active, onClick, title, desc }) {
   return (
-    <div onClick={onClick} className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${active ? 'border-red-600 bg-red-50/30' : 'border-slate-100 bg-white hover:border-slate-200'}`}>
+    <div onClick={onClick} className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${active ? 'border-brand-600 bg-brand-50/30' : 'border-slate-100 bg-white hover:border-slate-200'}`}>
       <div>
-        <h4 className={`text-xs font-black uppercase ${active ? 'text-red-600' : 'text-slate-600'}`}>{title}</h4>
+        <h4 className={`text-xs font-black uppercase ${active ? 'text-brand-600' : 'text-slate-600'}`}>{title}</h4>
         <p className="text-[10px] text-slate-400 font-bold mt-1 tracking-tight">{desc}</p>
       </div>
-      <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${active ? 'border-red-600' : 'border-slate-200'}`}>
-        {active && <div className="w-3 h-3 bg-red-600 rounded-full" />}
+      <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${active ? 'border-brand-600' : 'border-slate-200'}`}>
+        {active && <div className="w-3 h-3 bg-brand-600 rounded-full" />}
       </div>
     </div>
   );
@@ -346,8 +346,8 @@ function SuccessUI({ router }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white text-center p-6">
       <div className="relative mb-12">
-        <div className="absolute inset-0 bg-red-500/20 rounded-full scale-[2] animate-ping"></div>
-        <div className="relative w-32 h-32 bg-red-600 rounded-[3rem] flex items-center justify-center shadow-2xl shadow-red-500/40">
+        <div className="absolute inset-0 bg-brand-500/20 rounded-full scale-[2] animate-ping"></div>
+        <div className="relative w-32 h-32 bg-brand-600 rounded-[3rem] flex items-center justify-center shadow-2xl shadow-brand-500/40">
           <CheckCircle size={60} className="text-white" />
         </div>
       </div>

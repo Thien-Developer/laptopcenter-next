@@ -24,15 +24,15 @@ export default function AboutPage() {
     <div className="bg-white min-h-screen font-sans antialiased text-slate-900">
       {/* HERO */}
       <section className="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
-        <div className="absolute top-1/3 -left-20 w-96 h-96 bg-red-600/20 rounded-full blur-[120px]"></div>
+        <div className="absolute top-1/3 -left-20 w-96 h-96 bg-brand-600/20 rounded-full blur-[120px]"></div>
         <div className="container mx-auto px-[5%] max-w-[1400px] relative z-10 text-center">
           <div className="flex items-center justify-center gap-3 mb-6">
-            <span className="h-[1px] w-8 bg-red-500"></span>
-            <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">Về chúng tôi</span>
-            <span className="h-[1px] w-8 bg-red-500"></span>
+            <span className="h-[1px] w-8 bg-brand-500"></span>
+            <span className="text-brand-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">Về chúng tôi</span>
+            <span className="h-[1px] w-8 bg-brand-500"></span>
           </div>
           <h1 className="text-[clamp(2.2rem,6vw,4rem)] font-black text-white leading-tight tracking-tight mb-6">
-            LAPTOP<span className="text-red-500">CENTER</span>
+            LAPTOP<span className="text-brand-500">CENTER</span>
           </h1>
           <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto leading-relaxed font-medium">
             Hệ thống bán lẻ laptop Gaming, Văn phòng và MacBook uy tín hàng đầu Việt Nam.
@@ -46,7 +46,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
           {STATS.map((s, i) => (
             <div key={i} className="p-8 text-center border-r border-b lg:border-b-0 border-slate-50">
-              <p className="text-3xl md:text-4xl font-black text-red-600 tracking-tighter mb-2">{s.value}</p>
+              <p className="text-3xl md:text-4xl font-black text-brand-600 tracking-tighter mb-2">{s.value}</p>
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{s.label}</p>
             </div>
           ))}
@@ -58,11 +58,11 @@ export default function AboutPage() {
         <div className="container mx-auto px-[5%] max-w-[1400px] grid lg:grid-cols-2 gap-16 items-center">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Laptop size={14} className="text-red-500" />
-              <span className="text-red-600 font-black tracking-widest text-[10px] uppercase">Câu chuyện của chúng tôi</span>
+              <Laptop size={14} className="text-brand-500" />
+              <span className="text-brand-600 font-black tracking-widest text-[10px] uppercase">Câu chuyện của chúng tôi</span>
             </div>
             <h2 className="text-[clamp(1.75rem,3.5vw,2.75rem)] font-black text-slate-900 tracking-tighter leading-tight mb-6">
-              Từ đam mê công nghệ đến <span className="text-red-600 italic">địa chỉ tin cậy</span>
+              Từ đam mê công nghệ đến <span className="text-brand-600 italic">địa chỉ tin cậy</span>
             </h2>
             <div className="space-y-4 text-slate-500 leading-relaxed">
               <p>
@@ -80,7 +80,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 gap-6">
             {VALUES.map((v, i) => (
               <div key={i} className="bg-slate-50/80 border border-slate-100 rounded-[2rem] p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-red-600 mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-brand-600 mb-4">
                   {v.icon}
                 </div>
                 <h3 className="font-bold text-slate-900 text-sm mb-2">{v.title}</h3>
@@ -94,8 +94,8 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="container mx-auto px-[5%] max-w-[1400px] pb-24">
         <div className="relative bg-slate-950 rounded-[3rem] p-12 md:p-16 text-center overflow-hidden">
-          <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]"></div>
-          <Users size={32} className="text-red-500 mx-auto mb-6 relative z-10" />
+          <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-brand-600/20 rounded-full blur-[100px]"></div>
+          <Users size={32} className="text-brand-500 mx-auto mb-6 relative z-10" />
           <h2 className="text-2xl md:text-3xl font-black text-white mb-4 tracking-tight relative z-10">
             Sẵn sàng tìm chiếc laptop phù hợp với bạn?
           </h2>
@@ -104,7 +104,7 @@ export default function AboutPage() {
           </p>
           <a
             href="/contact"
-            className="inline-flex items-center gap-2 bg-red-600 text-white font-bold py-4 px-8 rounded-2xl hover:bg-white hover:text-red-600 transition-all relative z-10"
+            className="inline-flex items-center gap-2 bg-brand-600 text-white font-bold py-4 px-8 rounded-2xl hover:bg-white hover:text-brand-600 transition-all relative z-10"
           >
             <Award size={18} /> Liên hệ tư vấn
           </a>

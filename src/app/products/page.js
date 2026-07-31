@@ -21,7 +21,7 @@ export default async function ProductsPage({ searchParams }) {
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-red-500 font-bold">Lỗi kết nối cơ sở dữ liệu. Vui lòng thử lại!</p>
+        <p className="text-brand-500 font-bold">Lỗi kết nối cơ sở dữ liệu. Vui lòng thử lại!</p>
       </div>
     );
   }

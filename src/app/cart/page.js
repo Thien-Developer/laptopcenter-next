@@ -61,7 +61,7 @@ export default function CartPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 border-b border-slate-100 pb-8">
           <div>
             <h1 className="text-3xl md:text-5xl font-bold text-slate-900 tracking-tight leading-none">
-              GIỎ HÀNG<span className="text-red-600">.</span>
+              GIỎ HÀNG<span className="text-brand-600">.</span>
             </h1>
             <p className="mt-2 text-slate-400 font-medium text-sm tracking-normal">
               Kiểm tra lại các sản phẩm trước khi tiến hành thanh toán
@@ -78,7 +78,7 @@ export default function CartPage() {
               <ShoppingCart size={40} />
             </div>
             <h2 className="text-xl font-bold text-slate-800 mb-6 uppercase">Giỏ hàng đang trống</h2>
-            <Link href="/products" className="group flex items-center gap-2 bg-red-600 text-white px-8 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition-all">
+            <Link href="/products" className="group flex items-center gap-2 bg-brand-600 text-white px-8 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition-all">
               <ChevronLeft size={16} /> Quay lại cửa hàng
             </Link>
           </div>
@@ -101,7 +101,7 @@ export default function CartPage() {
                     <h3 className="font-bold text-slate-900 text-sm md:text-base mb-1 truncate">
                       {item.name}
                     </h3>
-                    <p className="text-red-600 font-bold text-base mb-3">
+                    <p className="text-brand-600 font-bold text-base mb-3">
                       {Number(item.price).toLocaleString()}₫
                     </p>
                     
@@ -112,7 +112,7 @@ export default function CartPage() {
                         <button onClick={() => updateQuantity(item.id, 1)} className="w-7 h-7 flex items-center justify-center hover:bg-white rounded-md transition-all text-slate-500"><Plus size={12} /></button>
                       </div>
                       
-                      <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-red-600 transition-colors p-2">
+                      <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-brand-600 transition-colors p-2">
                         <Trash2 size={18} />
                       </button>
                     </div>
@@ -147,14 +147,14 @@ export default function CartPage() {
                   <div className="flex justify-between items-end">
                     <span className="text-xs font-bold uppercase text-slate-400">Tổng tiền</span>
                     <span className="text-3xl font-bold text-slate-900 tracking-tighter">
-                      {totalPrice.toLocaleString()}<span className="text-sm ml-1 text-red-600">₫</span>
+                      {totalPrice.toLocaleString()}<span className="text-sm ml-1 text-brand-600">₫</span>
                     </span>
                   </div>
                 </div>
                 
                 <Link 
                   href="/checkout" 
-                  className="group flex items-center justify-center gap-3 bg-red-600 text-white w-full py-5 rounded-2xl font-bold text-sm uppercase tracking-widest mt-8 hover:bg-black transition-all shadow-lg shadow-red-100"
+                  className="group flex items-center justify-center gap-3 bg-brand-600 text-white w-full py-5 rounded-2xl font-bold text-sm uppercase tracking-widest mt-8 hover:bg-black transition-all shadow-lg shadow-brand-100"
                 >
                   Thanh toán ngay <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -177,7 +177,7 @@ export default function CartPage() {
 function Badge({ icon, label }) {
   return (
     <div className="flex flex-col items-center gap-2 p-3 bg-white rounded-xl border border-slate-100 text-center">
-      <div className="text-red-600">{icon}</div>
+      <div className="text-brand-600">{icon}</div>
       <span className="text-[10px] font-bold uppercase text-slate-400">{label}</span>
     </div>
   );

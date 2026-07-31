@@ -31,12 +31,12 @@ export default function AuthCallbackPage() {
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
       {error ? (
         <>
-          <p className="text-red-600 font-bold">{error}</p>
-          <a href="/login" className="text-sm font-bold text-red-600 underline">Quay lại đăng nhập</a>
+          <p className="text-brand-600 font-bold">{error}</p>
+          <a href="/login" className="text-sm font-bold text-brand-600 underline">Quay lại đăng nhập</a>
         </>
       ) : (
         <>
-          <Loader2 size={40} className="animate-spin text-red-600" />
+          <Loader2 size={40} className="animate-spin text-brand-600" />
           <p className="text-gray-400 font-medium">Đang hoàn tất đăng nhập...</p>
         </>
       )}

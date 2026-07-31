@@ -24,7 +24,7 @@ export default function AdminOrderViewPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh]">
-        <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+        <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         <p className="text-gray-400 font-medium">Đang tải đơn hàng...</p>
       </div>
     );
@@ -33,7 +33,7 @@ export default function AdminOrderViewPage() {
   if (error || !order) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center">
-        <p className="text-red-500 font-bold">{error || 'Không tìm thấy đơn hàng'}</p>
+        <p className="text-brand-500 font-bold">{error || 'Không tìm thấy đơn hàng'}</p>
       </div>
     );
   }

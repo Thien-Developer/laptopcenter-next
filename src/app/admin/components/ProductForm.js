@@ -32,7 +32,7 @@ export const InputField = memo(({ label, name, type = "text", value, onChange, r
     {isSelect ? (
       <div className="relative">
         <select
-          className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm cursor-pointer appearance-none transition-all"
+          className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm cursor-pointer appearance-none transition-all"
           value={value || ''}
           onChange={(e) => onChange(name, e.target.value)}
           required={required}
@@ -44,7 +44,7 @@ export const InputField = memo(({ label, name, type = "text", value, onChange, r
       </div>
     ) : (
       <input
-        className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm transition-all"
+        className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm transition-all"
         type={type}
         placeholder={placeholder}
         value={value || ''}
@@ -348,7 +348,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       const x = canvas.width - boxWidth - fontSize * 0.6;
       const y = canvas.height - boxHeight - fontSize * 0.6;
 
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.88)';
+      ctx.fillStyle = 'rgba(0, 0, 255, 0.88)';
       if (ctx.roundRect) {
         ctx.beginPath();
         ctx.roundRect(x, y, boxWidth, boxHeight, 8);
@@ -492,10 +492,10 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
             onDragOver={handleMainDragOver}
             onDragLeave={handleMainDragLeave}
             onDrop={handleMainDrop}
-            className={`aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group ${isDraggingMain ? 'border-red-500 bg-red-50/40' : 'border-slate-200 hover:border-red-500'}`}
+            className={`aspect-square bg-slate-50 rounded-[40px] border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group ${isDraggingMain ? 'border-brand-500 bg-brand-50/40' : 'border-slate-200 hover:border-brand-500'}`}
           >
             {formData.image_main ? <img src={formData.image_main} className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform" alt="" /> : <div className="text-center"><ImageIcon className="text-slate-200 mx-auto" size={48} /><p className="text-[10px] font-black text-slate-300 uppercase mt-4">Tải ảnh máy</p></div>}
-            {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" size={32} /></div>}
+            {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-brand-600" size={32} /></div>}
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/jpeg,image/png,image/webp" />
           </div>
           <div className="text-center -mt-2">
@@ -536,7 +536,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           </div>
 
           {imageSearchError && (
-            <p className="text-[11px] font-bold text-red-600 bg-red-50 rounded-xl px-4 py-3">{imageSearchError}</p>
+            <p className="text-[11px] font-bold text-brand-600 bg-brand-50 rounded-xl px-4 py-3">{imageSearchError}</p>
           )}
 
           {imageSearchResults && (
@@ -549,7 +549,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
                     type="button"
                     key={idx}
                     onClick={() => handlePickSearchResult(url)}
-                    className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-red-500 transition-all relative group bg-white"
+                    className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-brand-500 transition-all relative group bg-white"
                   >
                     <img src={url} alt="" className="w-full h-full object-contain p-1" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all">
@@ -628,7 +628,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
         </div>
 
         {galleryImageSearchError && (
-          <p className="text-[11px] font-bold text-red-600 bg-red-50 rounded-xl px-4 py-3">{galleryImageSearchError}</p>
+          <p className="text-[11px] font-bold text-brand-600 bg-brand-50 rounded-xl px-4 py-3">{galleryImageSearchError}</p>
         )}
 
         {galleryImageSearchResults && (
@@ -641,7 +641,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
                   type="button"
                   key={idx}
                   onClick={() => handlePickGalleryResult(url)}
-                  className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-red-500 transition-all relative group bg-white"
+                  className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-brand-500 transition-all relative group bg-white"
                 >
                   <img src={url} alt="" className="w-full h-full object-contain p-1" />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all">
@@ -657,7 +657,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           onDragOver={handleGalleryDragOver}
           onDragLeave={handleGalleryDragLeave}
           onDrop={handleGalleryDrop}
-          className={`grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl transition-all ${isDraggingGallery ? 'ring-2 ring-red-500 bg-red-50/30 p-2' : ''}`}
+          className={`grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl transition-all ${isDraggingGallery ? 'ring-2 ring-brand-500 bg-brand-50/30 p-2' : ''}`}
         >
           {galleryImages.map((url, idx) => (
             <div key={url + idx} className="relative aspect-square bg-slate-50 rounded-2xl border border-slate-100 p-2 group">
@@ -665,7 +665,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
               <button
                 type="button"
                 onClick={() => removeGalleryImage(idx)}
-                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-slate-400 hover:text-brand-600 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <X size={14} />
               </button>
@@ -692,7 +692,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           {galleryImages.length < 4 && (
             <div
               onClick={() => !isUploadingGallery && galleryInputRef.current.click()}
-              className="aspect-square rounded-2xl border-2 border-dashed border-slate-200 hover:border-red-500 flex flex-col items-center justify-center cursor-pointer transition-all text-center p-2"
+              className="aspect-square rounded-2xl border-2 border-dashed border-slate-200 hover:border-brand-500 flex flex-col items-center justify-center cursor-pointer transition-all text-center p-2"
             >
               <ImageIcon className="text-slate-200" size={28} />
               <p className="text-[9px] font-black text-slate-300 uppercase mt-2">Kéo thả<br/>hoặc bấm để chọn</p>
@@ -715,13 +715,13 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
           </button>
         </div>
         <input
-          className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
+          className="w-full bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm"
           placeholder="Mô tả ngắn (1-2 câu, dùng cho card sản phẩm)"
           value={formData.short_description || ''}
           onChange={(e) => handleUpdateField('short_description', e.target.value)}
         />
         <textarea
-          className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-medium text-sm min-h-[180px] resize-y"
+          className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-medium text-sm min-h-[180px] resize-y"
           placeholder="Mô tả chi tiết (có thể dùng ### Tiêu đề phụ để tách đoạn, ví dụ: ### Hiệu năng xử lý)"
           value={formData.description || ''}
           onChange={(e) => handleUpdateField('description', e.target.value)}
@@ -732,7 +732,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
         {onCancel && (
           <button type="button" onClick={onCancel} className="flex-1 py-5 bg-slate-100 text-slate-500 rounded-[28px] font-black uppercase text-xs">Hủy</button>
         )}
-        <button type="submit" disabled={isUploading} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-red-600 shadow-xl transition-all">
+        <button type="submit" disabled={isUploading} className="flex-[3] py-5 bg-slate-900 text-white rounded-[28px] font-black uppercase text-xs hover:bg-brand-600 shadow-xl transition-all">
           {isUploading ? 'Đang xử lý...' : (submitLabel || (product ? 'Lưu thay đổi' : 'Nhập kho ngay'))}
         </button>
       </div>

@@ -36,7 +36,7 @@ const OrderAdmin = () => {
     1: { label: 'Đang xử lý', color: '#3B82F6', bg: '#EFF6FF', dot: 'bg-blue-500' },
     2: { label: 'Đang giao', color: '#8B5CF6', bg: '#F5F3FF', dot: 'bg-purple-500' },
     3: { label: 'Hoàn thành', color: '#10B981', bg: '#ECFDF5', dot: 'bg-emerald-500' },
-    4: { label: 'Đã hủy', color: '#EF4444', bg: '#FEF2F2', dot: 'bg-red-500' }
+    4: { label: 'Đã hủy', color: '#0000ff', bg: '#e6e6ff', dot: 'bg-brand-500' }
   };
 
   // --- LOGIC FETCH DỮ LIỆU TỪ API ---
@@ -321,7 +321,7 @@ const OrderAdmin = () => {
               <h2 className="font-black text-xl uppercase tracking-tighter text-slate-800">
                 {isAddingNew ? 'Tạo đơn Cloud' : isEditMode ? 'Cập nhật Cloud' : 'Chi tiết đơn'}
               </h2>
-              <button onClick={() => {setIsDetailModal(false); setIsAddingNew(false);}} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center hover:bg-red-50 hover:text-red-500 transition-colors"><X size={20}/></button>
+              <button onClick={() => {setIsDetailModal(false); setIsAddingNew(false);}} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center hover:bg-brand-50 hover:text-brand-500 transition-colors"><X size={20}/></button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-8 space-y-6">
@@ -421,7 +421,7 @@ const OrderAdmin = () => {
                 </>
               ) : (
                 <>
-                  <button onClick={() => handleDeleteOrder(selectedOrder.id)} className="text-red-400 hover:text-red-600 transition-colors font-black text-[10px] uppercase flex items-center gap-2 tracking-widest">
+                  <button onClick={() => handleDeleteOrder(selectedOrder.id)} className="text-brand-400 hover:text-brand-600 transition-colors font-black text-[10px] uppercase flex items-center gap-2 tracking-widest">
                     <Trash2 size={16}/> Delete Order
                   </button>
                   <button onClick={() => handleOpenEdit(selectedOrder)} className="bg-slate-900 hover:bg-slate-800 text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase shadow-md transition-transform active:scale-95">

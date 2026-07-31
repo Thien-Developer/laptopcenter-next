@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import ProductCard from '@/components/common/ProductCard';
 
-const RED = '#E31E24';
-const RED_DARK = '#B71518';
+const BRAND = '#0000FF';
+const BRAND_DARK = '#0000CC';
 const BLACK = '#1A1A1A';
 const GRAY_BG = '#F8F9FA';
 
@@ -132,7 +132,7 @@ export default function HomeClient({
       >
         <div
           className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full pointer-events-none"
-          style={{ background: `radial-gradient(circle, ${RED}22 0%, transparent 70%)` }}
+          style={{ background: `radial-gradient(circle, ${BRAND}22 0%, transparent 70%)` }}
         />
         <div className="hc-wrap relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
@@ -142,7 +142,7 @@ export default function HomeClient({
                 style={{ color: BLACK, marginBottom: '1.25rem' }}
               >
                 LAPTOP CHÍNH HÃNG,<br />
-                <span style={{ color: RED }}>GIÁ TỐT NHẤT</span> THỊ TRƯỜNG
+                <span style={{ color: BRAND }}>GIÁ TỐT NHẤT</span> THỊ TRƯỜNG
               </h1>
               <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-6 max-w-lg mx-auto lg:mx-0">
                 Hàng trăm mẫu laptop Gaming, Văn phòng, MacBook, Ultrabook — bảo hành chính hãng, giao nhanh 2 giờ tại Cần Thơ.
@@ -164,9 +164,9 @@ export default function HomeClient({
                 <button
                   type="submit"
                   className="shrink-0 text-white text-sm font-bold px-4 py-2.5 rounded-lg transition-colors"
-                  style={{ backgroundColor: RED }}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED_DARK; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = RED; }}
+                  style={{ backgroundColor: BRAND }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BRAND_DARK; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = BRAND; }}
                 >
                   Tìm
                 </button>
@@ -174,14 +174,14 @@ export default function HomeClient({
 
               {minPrice > 0 && (
                 <p className="font-bold text-base mb-6" style={{ color: BLACK }}>
-                  Từ <span className="text-2xl font-black" style={{ color: RED }}>{minPrice.toLocaleString()}đ</span>
+                  Từ <span className="text-2xl font-black" style={{ color: BRAND }}>{minPrice.toLocaleString()}đ</span>
                 </p>
               )}
 
               <Link
                 href="/products"
                 className="inline-flex items-center justify-center gap-2 text-white font-bold py-4 rounded-xl transition-transform active:scale-95 shadow-lg mb-10"
-                style={{ backgroundColor: RED, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
+                style={{ backgroundColor: BRAND, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
               >
                 Mua ngay <ChevronRight size={20} />
               </Link>
@@ -212,7 +212,7 @@ export default function HomeClient({
                 {heroHasDiscount && (
                   <span
                     className="absolute top-4 left-4 text-white text-sm font-black px-3 py-1.5 rounded-lg shadow-lg"
-                    style={{ backgroundColor: RED }}
+                    style={{ backgroundColor: BRAND }}
                   >
                     -{heroDiscountPercent}%
                   </span>
@@ -235,7 +235,7 @@ export default function HomeClient({
                   href={{ pathname: '/products', query: { brand: b } }}
                   className={CHIP_CLASS}
                   style={{ color: BLACK }}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED; e.currentTarget.style.borderColor = RED; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BRAND; e.currentTarget.style.borderColor = BRAND; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
                   {b}
@@ -252,7 +252,7 @@ export default function HomeClient({
                   href={c.href}
                   className={CHIP_CLASS}
                   style={{ color: BLACK }}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = RED; e.currentTarget.style.borderColor = RED; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BRAND; e.currentTarget.style.borderColor = BRAND; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#d4d4d4'; }}
                 >
                   {c.label}
@@ -271,7 +271,7 @@ export default function HomeClient({
               <div key={index} className="flex items-center gap-4">
                 <div
                   className="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center"
-                  style={{ backgroundColor: '#FDECEC', color: RED }}
+                  style={{ backgroundColor: '#E6E6FF', color: BRAND }}
                 >
                   {React.cloneElement(item.icon, { size: 24 })}
                 </div>
@@ -329,8 +329,8 @@ export default function HomeClient({
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
             <div>
               <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-1 rounded-full" style={{ backgroundColor: RED }} />
-                <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>Best Sellers</span>
+                <span className="w-8 h-1 rounded-full" style={{ backgroundColor: BRAND }} />
+                <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Best Sellers</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
                 Bán chạy nhất
@@ -363,7 +363,7 @@ export default function HomeClient({
           <div className="hc-wrap">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: RED }}>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: BRAND }}>
                   <Flame size={28} className="text-white" />
                 </div>
                 <div>
@@ -373,7 +373,7 @@ export default function HomeClient({
               </div>
 
               <div className="flex items-center gap-3 border border-slate-200 rounded-2xl px-5 py-3" style={{ backgroundColor: GRAY_BG }}>
-                <Clock size={18} style={{ color: RED }} />
+                <Clock size={18} style={{ color: BRAND }} />
                 {[countdown.hours, countdown.minutes, countdown.seconds].map((val, i) => (
                   <React.Fragment key={i}>
                     {i > 0 && <span className="text-slate-400 font-black">:</span>}
@@ -404,8 +404,8 @@ export default function HomeClient({
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
               <div>
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="w-8 h-1 rounded-full" style={{ backgroundColor: RED }} />
-                  <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>New Arrivals</span>
+                  <span className="w-8 h-1 rounded-full" style={{ backgroundColor: BRAND }} />
+                  <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>New Arrivals</span>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-black tracking-tight" style={{ color: BLACK }}>
                   Hàng mới về
@@ -452,8 +452,8 @@ export default function HomeClient({
         <div className="hc-wrap">
           <div className="text-center max-w-xl mx-auto" style={{ marginBottom: '3.5rem' }}>
             <div className="flex items-center justify-center gap-2 mb-3">
-              <Star size={14} style={{ fill: RED, color: RED }} />
-              <span className="font-black tracking-widest text-xs uppercase" style={{ color: RED }}>Khách hàng nói gì</span>
+              <Star size={14} style={{ fill: BRAND, color: BRAND }} />
+              <span className="font-black tracking-widest text-xs uppercase" style={{ color: BRAND }}>Khách hàng nói gì</span>
             </div>
             <h2 className="hc-h2 font-black tracking-tight" style={{ color: BLACK }}>
               Cảm nhận từ khách hàng
@@ -468,10 +468,10 @@ export default function HomeClient({
               >
                 <div className="flex items-center gap-1 mb-4">
                   {Array.from({ length: 5 }).map((_, idx) => (
-                    <Star key={idx} size={14} style={{ fill: RED, color: RED }} />
+                    <Star key={idx} size={14} style={{ fill: BRAND, color: BRAND }} />
                   ))}
                 </div>
-                <Quote size={22} className="mb-3 shrink-0" style={{ color: '#F3B4B6' }} fill="currentColor" />
+                <Quote size={22} className="mb-3 shrink-0" style={{ color: '#9999FF' }} fill="currentColor" />
                 <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">{t.quote}</p>
                 <div className="pt-4 border-t border-slate-200">
                   <p className="font-bold text-sm" style={{ color: BLACK }}>{t.name}</p>
@@ -487,11 +487,11 @@ export default function HomeClient({
       <section className="relative overflow-hidden" style={{ backgroundColor: BLACK }}>
         <div
           className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
-          style={{ background: `radial-gradient(circle, ${RED}33 0%, transparent 70%)` }}
+          style={{ background: `radial-gradient(circle, ${BRAND}33 0%, transparent 70%)` }}
         />
         <div className="hc-wrap hc-wrap-sm text-center relative">
           <h2 className="text-2xl md:text-4xl font-black text-white mb-4 tracking-tight">
-            BẠN ĐANG TÌM <span style={{ color: RED }}>CẤU HÌNH TRONG MƠ?</span>
+            BẠN ĐANG TÌM <span style={{ color: BRAND }}>CẤU HÌNH TRONG MƠ?</span>
           </h2>
           <p className="text-slate-400 mb-8 max-w-xl mx-auto">
             Để lại số điện thoại, chuyên gia của chúng tôi sẽ gọi lại tư vấn giải pháp tối ưu nhất cho ngân sách của bạn.
@@ -499,7 +499,7 @@ export default function HomeClient({
           <a
             href="tel:19008198"
             className="inline-flex items-center justify-center gap-2 text-white font-bold py-4 rounded-xl transition-transform active:scale-95 shadow-lg"
-            style={{ backgroundColor: RED, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
+            style={{ backgroundColor: BRAND, paddingLeft: '2.25rem', paddingRight: '2.25rem' }}
           >
             <PhoneCall size={20} /> Gọi ngay 1900 8198
           </a>

@@ -71,14 +71,14 @@ export default function AdminCategoriesPage() {
             <p className="text-slate-400 text-[10px] font-black uppercase tracking-[3px] mt-0.5 italic">Category Management</p>
           </div>
         </div>
-        <button onClick={openCreate} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-red-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
+        <button onClick={openCreate} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-brand-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
           <Plus size={18} /> Thêm danh mục
         </button>
       </header>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center h-[40vh]">
-          <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+          <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         </div>
       ) : (
         <div className="bg-white rounded-[35px] border border-slate-100 shadow-sm overflow-hidden">
@@ -96,7 +96,7 @@ export default function AdminCategoriesPage() {
                   <td className="px-8 py-5 text-right">
                     <div className="flex justify-end gap-2">
                       <button onClick={() => openEdit(c)} className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={16} /></button>
-                      <button onClick={() => handleDelete(c.id)} className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={16} /></button>
+                      <button onClick={() => handleDelete(c.id)} className="p-2.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -115,17 +115,17 @@ export default function AdminCategoriesPage() {
       {editing && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl relative">
-            <button onClick={closeModal} className="absolute right-6 top-6 text-slate-300 hover:text-red-600"><X size={24} /></button>
+            <button onClick={closeModal} className="absolute right-6 top-6 text-slate-300 hover:text-brand-600"><X size={24} /></button>
             <h4 className="text-xl font-black uppercase text-slate-800 mb-6">{editing === 'new' ? 'Thêm danh mục' : 'Sửa danh mục'}</h4>
             <form onSubmit={handleSave} className="space-y-4">
               <input
                 autoFocus
-                className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-red-500/20 font-bold text-sm"
+                className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 focus:ring-2 focus:ring-brand-500/20 font-bold text-sm"
                 placeholder="Tên danh mục, vd: Laptop Gaming"
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
               />
-              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-brand-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Lưu
               </button>

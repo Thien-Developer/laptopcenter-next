@@ -107,14 +107,14 @@ export default function AdminAssetsPage() {
             </p>
           </div>
         </div>
-        <button onClick={openCreate} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-red-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
+        <button onClick={openCreate} className="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2 hover:bg-brand-600 transition-all shadow-xl active:scale-95 text-xs uppercase tracking-widest">
           <Plus size={18} /> Thêm banner
         </button>
       </header>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center h-[40vh]">
-          <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+          <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -132,7 +132,7 @@ export default function AdminAssetsPage() {
                     <Power size={12} /> {b.active ? 'Đang bật' : 'Đang tắt'}
                   </button>
                   <button onClick={() => openEdit(b)} className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all"><Edit size={16} /></button>
-                  <button onClick={() => handleDelete(b.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={16} /></button>
+                  <button onClick={() => handleDelete(b.id)} className="p-2 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all"><Trash2 size={16} /></button>
                 </div>
               </div>
             </div>
@@ -145,12 +145,12 @@ export default function AdminAssetsPage() {
       {editing && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white w-full max-w-lg rounded-[32px] p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onClick={closeModal} className="absolute right-6 top-6 text-slate-300 hover:text-red-600"><X size={24} /></button>
+            <button onClick={closeModal} className="absolute right-6 top-6 text-slate-300 hover:text-brand-600"><X size={24} /></button>
             <h4 className="text-xl font-black uppercase text-slate-800 mb-6">{editing === 'new' ? 'Thêm banner' : 'Sửa banner'}</h4>
             <form onSubmit={handleSave} className="space-y-4">
-              <div onClick={() => !uploading && fileInputRef.current.click()} className="aspect-video bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 hover:border-red-500 flex items-center justify-center cursor-pointer overflow-hidden relative transition-all">
+              <div onClick={() => !uploading && fileInputRef.current.click()} className="aspect-video bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 hover:border-brand-500 flex items-center justify-center cursor-pointer overflow-hidden relative transition-all">
                 {form.image_url ? <img src={form.image_url} className="w-full h-full object-cover" alt="" /> : <ImageIcon className="text-slate-200" size={40} />}
-                {uploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-red-600" size={28} /></div>}
+                {uploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-brand-600" size={28} /></div>}
               </div>
               <input type="file" ref={fileInputRef} onChange={handleUpload} className="hidden" accept="image/*" />
               <input className="w-full bg-slate-50 border-none p-4 rounded-2xl outline-none ring-1 ring-slate-100 font-bold text-sm" placeholder="Tiêu đề (tuỳ chọn)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -159,7 +159,7 @@ export default function AdminAssetsPage() {
               <label className="flex items-center gap-2 text-sm font-bold text-slate-600">
                 <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Kích hoạt
               </label>
-              <button type="submit" disabled={saving || uploading} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="submit" disabled={saving || uploading} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-brand-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Lưu
               </button>

@@ -27,7 +27,7 @@ export default function ProductCard({ product }) {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {hasDiscount && (
-          <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+          <span className="absolute top-2 left-2 bg-brand-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
             -{percentOff}%
           </span>
         )}
@@ -36,7 +36,7 @@ export default function ProductCard({ product }) {
       {/* Thông tin: padding đều 4 phía */}
       <div className="flex flex-col flex-1 p-4">
         <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wide">{product.brand}</span>
-        <h3 className="text-sm font-semibold text-slate-900 mt-1 line-clamp-2 min-h-[2.6rem] leading-snug group-hover:text-red-600 transition-colors">
+        <h3 className="text-sm font-semibold text-slate-900 mt-1 line-clamp-2 min-h-[2.6rem] leading-snug group-hover:text-brand-600 transition-colors">
           {product.name}
         </h3>
         {specLine && (
@@ -44,7 +44,7 @@ export default function ProductCard({ product }) {
         )}
 
         <div className="mt-auto pt-3 flex items-baseline gap-2">
-          <span className="text-red-600 font-bold text-lg leading-none">{price.toLocaleString()}₫</span>
+          <span className="text-brand-600 font-bold text-lg leading-none">{price.toLocaleString()}₫</span>
           {hasDiscount && (
             <span className="text-slate-400 text-xs line-through">{oldPrice.toLocaleString()}₫</span>
           )}

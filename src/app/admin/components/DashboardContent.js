@@ -10,7 +10,7 @@ const StatCard = ({ title, value, trend, icon, isDark = false }) => (
     isDark ? 'bg-[#1A1A1A] border-transparent text-white shadow-2xl shadow-gray-400' : 'bg-white border-gray-100 text-[#1A1A1A]'
   }`}>
     <div className="flex justify-between items-start mb-6">
-      <div className={`p-3 rounded-2xl ${isDark ? 'bg-white/10 text-red-500' : 'bg-red-50 text-red-600'}`}>
+      <div className={`p-3 rounded-2xl ${isDark ? 'bg-white/10 text-brand-500' : 'bg-brand-50 text-brand-600'}`}>
         {icon}
       </div>
       <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-green-500/10 text-green-500">{trend}</span>
@@ -32,7 +32,7 @@ const RevenueTooltip = ({ active, payload, label }) => {
   return (
     <div className="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs">
       <p className="font-bold text-slate-300 mb-1">{new Date(label).toLocaleDateString('vi-VN')}</p>
-      <p className="font-black text-red-400">{Number(payload[0].value).toLocaleString()}₫</p>
+      <p className="font-black text-brand-400">{Number(payload[0].value).toLocaleString()}₫</p>
     </div>
   );
 };
@@ -71,8 +71,8 @@ const DashboardContent = ({ stats, recentOrders }) => {
               <AreaChart data={analytics.revenueByDay} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#dc2626" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0000ff" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#0000ff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -91,7 +91,7 @@ const DashboardContent = ({ stats, recentOrders }) => {
                   width={40}
                 />
                 <Tooltip content={<RevenueTooltip />} />
-                <Area type="monotone" dataKey="revenue" stroke="#dc2626" strokeWidth={2.5} fill="url(#revenueGradient)" />
+                <Area type="monotone" dataKey="revenue" stroke="#0000ff" strokeWidth={2.5} fill="url(#revenueGradient)" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -115,7 +115,7 @@ const DashboardContent = ({ stats, recentOrders }) => {
                     <p className="text-xs font-bold text-slate-700 truncate">{p.product_name}</p>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
                       <div
-                        className="h-full bg-red-600 rounded-full transition-all"
+                        className="h-full bg-brand-600 rounded-full transition-all"
                         style={{ width: `${(p.totalQuantity / maxQuantity) * 100}%` }}
                       />
                     </div>
@@ -145,7 +145,7 @@ const DashboardContent = ({ stats, recentOrders }) => {
                 <tr key={order.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-5 font-bold text-sm text-gray-400 uppercase">#{order.id.toString().slice(0, 8)}</td>
                   <td className="px-6 py-5 text-sm font-bold text-gray-800">{order.full_name}</td>
-                  <td className="px-6 py-5 font-black text-red-600 text-sm">{Number(order.final_amount).toLocaleString()}₫</td>
+                  <td className="px-6 py-5 font-black text-brand-600 text-sm">{Number(order.final_amount).toLocaleString()}₫</td>
                   <td className="px-6 py-5">
                     <div className="flex justify-center">
                       <span className={`text-[9px] font-black px-3 py-1 rounded-full uppercase ${order.order_status === 3 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>

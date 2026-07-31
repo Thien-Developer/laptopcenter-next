@@ -36,12 +36,12 @@ export default function ContactPage() {
       <section className="bg-slate-950 py-20 md:py-28 text-center">
         <div className="container mx-auto px-[5%] max-w-[1400px]">
           <div className="flex items-center justify-center gap-3 mb-6">
-            <span className="h-[1px] w-8 bg-red-500"></span>
-            <span className="text-red-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">Liên hệ</span>
-            <span className="h-[1px] w-8 bg-red-500"></span>
+            <span className="h-[1px] w-8 bg-brand-500"></span>
+            <span className="text-brand-500 font-bold tracking-[0.4em] text-[10px] md:text-xs uppercase">Liên hệ</span>
+            <span className="h-[1px] w-8 bg-brand-500"></span>
           </div>
           <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-black text-white tracking-tight">
-            CHÚNG TÔI LUÔN <span className="text-red-500 italic">SẴN SÀNG</span>
+            CHÚNG TÔI LUÔN <span className="text-brand-500 italic">SẴN SÀNG</span>
           </h1>
           <p className="text-slate-400 mt-4 max-w-xl mx-auto">
             Có thắc mắc về sản phẩm, đơn hàng hoặc bảo hành? Gửi thông tin cho chúng tôi.
@@ -55,7 +55,7 @@ export default function ContactPage() {
           <div className="lg:col-span-5 space-y-4">
             {CONTACT_INFO.map((item, i) => (
               <div key={i} className="flex items-start gap-4 bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                   {item.icon}
                 </div>
                 <div className="min-w-0">
@@ -81,7 +81,7 @@ export default function ContactPage() {
                   </p>
                   <button
                     onClick={() => { setSubmitted(false); setFormData({ name: '', email: '', phone: '', message: '' }); }}
-                    className="mt-8 text-xs font-bold uppercase tracking-widest text-red-600 hover:text-black transition-colors"
+                    className="mt-8 text-xs font-bold uppercase tracking-widest text-brand-600 hover:text-black transition-colors"
                   >
                     Gửi yêu cầu khác
                   </button>
@@ -97,7 +97,7 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={handleChange('name')}
                         placeholder="Nguyễn Văn A"
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold"
+                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold"
                       />
                     </div>
                     <div className="space-y-2">
@@ -107,7 +107,7 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={handleChange('phone')}
                         placeholder="09xxxxxxx"
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold"
+                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold"
                       />
                     </div>
                   </div>
@@ -118,7 +118,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={handleChange('email')}
                       placeholder="email@example.com"
-                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold"
+                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold"
                     />
                   </div>
                   <div className="space-y-2">
@@ -128,13 +128,13 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={handleChange('message')}
                       placeholder="Bạn cần tư vấn gì?"
-                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-all text-sm font-bold min-h-[140px] resize-none"
+                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:bg-white transition-all text-sm font-bold min-h-[140px] resize-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                    className="w-full bg-brand-600 hover:bg-brand-700 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
                   >
                     {submitting ? <Loader2 size={18} className="animate-spin" /> : <><Send size={16} /> Gửi yêu cầu</>}
                   </button>

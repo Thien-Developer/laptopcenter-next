@@ -60,29 +60,29 @@ export default function AdminDashboardPage() {
     <div>
       <header className="flex justify-between items-center mb-6 md:mb-10 gap-3">
         <div className="relative w-full max-w-96 group">
-          <Search className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${searchTerm ? 'text-red-600' : 'text-gray-400'}`} size={18} />
+          <Search className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${searchTerm ? 'text-brand-600' : 'text-gray-400'}`} size={18} />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Tìm nhanh đơn hàng gần đây..."
-            className="w-full bg-white border border-gray-200 py-3 pl-12 pr-10 rounded-2xl outline-none focus:border-red-600 shadow-sm transition-all"
+            className="w-full bg-white border border-gray-200 py-3 pl-12 pr-10 rounded-2xl outline-none focus:border-brand-600 shadow-sm transition-all"
           />
           {searchTerm && (
-            <button onClick={() => setSearchTerm('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600">
+            <button onClick={() => setSearchTerm('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600">
               <X size={16} />
             </button>
           )}
         </div>
 
         <button onClick={fetchData} className="p-3 bg-white border border-gray-100 rounded-xl hover:shadow-md transition-all active:scale-95 group shrink-0">
-          <RefreshCcw size={20} className={`${loading ? "animate-spin text-red-600" : "text-gray-600 group-hover:text-red-600"}`} />
+          <RefreshCcw size={20} className={`${loading ? "animate-spin text-brand-600" : "text-gray-600 group-hover:text-brand-600"}`} />
         </button>
       </header>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center h-[60vh]">
-          <Loader2 size={40} className="animate-spin text-red-600 mb-4" />
+          <Loader2 size={40} className="animate-spin text-brand-600 mb-4" />
           <p className="text-gray-400 font-medium">Đang tải dữ liệu...</p>
         </div>
       ) : (
