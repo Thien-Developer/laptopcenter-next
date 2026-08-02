@@ -22,7 +22,7 @@
 | 🖼️ | Ảnh sản phẩm đồng đều tự động | Card sản phẩm (trang chủ/`/products`) tự động phát hiện và cắt bỏ viền trắng/nền thừa quanh từng ảnh (phân tích pixel qua canvas, proxy same-origin để không bị chặn CORS từ CDN ảnh ngoài) — ảnh hiển thị đầy đủ, đúng tỉ lệ, cỡ đồng đều dù ảnh gốc kích thước/tỉ lệ khác nhau |
 | 🛒 | Giỏ hàng & thanh toán | Giỏ hàng lưu `localStorage`, checkout hỗ trợ khách vãng lai lẫn thành viên, chọn COD hoặc chuyển khoản ngân hàng, áp mã giảm giá, kiểm tra tồn kho trước khi đặt |
 | 🎟️ | Mã giảm giá (voucher) | Xác thực và tính lại mức giảm **luôn ở phía server**, không tin số tiền client gửi lên |
-| 👤 | Tài khoản người dùng | Đăng ký/đăng nhập email+mật khẩu **hoặc Google**, xem hồ sơ, cập nhật thông tin, đổi mật khẩu, xem lịch sử đơn hàng của chính mình |
+| 👤 | Tài khoản người dùng | Đăng ký/đăng nhập email+mật khẩu **hoặc Google**, xem hồ sơ, cập nhật thông tin, đổi mật khẩu, xem lịch sử đơn hàng của chính mình — bấm "Xem hoá đơn" mở chi tiết đầy đủ (mã đơn, sản phẩm kèm ảnh/số lượng/đơn giá, địa chỉ giao, phương thức thanh toán, tạm tính/giảm giá/thành tiền) |
 | 📊 | Dashboard & Thống kê (admin) | Doanh thu theo ngày/tháng/năm (biểu đồ area chart), top sản phẩm bán chạy, tổng đơn/người dùng/sản phẩm |
 | 📦 | Quản lý sản phẩm (admin) | Thêm/sửa/xoá sản phẩm, upload ảnh lên Supabase Storage, gallery ảnh phụ, in danh sách, **Thùng rác** (xoá mềm + khôi phục, chỉ Admin); **Staff chỉ sửa được sản phẩm do chính mình tạo, trong 15 phút**. Mọi thay đổi tự đồng bộ ra trang khách hàng ngay (`revalidatePath`), không cần đợi cache hết hạn hay F5 cứng |
 | 🏷️ | Quản lý danh mục (admin) | CRUD danh mục sản phẩm, đồng bộ trực tiếp vào dropdown chọn danh mục ở form sản phẩm |

@@ -4,8 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
   User, Mail, Phone, MapPin, UserCircle, Save, Edit3, Lock,
-  CheckCircle, AlertCircle, ShieldCheck, Users, ShoppingBag, 
-  Package, Clock, CreditCard, Hash, Calendar, ChevronRight, Loader2
+  CheckCircle, AlertCircle, ShieldCheck, Users, ShoppingBag,
+  Package, Clock, CreditCard, Hash, Calendar, ChevronRight, Loader2, X
 } from 'lucide-react';
 
 const Profile = () => {
@@ -17,6 +17,7 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [userId, setUserId] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const [formData, setFormData] = useState({
     name: '', phone: '', address: '', gender: ''
@@ -307,12 +308,83 @@ const Profile = () => {
 
                     <div style={orderBottom}>
                       <div style={totalGroup}><span style={totalLabel}>Thành tiền</span><span style={totalAmount}>{Number(order.final_amount).toLocaleString()}₫</span></div>
-                      <button style={detailBtn}>Xem hóa đơn <ChevronRight size={14}/></button>
+                      <button type="button" style={detailBtn} onClick={() => setSelectedOrder(order)}>Xem hóa đơn <ChevronRight size={14}/></button>
                     </div>
                   </div>
                 )
               })
             )}
+          </div>
+        </div>
+      )}
+
+      {selectedOrder && (
+        <div style={modalOverlay} onClick={() => setSelectedOrder(null)}>
+          <div style={modalCard} onClick={(e) => e.stopPropagation()}>
+            <div style={modalHeader}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1e293b', margin: 0 }}>
+                  Hoá đơn #{selectedOrder.id}
+                </h3>
+                <p style={{ fontSize: '12px', color: '#94a3b8', margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <Calendar size={12} /> {new Date(selectedOrder.created_at).toLocaleString('vi-VN')}
+                </p>
+              </div>
+              <button type="button" onClick={() => setSelectedOrder(null)} style={modalCloseBtn}><X size={20} /></button>
+            </div>
+
+            <div style={{ ...statusTag, color: getStatusInfo(selectedOrder.order_status).color, backgroundColor: getStatusInfo(selectedOrder.order_status).bg, display: 'inline-flex', marginBottom: '20px' }}>
+              {getStatusInfo(selectedOrder.order_status).label}
+            </div>
+
+            <div style={modalInfoGrid}>
+              <div style={orderDetailRow}><User size={14} color="#94a3b8" /> <span>{selectedOrder.full_name}</span></div>
+              <div style={orderDetailRow}><Phone size={14} color="#94a3b8" /> <span>{selectedOrder.phone}</span></div>
+              <div style={orderDetailRow}><MapPin size={14} color="#94a3b8" /> <span>{selectedOrder.address}</span></div>
+              <div style={orderDetailRow}><CreditCard size={14} color="#94a3b8" /> <span>{selectedOrder.payment_method}</span></div>
+              {selectedOrder.applied_voucher && (
+                <div style={orderDetailRow}><Hash size={14} color="#94a3b8" /> <span>Mã giảm giá: {selectedOrder.applied_voucher}</span></div>
+              )}
+              {selectedOrder.notetext && (
+                <div style={orderDetailRow}><AlertCircle size={14} color="#94a3b8" /> <span>Ghi chú: {selectedOrder.notetext}</span></div>
+              )}
+            </div>
+
+            <p style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', margin: '20px 0 10px' }}>
+              Sản phẩm ({selectedOrder.order_items?.length || 0})
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {selectedOrder.order_items?.map((item, idx) => (
+                <div key={idx} style={modalItemRow}>
+                  <div style={modalItemThumb}>
+                    {item.image_main ? (
+                      <img src={item.image_main} alt={item.product_name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                    ) : (
+                      <ShoppingBag size={20} color="#cbd5e1" />
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={itemName}>{item.product_name}</div>
+                    <div style={itemMeta}>SL: {item.quantity} × {Number(item.price).toLocaleString()}₫</div>
+                  </div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#1e293b', whiteSpace: 'nowrap' }}>
+                    {(item.quantity * item.price).toLocaleString()}₫
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={modalTotals}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#64748b', fontWeight: 600 }}>
+                <span>Tạm tính</span><span>{Number(selectedOrder.total_amount).toLocaleString()}₫</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#64748b', fontWeight: 600 }}>
+                <span>Giảm giá</span><span>-{Number(selectedOrder.discount_amount || 0).toLocaleString()}₫</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px', color: '#1e293b', fontWeight: 800, paddingTop: '10px', borderTop: '1px solid #f1f5f9', marginTop: '4px' }}>
+                <span>Thành tiền</span><span>{Number(selectedOrder.final_amount).toLocaleString()}₫</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -385,5 +457,13 @@ const totalAmount = { fontSize: '18px', fontWeight: '800', color: '#a16207' };
 const detailBtn = { background: '#f8fafc', border: '1.5px solid #e2e8f0', padding: '8px 16px', borderRadius: '10px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center' };
 const centerStyle = { textAlign: 'center', padding: '100px', color: '#64748b' };
 const emptyState = { textAlign: 'center', padding: '40px', color: '#94a3b8' };
+const modalOverlay = { position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 200 };
+const modalCard = { background: '#fff', borderRadius: '24px', padding: '30px', width: '100%', maxWidth: '560px', maxHeight: '88vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' };
+const modalHeader = { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' };
+const modalCloseBtn = { background: '#f1f5f9', border: 'none', width: '36px', height: '36px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#64748b', flexShrink: 0 };
+const modalInfoGrid = { display: 'flex', flexDirection: 'column', gap: '8px', background: '#f8fafc', borderRadius: '16px', padding: '16px' };
+const modalItemRow = { display: 'flex', gap: '12px', alignItems: 'center', padding: '10px', border: '1px solid #f1f5f9', borderRadius: '16px' };
+const modalItemThumb = { width: '48px', height: '48px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: '4px' };
+const modalTotals = { marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '6px' };
 
 export default Profile;
