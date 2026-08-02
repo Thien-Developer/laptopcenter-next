@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Package, PackagePlus, Tags, Users, ReceiptText, LogOut, Laptop, X, UserCircle,
-  Boxes, UserCog, BarChart3, History, Sparkles, MessageSquareText, FileBarChart, Image as ImageIcon, Send,
+  Boxes, UserCog, BarChart3, History, Sparkles, MessageSquareText, FileBarChart, Image as ImageIcon,
 } from 'lucide-react';
 import { ROLES } from '@/lib/roles';
 
@@ -42,7 +42,6 @@ const MENU_SECTIONS = [
     items: [
       { href: '/admin/stats', icon: BarChart3, label: 'Thống kê', roles: ADMIN_MANAGER },
       { href: '/admin/assets', icon: ImageIcon, label: 'Banner & Ảnh', roles: ADMIN_MANAGER },
-      { href: '/admin/telegram-bot', icon: Send, label: 'Telegram Bot', roles: ADMIN_MANAGER },
       { href: '/admin/staff', icon: UserCog, label: 'Nhân sự', roles: [ADMIN] },
       { href: '/admin/logs', icon: History, label: 'Audit Logs', roles: [ADMIN] },
       { href: '/admin/users', icon: Users, label: 'Tài khoản khách', roles: [ADMIN] },

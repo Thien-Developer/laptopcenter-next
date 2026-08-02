@@ -34,7 +34,6 @@
 | 💬 | AI Assistant (admin) | Chatbot Groq trả lời câu hỏi nghiệp vụ, tự kèm ngữ cảnh số liệu thật (doanh thu 7 ngày, đơn chờ xử lý, sản phẩm sắp hết hàng) |
 | 📈 | AI Report (admin) | Phân tích sản phẩm bán chậm/tồn kho cao/bán chạy từ dữ liệu đơn hàng thật, Groq viết báo cáo + gợi ý điều chỉnh giá |
 | 🖼️ | Banner & Ảnh (admin) | CRUD banner (quản lý nội bộ, chưa gắn hiển thị lên trang chủ) |
-| 📨 | Telegram Bot (admin) | Kiểm tra trạng thái cấu hình + gửi tin nhắn thử qua Telegram Bot API |
 | 💬 | Chat hỗ trợ nổi | Nút liên hệ nổi góc màn hình (gọi hotline / Zalo) trên mọi trang khách hàng |
 | 🗺️ | SEO | `sitemap.xml` và `robots.txt` tự sinh, metadata động cho từng trang sản phẩm |
 
@@ -72,7 +71,6 @@
 | [Groq API](https://console.groq.com) (`groq-sdk`) — model `llama-3.1-8b-instant` | AI Generator (tên/mô tả sản phẩm), AI Assistant (chatbot), AI Report (phân tích bán hàng) |
 | [Groq API](https://console.groq.com) — model vision `qwen/qwen3.6-27b` | Đọc thông tin (tên, thương hiệu, CPU, RAM) từ ảnh sản phẩm |
 | [Google OAuth 2.0](https://developers.google.com/identity/protocols/oauth2) | Đăng nhập Google cho khách hàng — gọi thẳng REST endpoint của Google (`src/lib/googleOAuth.js`), không dùng thư viện OAuth ngoài |
-| Telegram Bot API | Gửi thông báo thử từ `/admin/telegram-bot` (gọi thẳng REST `api.telegram.org`) |
 | Axios | Gọi API từ phía client |
 
 > Ghi chú: `package.json` có cài thêm `mysql2` nhưng **hiện chưa được import/sử dụng ở bất kỳ đâu trong `src/`**. Các tính năng tìm ảnh web (SerpApi/Bing/Pexels/Pixabay) và xoá nền (remove.bg) trong AI Generator đã có sẵn code gọi API, nhưng **chưa có API key nào được cấu hình** — hai nút này sẽ báo "Chưa cấu hình" cho tới khi thêm key vào `.env.local`.
@@ -154,9 +152,9 @@ Tạo file `.env.local` ở thư mục gốc với các biến sau (giá trị d
 | `GROQ_API_KEY` | ✅ nếu dùng AI | API key Groq (`gsk_...`) — cần cho AI Generator, AI Assistant, AI Report |
 | `GOOGLE_CLIENT_ID` | Tuỳ chọn | OAuth Client ID từ Google Cloud Console — cần để bật đăng nhập Google |
 | `GOOGLE_CLIENT_SECRET` | Tuỳ chọn | OAuth Client Secret tương ứng (**bí mật**) |
-| `TELEGRAM_BOT_TOKEN` | Tuỳ chọn | Token bot từ [@BotFather](https://t.me/BotFather) — cần để `/admin/telegram-bot` gửi được tin nhắn thử |
-| `TELEGRAM_CHAT_ID` | Tuỳ chọn | Chat ID nhận thông báo Telegram |
-| `SERPAPI_KEY` / `BING_SEARCH_KEY` / `PEXELS_API_KEY` / `PIXABAY_API_KEY` | Tuỳ chọn | 1 trong 4 key này để bật tính năng "tìm ảnh web" trong AI Generator (hiện chưa cấu hình) |
+| `SERPAPI_KEY` | Tuỳ chọn | API key [serpapi.com](https://serpapi.com) — ưu tiên cao nhất cho "Tìm ảnh Google" (trả kết quả Google Images thật, chính xác nhất) |
+| `GOOGLE_SEARCH_KEY` + `GOOGLE_SEARCH_CX` | Tuỳ chọn | Google Custom Search JSON API — dự phòng nếu chưa có `SERPAPI_KEY` |
+| `PEXELS_API_KEY` | Tuỳ chọn | Dự phòng cuối (ảnh stock) nếu 2 nguồn trên đều lỗi/chưa cấu hình |
 | `REMOVEBG_API_KEY` | Tuỳ chọn | API key [remove.bg](https://www.remove.bg) — cần để bật "xoá nền ảnh" trong AI Generator (hiện chưa cấu hình) |
 | `NEXT_PUBLIC_SITE_URL` | Tuỳ chọn | URL công khai của site, dùng cho `sitemap.xml`/metadata (mặc định `https://laptopcenter.vn` nếu bỏ trống) |
 
@@ -215,7 +213,7 @@ laptopcenter-next/
         │   ├── layout.js                  # Layout dùng chung cho mọi route /admin/* — bọc Sidebar + lấy role hiện tại
         │   ├── page.js                    # Route "/admin" — Dashboard
         │   ├── products/, orders/, customers/, categories/, inventory/,
-        │   │   staff/, stats/, logs/, assets/, telegram-bot/, ai/       # Mỗi route riêng biệt, xem bảng Routing bên dưới
+        │   │   staff/, stats/, logs/, assets/, ai/                     # Mỗi route riêng biệt, xem bảng Routing bên dưới
         │   └── components/                # Sidebar, DashboardContent, ProductManager, ProductForm, OrderManager,
         │                                   # OrderDetail, UserManager, CustomerManager
         │
@@ -232,7 +230,6 @@ laptopcenter-next/
                 ├── categories/, inventory/, banners/                    # CRUD từng module
                 ├── upload/, products/[id]/images/                       # Upload & gallery ảnh
                 ├── analytics/, logs/                                    # Thống kê, audit log
-                ├── telegram/                                            # Trạng thái + gửi thử Telegram
                 └── ai/                     # generate-description, extract-from-image, search-image,
                                              # remove-bg, assistant, report (Groq)
 ```
@@ -276,7 +273,6 @@ laptopcenter-next/
 | `/admin/ai/assistant` | AI Assistant — chatbot hỗ trợ nghiệp vụ |
 | `/admin/ai/report` | Báo cáo AI — phân tích sản phẩm, đề xuất giá |
 | `/admin/assets` | Quản lý banner |
-| `/admin/telegram-bot` | Trạng thái cấu hình Telegram bot, gửi tin nhắn thử |
 
 ---
 
@@ -324,8 +320,6 @@ Tất cả API nằm dưới `src/app/api/`, trả về JSON. Đa số theo dạ
 | | `POST /api/admin/ai/remove-bg` | Xoá nền ảnh qua remove.bg — trả lỗi 501 nếu chưa cấu hình key |
 | | `POST /api/admin/ai/assistant` | Chatbot Groq kèm ngữ cảnh số liệu thật |
 | | `POST /api/admin/ai/report` | Phân tích bán hàng thật + Groq viết báo cáo/đề xuất giá |
-| Admin — Telegram | `GET /api/admin/telegram/status` | Trạng thái đã cấu hình token/chat id hay chưa (không lộ giá trị) |
-| | `POST /api/admin/telegram/test` | Gửi tin nhắn thử — trả lỗi 501 nếu chưa cấu hình |
 | Hệ thống | `GET /api/cron/keep-alive` | Ping Supabase, chống ngủ ở gói free |
 
 ---
@@ -338,7 +332,7 @@ Hệ thống dùng cột `users.role` (kiểu `smallint`, hằng số tại `src
 |---|---|---|
 | **Customer** | `1` | Xem sản phẩm, đặt hàng, xem/sửa hồ sơ và đổi mật khẩu của chính mình, xem lịch sử đơn hàng của chính mình. Có thể đăng nhập bằng email/mật khẩu hoặc Google |
 | **Admin** | `2` | Toàn quyền — bao gồm xoá sản phẩm/tài khoản, quản lý nhân sự (`/admin/staff`), xem audit logs |
-| **Manager** | `3` | Tạo + sửa hầu hết mọi thứ (sản phẩm, đơn hàng, danh mục, tồn kho, khách hàng, banner, Telegram); **không xoá được sản phẩm/tài khoản**, không vào được `/admin/staff` và `/admin/logs` |
+| **Manager** | `3` | Tạo + sửa hầu hết mọi thứ (sản phẩm, đơn hàng, danh mục, tồn kho, khách hàng, banner); **không xoá được sản phẩm/tài khoản**, không vào được `/admin/staff` và `/admin/logs` |
 | **Staff** | `4` | Chỉ tạo sản phẩm và AI Generator/Assistant; **chỉ sửa được sản phẩm do chính mình tạo, trong 15 phút** kể từ lúc tạo; không truy cập đơn hàng/khách hàng/danh mục/tồn kho/thống kê |
 
 Bảng so sánh chi tiết (dựa theo các route/API thực tế):
@@ -355,7 +349,7 @@ Bảng so sánh chi tiết (dựa theo các route/API thực tế):
 | Xoá tài khoản khách hàng | ✓ | — | — |
 | Quản lý danh mục | ✓ | ✓ | — |
 | Quản lý tồn kho | ✓ | ✓ | — |
-| Quản lý banner / Telegram | ✓ | ✓ | — |
+| Quản lý banner | ✓ | ✓ | — |
 | Xem thống kê (`/admin/stats`) | ✓ | ✓ | — |
 | Xem audit logs | ✓ | — | — |
 | Quản lý nhân sự (Manager/Staff) | ✓ | — | — |
@@ -400,7 +394,7 @@ Các biện pháp đang thực sự áp dụng trong code:
 - **Validate input phía server** cho mọi form (email, số điện thoại theo định dạng VN, độ dài tối đa từng trường) — không chỉ validate ở client.
 - **Đổi mật khẩu yêu cầu xác thực lại** mật khẩu hiện tại (tự đổi); Admin reset mật khẩu người khác thì không cần, nhưng chỉ áp dụng được cho Manager/Staff, không áp dụng được cho chính mình hay cho Customer qua endpoint này.
 - **Giới hạn upload ảnh**: chỉ nhận JPEG/PNG/WEBP(/GIF với upload thường), tối đa 5MB mỗi ảnh.
-- **Secret Telegram/AI ảnh không lưu qua DB**: khai báo tay trong `.env.local`/biến môi trường deploy, tránh lộ khi truy vấn DB.
+- **Secret AI ảnh không lưu qua DB**: khai báo tay trong `.env.local`/biến môi trường deploy, tránh lộ khi truy vấn DB.
 - **`.gitignore`** chặn toàn bộ file `.env*`, không để lọt secret vào Git.
 
 ---

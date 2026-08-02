@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireRole } from '@/lib/auth';
 import { ROLES } from '@/lib/roles';
@@ -49,6 +50,7 @@ export async function POST(request) {
     if (error) throw error;
 
     await logAction({ actor: user, action: 'banner.create', entityType: 'banner', entityId: data.id });
+    revalidatePath('/');
 
     return NextResponse.json(data, { status: 201 });
   } catch (error) {

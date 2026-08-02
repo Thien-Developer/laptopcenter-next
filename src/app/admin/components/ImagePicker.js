@@ -1,6 +1,6 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
-import { Image as ImageIcon, Loader2, Globe, Eraser, Check } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Image as ImageIcon, Loader2, Globe, Eraser, Check, X } from 'lucide-react';
 
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB — đồng bộ giới hạn với /api/admin/upload
@@ -47,22 +47,23 @@ export default function ImagePicker({
     finally { setIsUploading(false); }
   };
 
-  // Ctrl+V dán ảnh trực tiếp. Chỉ preventDefault khi clipboard thực sự có
-  // ảnh — dán text bình thường ở các ô nhập khác không bị ảnh hưởng.
-  useEffect(() => {
-    const handlePaste = (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      const imageItem = Array.from(items).find((item) => item.type?.startsWith('image/'));
-      if (!imageItem) return;
-      e.preventDefault();
-      const file = imageItem.getAsFile();
-      if (file) uploadImageFile(file);
-    };
-    window.addEventListener('paste', handlePaste);
-    return () => window.removeEventListener('paste', handlePaste);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Ctrl+V dán ảnh trực tiếp — gắn onPaste trực tiếp vào ô (thay vì
+  // window) nên chỉ ô đang được click/focus mới nhận, không dán tràn
+  // sang các ô ImagePicker khác đang hiển thị cùng lúc trên trang.
+  const handlePaste = (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const imageItem = Array.from(items).find((item) => item.type?.startsWith('image/'));
+    if (!imageItem) return;
+    e.preventDefault();
+    const file = imageItem.getAsFile();
+    if (file) uploadImageFile(file);
+  };
+
+  const handleClear = (e) => {
+    e.stopPropagation();
+    onChange('');
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -115,12 +116,13 @@ export default function ImagePicker({
     }
     setIsRemovingBg(true);
     try {
-      const imgRes = await fetch(value);
-      const imgBlob = await imgRes.blob();
-
-      const fd = new FormData();
-      fd.append('file', imgBlob, 'image.png');
-      const res = await fetch('/api/admin/ai/remove-bg', { method: 'POST', body: fd });
+      // Gửi thẳng URL để server (remove.bg) tự tải ảnh — tránh browser tự
+      // fetch ảnh ngoài domain khác dễ bị lỗi CORS/hotlink-block.
+      const res = await fetch('/api/admin/ai/remove-bg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: value }),
+      });
       const result = await res.json();
       if (!res.ok) throw new Error(result.message || 'Lỗi tách nền');
 
@@ -156,11 +158,13 @@ export default function ImagePicker({
       </div>
 
       <div
+        tabIndex={0}
         onClick={() => !isUploading && fileInputRef.current.click()}
+        onPaste={handlePaste}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`${aspectClass} bg-slate-50 ${roundedClass} border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group ${isDragging ? 'border-brand-500 bg-brand-50/40' : 'border-slate-200 hover:border-brand-500'}`}
+        className={`${aspectClass} bg-slate-50 ${roundedClass} border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden relative transition-all group outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${isDragging ? 'border-brand-500 bg-brand-50/40' : 'border-slate-200 hover:border-brand-500'}`}
       >
         {value ? (
           <img src={value} className={`w-full h-full object-contain ${imgPadding} group-hover:scale-105 transition-transform`} alt="" />
@@ -169,6 +173,16 @@ export default function ImagePicker({
             <ImageIcon className="text-slate-200 mx-auto" size={40} />
             <p className="text-[10px] font-black text-slate-300 uppercase mt-3">Tải ảnh lên</p>
           </div>
+        )}
+        {value && !isUploading && (
+          <button
+            type="button"
+            onClick={handleClear}
+            title="Xoá ảnh"
+            className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center bg-slate-900/70 text-white rounded-full hover:bg-red-600 transition-all z-10"
+          >
+            <X size={14} />
+          </button>
         )}
         {isUploading && <div className="absolute inset-0 bg-white/90 flex items-center justify-center"><Loader2 className="animate-spin text-brand-600" size={28} /></div>}
         <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/jpeg,image/png,image/webp" />

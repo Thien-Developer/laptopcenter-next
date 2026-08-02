@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireAdmin } from '@/lib/auth';
 import { logAction } from '@/lib/auditLog';
@@ -22,6 +23,10 @@ export async function POST(request, { params }) {
     if (error) throw error;
 
     await logAction({ actor: admin, action: 'product.restore', entityType: 'product', entityId: id, detail: { name: data.name } });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath(`/products/${id}`);
 
     return NextResponse.json(data);
   } catch (error) {

@@ -4,6 +4,7 @@ import { requireAdmin, requireRole } from '@/lib/auth';
 import { ROLES } from '@/lib/roles';
 import { logAction } from '@/lib/auditLog';
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -87,6 +88,10 @@ export async function PUT(request, { params }) {
 
     await logAction({ actor: user, action: 'product.update', entityType: 'product', entityId: id, detail: { name: data.name } });
 
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath(`/products/${id}`);
+
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json({ message: "Lỗi cập nhật sản phẩm: " + error.message }, { status: 400 });
@@ -111,6 +116,10 @@ export async function DELETE(request, { params }) {
     if (error) throw error;
 
     await logAction({ actor: admin, action: 'product.trash', entityType: 'product', entityId: id });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath(`/products/${id}`);
 
     return NextResponse.json({ status: "Success" });
   } catch (error) {

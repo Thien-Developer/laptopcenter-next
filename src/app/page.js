@@ -88,10 +88,12 @@ export default async function Home() {
   // 6. Ảnh đại diện cho từng danh mục (lấy sản phẩm đầu tiên khớp category)
   // để ô danh mục ở trang chủ có ảnh thật thay vì chỉ icon trơn.
   const CATEGORY_NAMES = ['Laptop Văn Phòng', 'Laptop Gaming', 'MacBook', 'Ultrabook', 'Workstation'];
+  const categoryImageOverrides = settings?.category_images || {};
   const categoryPreview = {};
   for (const name of CATEGORY_NAMES) {
     const match = processedData.find(p => p.category_name === name);
     if (match) categoryPreview[name] = match.display_image;
+    if (categoryImageOverrides[name]) categoryPreview[name] = categoryImageOverrides[name];
   }
 
   // Truyền dữ liệu đã xử lý xuống Client Component

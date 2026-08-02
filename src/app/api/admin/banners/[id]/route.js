@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireRole } from '@/lib/auth';
 import { ROLES } from '@/lib/roles';
@@ -28,6 +29,7 @@ export async function PUT(request, { params }) {
     if (error) throw error;
 
     await logAction({ actor: user, action: 'banner.update', entityType: 'banner', entityId: id });
+    revalidatePath('/');
 
     return NextResponse.json(data);
   } catch (error) {
@@ -47,6 +49,7 @@ export async function DELETE(request, { params }) {
     if (error) throw error;
 
     await logAction({ actor: user, action: 'banner.delete', entityType: 'banner', entityId: id });
+    revalidatePath('/');
 
     return NextResponse.json({ status: "Success" });
   } catch (error) {

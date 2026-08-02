@@ -13,12 +13,22 @@ const DEFAULT_SETTINGS = {
   hero_title_highlight: '',
   hero_title_line2: '',
   hero_subtitle: '',
+  hero_image: '',
   cta_title: '',
   cta_subtitle: '',
   trust_items: [],
   featured_product_ids: [],
   theme: {},
+  category_images: {},
 };
+
+const CATEGORY_IMAGE_FIELDS = [
+  { key: 'Laptop Văn Phòng', label: 'Văn Phòng' },
+  { key: 'Laptop Gaming', label: 'Gaming' },
+  { key: 'MacBook', label: 'MacBook' },
+  { key: 'Ultrabook', label: 'Ultrabook' },
+  { key: 'Workstation', label: 'Workstation' },
+];
 
 const TRUST_ICON_OPTIONS = [
   { value: 'truck', label: 'Xe giao hàng' },
@@ -67,7 +77,7 @@ export default function AdminAssetsPage() {
     setSettingsLoading(true);
     fetch('/api/admin/home-settings')
       .then((r) => r.json())
-      .then((data) => setSettings({ ...DEFAULT_SETTINGS, ...data, trust_items: data.trust_items || [], featured_product_ids: data.featured_product_ids || [], theme: data.theme || {} }))
+      .then((data) => setSettings({ ...DEFAULT_SETTINGS, ...data, trust_items: data.trust_items || [], featured_product_ids: data.featured_product_ids || [], theme: data.theme || {}, category_images: data.category_images || {} }))
       .catch(() => setSettings(DEFAULT_SETTINGS))
       .finally(() => setSettingsLoading(false));
   };
@@ -91,7 +101,7 @@ export default function AdminAssetsPage() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.message || 'Lỗi lưu cấu hình');
-      alert('Đã lưu. Vào trang chủ (F5) để xem thay đổi.');
+      alert('Đã lưu. Trang chủ đã cập nhật ngay.');
     } catch (err) {
       alert('Lỗi: ' + err.message);
     } finally {
@@ -192,6 +202,9 @@ export default function AdminAssetsPage() {
   // --- Theme handlers ---
   const updateTheme = (field, value) => setSettings((prev) => ({ ...prev, theme: { ...(prev.theme || {}), [field]: value } }));
 
+  // --- Ảnh danh mục sản phẩm ---
+  const updateCategoryImage = (key, url) => setSettings((prev) => ({ ...prev, category_images: { ...(prev.category_images || {}), [key]: url } }));
+
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
       <header className="flex items-center justify-between gap-4 flex-wrap">
@@ -277,6 +290,34 @@ export default function AdminAssetsPage() {
               <input className="bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 font-bold text-sm" placeholder="Dòng 2 (vd: THỊ TRƯỜNG)" value={settings.hero_title_line2} onChange={(e) => setSettings({ ...settings, hero_title_line2: e.target.value })} />
             </div>
             <textarea className="w-full mt-4 bg-slate-50 border-none p-3.5 rounded-2xl outline-none ring-1 ring-slate-100 font-medium text-sm min-h-[80px]" placeholder="Mô tả dưới tiêu đề" value={settings.hero_subtitle} onChange={(e) => setSettings({ ...settings, hero_subtitle: e.target.value })} />
+
+            <div className="mt-6 max-w-sm">
+              <ImagePicker
+                value={settings.hero_image}
+                onChange={(url) => setSettings((prev) => ({ ...prev, hero_image: url }))}
+                searchQuery={settings.hero_title_line1}
+                label="Ảnh khu Hero (khung bên phải)"
+                aspectClass="aspect-[4/3]"
+              />
+              <p className="text-[11px] text-slate-400 font-bold italic mt-2">Để trống = tự lấy ảnh sản phẩm đầu tiên như hiện tại. Ảnh hiển thị trọn vẹn, không bị cắt/méo dù tỷ lệ khác 4:3.</p>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-slate-100">
+            <h4 className="text-sm font-black uppercase text-slate-700 mb-1">Ảnh khu &quot;Danh mục sản phẩm&quot;</h4>
+            <p className="text-[11px] text-slate-400 font-bold italic mb-4">Để trống = tự lấy ảnh sản phẩm đầu tiên thuộc danh mục đó như hiện tại.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              {CATEGORY_IMAGE_FIELDS.map((f) => (
+                <ImagePicker
+                  key={f.key}
+                  value={settings.category_images?.[f.key] || ''}
+                  onChange={(url) => updateCategoryImage(f.key, url)}
+                  searchQuery={f.label}
+                  label={f.label}
+                  aspectClass="aspect-square"
+                />
+              ))}
+            </div>
           </div>
 
           <div className="pt-6 border-t border-slate-100">

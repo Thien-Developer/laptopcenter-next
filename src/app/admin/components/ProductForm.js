@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   Plus, X, Image as ImageIcon, Loader2, ChevronLeft, ChevronRight,
   Cpu, HardDrive, Tag, Package, Shield, Zap, Sparkles, ScanEye, Images,
-  Search, Layers, Check,
+  Layers, Check, Globe,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import ImagePicker, { validateImageFile } from './ImagePicker';
@@ -12,12 +12,10 @@ import ImagePicker, { validateImageFile } from './ImagePicker';
 // TODO(Phase 2): category sẽ chuyển sang fetch từ GET /api/categories
 // (bảng categories quản lý qua /admin/categories) thay vì hard-code.
 export const OPTIONS = {
-  brands: ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Gigabyte', 'Surface', 'LG'],
+  brands: ['Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Acer', 'Gigabyte', 'Microsoft', 'LG', 'Huawei', 'Samsung', 'Fujitsu', 'Razer', 'Vaio'],
   os: ['Windows 10', 'Windows 11', 'macOS', 'Linux', 'ChromeOS', 'Không có OS'],
-  ram: ['8GB', '16GB', '32GB', '64GB', '128GB'],
-  storage: ['256GB SSD', '512GB SSD', '1TB SSD', '2TB SSD', '4TB SSD'],
   battery: ['45Wh', '50Wh', '56Wh', '60Wh', '70Wh', '75Wh', '80Wh', '90Wh', '99Wh'],
-  condition: ['Mới 100%', 'Like New 99%', '98%', '95%', 'Cũ (Second Hand)'],
+  condition: ['Mới 100%', 'Like New 99%', 'Like New 98%', 'Like New 95%', 'Cũ (Second Hand)'],
   category: ['Laptop Gaming', 'Laptop Văn Phòng', 'Laptop Đồ họa', 'Workstation', 'Ultrabook', 'MacBook'],
 };
 
@@ -67,7 +65,7 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
-  const [isReadingImage, setIsReadingImage] = useState(false);
+  const [isExtractingSpecs, setIsExtractingSpecs] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [categoryOptions, setCategoryOptions] = useState(OPTIONS.category);
@@ -76,7 +74,6 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
   const [isSearchingGallery, setIsSearchingGallery] = useState(false);
   const [galleryImageSearchResults, setGalleryImageSearchResults] = useState(null);
   const [galleryImageSearchError, setGalleryImageSearchError] = useState('');
-  const aiImageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
 
   // Danh mục lấy từ /admin/categories (bảng categories) — fallback về
@@ -217,33 +214,42 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
     finally { setIsGeneratingDesc(false); }
   };
 
-  const handleReadImageWithAI = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setIsReadingImage(true);
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch('/api/admin/ai/extract-from-image', { method: 'POST', body: fd });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Lỗi đọc ảnh bằng AI');
 
-      // Chỉ điền vào các trường đang trống, không ghi đè dữ liệu admin đã nhập
-      setFormData(prev => ({
-        ...prev,
-        name: prev.name || result.name || prev.name,
-        brand: result.brand && OPTIONS.brands.includes(result.brand) ? result.brand : prev.brand,
-        cpu: prev.cpu || result.cpu || prev.cpu,
-        ram: prev.ram, // giữ nguyên select RAM, không auto-đổi dropdown
-      }));
-      if (result.description) {
-        alert('AI mô tả ảnh: ' + result.description + (result.cpu || result.ram || result.name ? '\n\nĐã tự điền các trường nhận diện được (nếu đang trống). Vui lòng kiểm tra lại.' : '\n\n(Không đọc được thông số cụ thể từ ảnh, chỉ có mô tả chung.)'));
-      }
-    } catch (err) { alert('Lỗi AI: ' + err.message); }
-    finally {
-      setIsReadingImage(false);
-      if (aiImageInputRef.current) aiImageInputRef.current.value = '';
+  // Quét thông số (thương hiệu, dòng máy, RAM, ổ cứng, CPU, VGA, màn hình)
+  // từ Model máy đã nhập, dựa vào kiến thức AI có sẵn về model đó — chỉ
+  // điền vào các trường đang trống, không ghi đè dữ liệu admin đã nhập.
+  const handleExtractSpecs = async () => {
+    if (!formData.name?.trim()) {
+      alert('Vui lòng nhập Model máy trước khi quét thông số.');
+      return;
     }
+    setIsExtractingSpecs(true);
+    try {
+      const res = await fetch('/api/admin/ai/extract-specs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          brandOptions: OPTIONS.brands,
+          categoryOptions,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Lỗi quét thông số');
+
+      setFormData((prev) => ({
+        ...prev,
+        brand: prev.brand || result.brand || prev.brand,
+        category_name: prev.category_name || result.category_name || prev.category_name,
+        ram: prev.ram || result.ram || prev.ram,
+        storage: prev.storage || result.storage || prev.storage,
+        cpu: prev.cpu || result.cpu || prev.cpu,
+        vga: prev.vga || result.vga || prev.vga,
+        screen: prev.screen || result.screen || prev.screen,
+      }));
+      alert('AI đã điền các trường thông số đang trống (nếu nhận diện được). Vui lòng kiểm tra lại trước khi lưu.');
+    } catch (err) { alert('Lỗi AI: ' + err.message); }
+    finally { setIsExtractingSpecs(false); }
   };
 
   // Gắn logo watermark (vẽ chữ "LAPTOPCENTER" góc dưới phải) lên ảnh chính
@@ -277,8 +283,8 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
       const textWidth = ctx.measureText(text).width;
       const boxWidth = textWidth + paddingX * 2;
       const boxHeight = fontSize + paddingY * 2;
-      const x = canvas.width - boxWidth - fontSize * 0.6;
-      const y = canvas.height - boxHeight - fontSize * 0.6;
+      const x = fontSize * 0.6;
+      const y = fontSize * 0.6;
 
       ctx.fillStyle = 'rgba(161, 98, 7, 0.88)';
       if (ctx.roundRect) {
@@ -359,17 +365,6 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
 
           <button
             type="button"
-            onClick={() => !isReadingImage && aiImageInputRef.current.click()}
-            disabled={isReadingImage}
-            className="w-full flex items-center justify-center gap-2 py-3 bg-purple-50 text-purple-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-purple-100 transition-all disabled:opacity-50"
-          >
-            {isReadingImage ? <Loader2 size={16} className="animate-spin" /> : <ScanEye size={16} />}
-            {isReadingImage ? 'AI đang đọc ảnh...' : 'Đọc thông tin từ ảnh (AI)'}
-          </button>
-          <input type="file" ref={aiImageInputRef} onChange={handleReadImageWithAI} className="hidden" accept="image/jpeg,image/png,image/webp" />
-
-          <button
-            type="button"
             onClick={handleAttachLogo}
             disabled={isAttachingLogo || !formData.image_main}
             className="w-full flex items-center justify-center gap-2 py-3 bg-amber-50 text-amber-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-amber-100 transition-all disabled:opacity-50"
@@ -386,12 +381,21 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
         </div>
         <div className="space-y-6">
           <InputField label="Model máy" name="name" placeholder="ROG Strix G16" value={formData.name} onChange={handleUpdateField} required />
+          <button
+            type="button"
+            onClick={handleExtractSpecs}
+            disabled={isExtractingSpecs}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-purple-50 text-purple-700 rounded-2xl font-black text-[11px] uppercase tracking-wider hover:bg-purple-100 transition-all disabled:opacity-50"
+          >
+            {isExtractingSpecs ? <Loader2 size={16} className="animate-spin" /> : <ScanEye size={16} />}
+            {isExtractingSpecs ? 'AI đang quét...' : 'Quét thông số bằng AI'}
+          </button>
           <div className="grid grid-cols-2 gap-4">
             <InputField label="Thương hiệu" name="brand" isSelect selectOptions={OPTIONS.brands} value={formData.brand} onChange={handleUpdateField} required />
             <InputField label="Dòng máy" name="category_name" isSelect selectOptions={categoryOptions} value={formData.category_name} onChange={handleUpdateField} required />
           </div>
-          <InputField icon={Cpu} label="RAM" name="ram" isSelect selectOptions={OPTIONS.ram} value={formData.ram} onChange={handleUpdateField} />
-          <InputField icon={HardDrive} label="Ổ cứng" name="storage" isSelect selectOptions={OPTIONS.storage} value={formData.storage} onChange={handleUpdateField} />
+          <InputField icon={Cpu} label="RAM" name="ram" placeholder="16GB DDR5" value={formData.ram} onChange={handleUpdateField} />
+          <InputField icon={HardDrive} label="Ổ cứng" name="storage" placeholder="512GB SSD NVMe" value={formData.storage} onChange={handleUpdateField} />
         </div>
         <div className="space-y-6">
           <InputField label="CPU chi tiết" name="cpu" placeholder="i9-13980HX" value={formData.cpu} onChange={handleUpdateField} />
@@ -428,8 +432,8 @@ export default function ProductForm({ product, onSuccess, onCancel, submitLabel 
               disabled={isSearchingGallery || galleryImages.length >= 4}
               className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-blue-100 transition-all disabled:opacity-50"
             >
-              {isSearchingGallery ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
-              {isSearchingGallery ? 'Đang tìm...' : 'Tìm ảnh'}
+              {isSearchingGallery ? <Loader2 size={14} className="animate-spin" /> : <Globe size={14} />}
+              {isSearchingGallery ? 'Đang tìm...' : 'Tìm ảnh Google'}
             </button>
             <button
               type="button"

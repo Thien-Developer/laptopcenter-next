@@ -21,14 +21,26 @@ export async function POST(request) {
   }
 
   try {
-    const formData = await request.formData();
-    const file = formData.get('file');
-    if (!file || typeof file === 'string') {
-      return NextResponse.json({ message: "Thiếu file ảnh" }, { status: 400 });
-    }
-
+    const contentType = request.headers.get('content-type') || '';
     const upstreamForm = new FormData();
-    upstreamForm.append('image_file', file);
+
+    if (contentType.includes('application/json')) {
+      // Ảnh là 1 URL có sẵn (vd tìm từ Google, ảnh Hero/danh mục) — gửi
+      // thẳng image_url để SERVER của remove.bg tự tải ảnh, né hoàn toàn
+      // lỗi CORS/hotlink-block khi trình duyệt cố tự fetch ảnh ngoài.
+      const { image_url } = await request.json();
+      if (!image_url?.trim()) {
+        return NextResponse.json({ message: "Thiếu image_url" }, { status: 400 });
+      }
+      upstreamForm.append('image_url', image_url.trim());
+    } else {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!file || typeof file === 'string') {
+        return NextResponse.json({ message: "Thiếu file ảnh" }, { status: 400 });
+      }
+      upstreamForm.append('image_file', file);
+    }
     upstreamForm.append('size', 'auto');
 
     const res = await fetch(REMOVEBG_ENDPOINT, {

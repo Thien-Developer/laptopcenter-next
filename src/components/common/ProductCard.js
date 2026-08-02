@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useRef } from 'react';
+import useAutoTrimmedImage from '@/hooks/useAutoTrimmedImage';
 
 // Component DUY NHẤT render card sản phẩm cho toàn site — trang chủ
 // (Sản phẩm nổi bật, Flash Sale), /products, và "Sản phẩm tương tự" ở
@@ -12,19 +14,24 @@ export default function ProductCard({ product }) {
   const percentOff = hasDiscount ? Math.round((1 - price / oldPrice) * 100) : 0;
   const specLine = [product.cpu, product.ram, product.storage].filter(Boolean).join(' · ');
 
+  const imgBoxRef = useRef(null);
+  const imgSrc = useAutoTrimmedImage(product.display_image, imgBoxRef);
+
   return (
     <Link
       href={`/products/${product.id}`}
       prefetch={true}
       className="group flex flex-col h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
     >
-      {/* Ảnh: tỷ lệ 4:3 cố định, cover, không khoảng trống với phần info bên dưới */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
+      {/* Ảnh: tỷ lệ 4:3 cố định, contain để hiển thị trọn vẹn, không crop/méo.
+          useAutoTrimmedImage tự cắt viền trắng/nền thừa quanh sản phẩm để
+          các ảnh có tỷ lệ khung gốc khác nhau vẫn hiển thị đồng đều. */}
+      <div ref={imgBoxRef} className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
         <img
-          src={product.display_image}
+          src={imgSrc}
           alt={product.name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain p-2"
         />
         {hasDiscount && (
           <span className="absolute top-2 left-2 bg-brand-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">

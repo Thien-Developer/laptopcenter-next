@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireAdmin } from '@/lib/auth';
 
@@ -36,6 +37,8 @@ export async function POST(request, { params }) {
       const { error: insertError } = await supabaseAdmin.from('product_images').insert(rows);
       if (insertError) throw insertError;
     }
+
+    revalidatePath(`/products/${id}`);
 
     return NextResponse.json({ status: "Success", count: validImages.length });
   } catch (error) {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireRole } from '@/lib/auth';
 import { ROLES } from '@/lib/roles';
@@ -60,6 +61,7 @@ export async function PUT(request) {
     if (error) throw error;
 
     await logAction({ actor: user, action: 'home_settings.update', entityType: 'home_settings', entityId: 1 });
+    revalidatePath('/');
 
     return NextResponse.json(data);
   } catch (error) {

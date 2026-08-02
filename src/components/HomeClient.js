@@ -172,9 +172,11 @@ export default function HomeClient({
   };
 
   const heroProduct = initialProducts[0] || null;
+  const heroImage = settings?.hero_image || heroProduct?.display_image || null;
   const heroPrice = Number(heroProduct?.price) || 0;
   const heroOldPrice = Number(heroProduct?.old_price) || 0;
-  const heroHasDiscount = heroOldPrice > heroPrice;
+  // Badge giảm giá chỉ có ý nghĩa khi ảnh Hero là ảnh sản phẩm thật (không phải ảnh Hero tuỳ chỉnh)
+  const heroHasDiscount = !settings?.hero_image && heroOldPrice > heroPrice;
   const heroDiscountPercent = heroHasDiscount ? Math.round((1 - heroPrice / heroOldPrice) * 100) : 0;
 
   const minPrice = initialProducts.reduce((min, p) => {
@@ -196,7 +198,7 @@ export default function HomeClient({
           style={{ background: `radial-gradient(circle, ${BRAND}22 0%, transparent 70%)` }}
         />
         <div className="hc-wrap relative">
-          <div className={`grid grid-cols-1 ${heroLayout === 'centered' ? '' : 'lg:grid-cols-2'} gap-10 lg:gap-16 items-center`}>
+          <div className={`grid grid-cols-1 ${heroLayout === 'centered' ? '' : 'lg:grid-cols-2'} gap-10 lg:gap-16 items-center ${heroLayout === 'centered' ? '' : 'lg:items-stretch'}`}>
             <div className={`text-center ${heroLayout === 'centered' ? 'max-w-2xl mx-auto' : 'lg:text-left'} ${heroLayout === 'image-left' ? 'lg:order-2' : ''}`}>
               <h1
                 className="hc-h1 font-black leading-[1.1] tracking-tight"
@@ -258,13 +260,13 @@ export default function HomeClient({
             </div>
 
             {heroLayout !== 'centered' && (
-            <div className={heroLayout === 'image-left' ? 'lg:order-1' : ''}>
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-xl">
-                {heroProduct ? (
+            <div className={`h-full ${heroLayout === 'image-left' ? 'lg:order-1' : ''}`}>
+              <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full min-h-[280px]">
+                {heroImage ? (
                   <img
-                    src={heroProduct.display_image}
-                    alt={heroProduct.name}
-                    className="w-full h-full object-cover"
+                    src={heroImage}
+                    alt={heroProduct?.name || 'Banner'}
+                    className="w-full h-full object-contain"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-300">

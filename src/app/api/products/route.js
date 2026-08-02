@@ -4,6 +4,7 @@ import { requireRole, requireAdmin } from '@/lib/auth';
 import { ROLES } from '@/lib/roles';
 import { logAction } from '@/lib/auditLog';
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 
 // Mặc định chỉ trả sản phẩm chưa bị chuyển vào thùng rác (deleted_at is
 // null) — dùng cho cả cửa hàng công khai lẫn danh sách admin. Truyền
@@ -76,6 +77,9 @@ export async function POST(request) {
     if (error) throw error;
 
     await logAction({ actor: user, action: 'product.create', entityType: 'product', entityId: data.id, detail: { name: data.name } });
+
+    revalidatePath('/');
+    revalidatePath('/products');
 
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
