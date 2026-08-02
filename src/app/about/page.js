@@ -24,14 +24,6 @@ const STATS = [
 
 const HERO_BADGES = ["8 năm hoạt động", "12.000+ khách hàng", "100% hàng chính hãng", "Bảo hành toàn quốc"];
 
-const MILESTONES = [
-  { year: "2018", title: "Ngày đầu tiên", desc: "Mở cửa hàng đầu tiên tại Cần Thơ, khởi đầu với vài chục mẫu laptop văn phòng và gaming." },
-  { year: "2020", title: "Mở rộng đối tác", desc: "Trở thành đại lý phân phối trực tiếp của nhiều thương hiệu laptop lớn, đa dạng hoá danh mục sản phẩm." },
-  { year: "2022", title: "Chuyển đổi số", desc: "Ra mắt nền tảng mua hàng trực tuyến, hỗ trợ giao hàng toàn quốc và thanh toán không tiền mặt." },
-  { year: "2024", title: "Cột mốc 10.000 khách hàng", desc: "Vượt mốc 10.000 khách hàng tin dùng, mở rộng đội ngũ kỹ thuật hỗ trợ 24/7." },
-  { year: "2026", title: "Hiện tại", desc: "12.000+ khách hàng, 100+ mẫu máy đang phân phối, tiếp tục đầu tư vào trải nghiệm mua sắm và hậu mãi." },
-];
-
 const PROCESS_STEPS = [
   { icon: <Search />, title: "Tìm & so sánh", desc: "Lọc theo nhu cầu, thương hiệu, ngân sách — xem cấu hình chi tiết từng máy." },
   { icon: <CreditCard />, title: "Đặt hàng & thanh toán", desc: "Chọn COD hoặc chuyển khoản, áp mã giảm giá nếu có, xác nhận đơn trong vài phút." },
@@ -122,38 +114,6 @@ export default function AboutPage() {
                 <p className="text-xs text-slate-500 leading-relaxed">{v.desc}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* HÀNH TRÌNH PHÁT TRIỂN */}
-      <section className="py-24 bg-slate-50/60">
-        <div className="container mx-auto px-[5%] max-w-[1400px]">
-          <div className="text-center mb-16">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Award size={14} className="text-brand-500" />
-              <span className="text-brand-600 font-black tracking-widest text-[10px] uppercase">Hành trình phát triển</span>
-            </div>
-            <h2 className="text-[clamp(1.75rem,3.5vw,2.75rem)] font-black text-slate-900 tracking-tighter">
-              8 năm đồng hành cùng khách hàng
-            </h2>
-          </div>
-
-          <div className="relative max-w-3xl mx-auto">
-            <div className="absolute left-[27px] md:left-1/2 top-2 bottom-2 w-[2px] bg-slate-200 md:-translate-x-1/2"></div>
-            <div className="space-y-10">
-              {MILESTONES.map((m, i) => (
-                <div key={i} className={`relative flex items-start md:items-center gap-6 md:gap-0 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-                  <div className="shrink-0 w-14 h-14 rounded-2xl bg-slate-950 text-brand-500 flex items-center justify-center font-black text-xs relative z-10 shadow-lg">
-                    {m.year}
-                  </div>
-                  <div className={`flex-1 bg-white border border-slate-100 rounded-[1.75rem] p-6 shadow-sm ${i % 2 === 0 ? 'md:ml-8' : 'md:mr-8'}`}>
-                    <h3 className="font-black text-slate-900 text-sm uppercase tracking-tight mb-1">{m.title}</h3>
-                    <p className="text-sm text-slate-500 leading-relaxed">{m.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
