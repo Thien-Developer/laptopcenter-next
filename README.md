@@ -16,14 +16,15 @@
 
 | | Tính năng | Mô tả |
 |---|---|---|
-| 🏠 | Trang chủ động | Hero có ô tìm kiếm + bộ lọc nhanh theo thương hiệu/nhu cầu, danh mục sản phẩm, dải "Bán chạy nhất", **Flash Sale** đếm ngược thời gian thực, dải "Hàng mới về", thương hiệu phân phối, đánh giá khách hàng |
+| 🏠 | Trang chủ động | Hero có ô tìm kiếm + bộ lọc nhanh theo thương hiệu/nhu cầu, banner trượt, danh mục sản phẩm (ảnh riêng theo danh mục), dải "Bán chạy nhất", **Flash Sale** đếm ngược thời gian thực, dải "Hàng mới về", Giới thiệu/Dịch vụ/Liên hệ; toàn bộ nội dung (tiêu đề Hero, banner, sản phẩm nổi bật thủ công, ảnh Hero/danh mục) chỉnh được qua `/admin/assets`, không cần sửa code |
 | 🔍 | Tìm kiếm & lọc sản phẩm | Lọc theo từ khoá, thương hiệu, danh mục, khoảng giá ngay trên trang `/products`, đồng bộ qua query string (chia sẻ link lọc được) |
 | 🖼️ | Chi tiết sản phẩm | Gallery ảnh phụ (tối đa 4 ảnh), thông số nổi bật, sản phẩm liên quan cùng danh mục/thương hiệu, SEO metadata + OpenGraph tự động theo từng sản phẩm |
+| 🖼️ | Ảnh sản phẩm đồng đều tự động | Card sản phẩm (trang chủ/`/products`) tự động phát hiện và cắt bỏ viền trắng/nền thừa quanh từng ảnh (phân tích pixel qua canvas, proxy same-origin để không bị chặn CORS từ CDN ảnh ngoài) — ảnh hiển thị đầy đủ, đúng tỉ lệ, cỡ đồng đều dù ảnh gốc kích thước/tỉ lệ khác nhau |
 | 🛒 | Giỏ hàng & thanh toán | Giỏ hàng lưu `localStorage`, checkout hỗ trợ khách vãng lai lẫn thành viên, chọn COD hoặc chuyển khoản ngân hàng, áp mã giảm giá, kiểm tra tồn kho trước khi đặt |
 | 🎟️ | Mã giảm giá (voucher) | Xác thực và tính lại mức giảm **luôn ở phía server**, không tin số tiền client gửi lên |
 | 👤 | Tài khoản người dùng | Đăng ký/đăng nhập email+mật khẩu **hoặc Google**, xem hồ sơ, cập nhật thông tin, đổi mật khẩu, xem lịch sử đơn hàng của chính mình |
 | 📊 | Dashboard & Thống kê (admin) | Doanh thu theo ngày/tháng/năm (biểu đồ area chart), top sản phẩm bán chạy, tổng đơn/người dùng/sản phẩm |
-| 📦 | Quản lý sản phẩm (admin) | Thêm/sửa/xoá sản phẩm, upload ảnh lên Supabase Storage, gallery ảnh phụ, in danh sách; **Staff chỉ sửa được sản phẩm do chính mình tạo, trong 15 phút** |
+| 📦 | Quản lý sản phẩm (admin) | Thêm/sửa/xoá sản phẩm, upload ảnh lên Supabase Storage, gallery ảnh phụ, in danh sách, **Thùng rác** (xoá mềm + khôi phục, chỉ Admin); **Staff chỉ sửa được sản phẩm do chính mình tạo, trong 15 phút**. Mọi thay đổi tự đồng bộ ra trang khách hàng ngay (`revalidatePath`), không cần đợi cache hết hạn hay F5 cứng |
 | 🏷️ | Quản lý danh mục (admin) | CRUD danh mục sản phẩm, đồng bộ trực tiếp vào dropdown chọn danh mục ở form sản phẩm |
 | 📥 | Quản lý tồn kho (admin) | Nhập hàng / điều chỉnh số lượng có lý do, lưu lịch sử giao dịch riêng, tự cập nhật tồn kho sản phẩm |
 | 🧾 | Quản lý đơn hàng (admin) | Danh sách, chi tiết từng đơn (`/admin/orders/view/[id]`), sửa trạng thái, **in hoá đơn PDF**, tạo đơn thủ công, **tự động hoàn/trừ kho** khi huỷ hoặc mở lại đơn |
@@ -33,7 +34,7 @@
 | 🤖 | AI Generator (admin) | Groq gợi ý tên + viết mô tả sản phẩm từ thông số kỹ thuật, đọc tên/thương hiệu/CPU/RAM từ ảnh chụp máy; khung tìm ảnh web & xoá nền sẵn sàng dùng khi có API key |
 | 💬 | AI Assistant (admin) | Chatbot Groq trả lời câu hỏi nghiệp vụ, tự kèm ngữ cảnh số liệu thật (doanh thu 7 ngày, đơn chờ xử lý, sản phẩm sắp hết hàng) |
 | 📈 | AI Report (admin) | Phân tích sản phẩm bán chậm/tồn kho cao/bán chạy từ dữ liệu đơn hàng thật, Groq viết báo cáo + gợi ý điều chỉnh giá |
-| 🖼️ | Banner & Ảnh (admin) | CRUD banner (quản lý nội bộ, chưa gắn hiển thị lên trang chủ) |
+| 🖼️ | Banner & Ảnh (admin) | CRUD banner + tuỳ biến nội dung trang chủ (`home_settings`): tiêu đề Hero, ảnh Hero, ảnh từng danh mục, chọn sản phẩm nổi bật thủ công — hiển thị trực tiếp lên trang chủ ngay sau khi lưu |
 | 💬 | Chat hỗ trợ nổi | Nút liên hệ nổi góc màn hình (gọi hotline / Zalo) trên mọi trang khách hàng |
 | 🗺️ | SEO | `sitemap.xml` và `robots.txt` tự sinh, metadata động cho từng trang sản phẩm |
 
@@ -121,6 +122,10 @@ Trên **project Supabase mới, trống hoàn toàn**, vào **SQL Editor** và c
 3. `database-migration-003-product-images.sql` — tạo bảng `product_images` (gallery ảnh phụ)
 4. `database-migration-004-staff-and-banners.sql` — thêm cột `is_active` cho `users` + tạo bảng `banners`
 5. `database-migration-005-rbac-oauth-audit.sql` — thêm `users.google_id`, `products.created_by`, tạo bảng `audit_logs` + `inventory_transactions`
+6. `database-migration-006-products-trash.sql` — thêm `products.deleted_at` (xoá mềm/thùng rác)
+7. `database-migration-007-home-settings.sql` — tạo bảng `home_settings` (nội dung trang chủ tuỳ biến qua `/admin/assets`)
+8. `database-migration-008-hero-image.sql` — thêm `home_settings.hero_image`
+9. `database-migration-009-category-images.sql` — thêm `home_settings.category_images`
 
 Sau đó:
 - Tạo **Storage bucket** tên `products`, để chế độ **Public** (dùng để lưu ảnh upload từ trang sản phẩm/banner).
@@ -173,6 +178,10 @@ laptopcenter-next/
 ├── database-migration-003-...sql          # Bảng product_images (gallery)
 ├── database-migration-004-...sql          # Cột is_active + bảng banners
 ├── database-migration-005-...sql          # google_id, created_by, audit_logs, inventory_transactions
+├── database-migration-006-...sql          # products.deleted_at (thùng rác sản phẩm)
+├── database-migration-007-...sql          # Bảng home_settings (nội dung trang chủ tuỳ biến)
+├── database-migration-008-...sql          # home_settings.hero_image
+├── database-migration-009-...sql          # home_settings.category_images
 │
 └── src/
     ├── proxy.js                           # Middleware: chặn /admin/* nếu không phải role admin-tier (2/3/4)
@@ -189,6 +198,11 @@ laptopcenter-next/
     │   ├── vouchers.js                    # Danh sách mã giảm giá + logic tính discount (server-side)
     │   ├── groq.js                        # Khởi tạo Groq client cho các tính năng AI
     │   └── siteConfig.js                  # Hằng số cấu hình site (SITE_URL)
+    │
+    ├── hooks/
+    │   └── useAutoTrimmedImage.js         # Tự phát hiện + cắt viền trắng/nền thừa quanh ảnh sản phẩm (canvas,
+    │                                       # qua /api/img-proxy để tránh CORS), cache theo URL, fallback về ảnh
+    │                                       # gốc nếu phân tích thất bại — dùng trong common/ProductCard.js
     │
     ├── components/
     │   ├── Header.js / Footer.js          # Header/Footer dùng chung cho trang khách hàng
@@ -225,13 +239,14 @@ laptopcenter-next/
             ├── orders/                     # Đặt hàng, xem đơn, admin sửa/xoá đơn
             ├── vouchers/validate/          # Kiểm tra mã giảm giá
             ├── cron/keep-alive/            # Endpoint giữ Supabase free-tier hoạt động
+            ├── img-proxy/                  # Proxy ảnh same-origin cho useAutoTrimmedImage (né CORS của CDN ngoài)
             └── admin/
                 ├── users/, staff/          # Quản lý tài khoản khách hàng / Manager & Staff
-                ├── categories/, inventory/, banners/                    # CRUD từng module
-                ├── upload/, products/[id]/images/                       # Upload & gallery ảnh
+                ├── categories/, inventory/, banners/, home-settings/    # CRUD từng module + nội dung trang chủ
+                ├── upload/, products/[id]/images/, products/[id]/restore/  # Upload, gallery ảnh, khôi phục thùng rác
                 ├── analytics/, logs/                                    # Thống kê, audit log
-                └── ai/                     # generate-description, extract-from-image, search-image,
-                                             # remove-bg, assistant, report (Groq)
+                └── ai/                     # generate-description, extract-from-image, extract-specs,
+                                             # search-image, remove-bg, assistant, report (Groq)
 ```
 
 ---
@@ -290,11 +305,13 @@ Tất cả API nằm dưới `src/app/api/`, trả về JSON. Đa số theo dạ
 | Người dùng | `GET/PUT /api/users/[id]` | Xem/cập nhật hồ sơ (chính chủ hoặc admin) |
 | | `PUT /api/users/[id]/password` | Đổi mật khẩu (yêu cầu đúng mật khẩu hiện tại) |
 | | `GET /api/users/me` | Hồ sơ của phiên đang đăng nhập |
-| Sản phẩm | `GET /api/products` | Danh sách sản phẩm — công khai |
+| Sản phẩm | `GET /api/products` | Danh sách sản phẩm — công khai (`?trash=1` xem thùng rác, chỉ Admin) |
 | | `GET /api/products/[id]` | Chi tiết 1 sản phẩm — công khai |
 | | `POST /api/products` | Tạo sản phẩm — Admin/Manager/Staff |
 | | `PUT /api/products/[id]` | Sửa sản phẩm — Admin/Manager mọi lúc; Staff chỉ sản phẩm mình tạo trong 15 phút |
-| | `DELETE /api/products/[id]` | Xoá sản phẩm — chỉ Admin |
+| | `DELETE /api/products/[id]` | Xoá mềm sản phẩm (vào thùng rác) — chỉ Admin |
+| | `POST /api/admin/products/[id]/restore` | Khôi phục sản phẩm từ thùng rác — chỉ Admin |
+| | Tạo/sửa/xoá/khôi phục sản phẩm và ảnh phụ đều gọi `revalidatePath('/')`, `/products`, `/products/[id]` | Trang khách hàng thấy thay đổi ngay lần load kế tiếp, không phụ thuộc chu kỳ ISR 60s |
 | Danh mục | `GET /api/categories` | Danh sách danh mục — công khai |
 | | `GET/POST /api/admin/categories`, `PUT/DELETE /api/admin/categories/[id]` | CRUD danh mục — Admin/Manager |
 | Đơn hàng | `GET/POST /api/orders` | Xem đơn (của mình, hoặc tất cả nếu admin-tier) / đặt hàng mới |
@@ -312,15 +329,18 @@ Tất cả API nằm dưới `src/app/api/`, trả về JSON. Đa số theo dạ
 | Admin — Ảnh | `POST /api/admin/upload` | Upload ảnh lên Supabase Storage |
 | | `POST /api/admin/products/[id]/images` | Lưu danh sách ảnh phụ (gallery, tối đa 4 ảnh) |
 | | `GET/POST /api/admin/banners`, `PUT/DELETE /api/admin/banners/[id]` | CRUD banner — Admin/Manager |
+| | `GET/PUT /api/admin/home-settings` | Đọc/sửa nội dung trang chủ (Hero, ảnh danh mục, sản phẩm nổi bật...) — Admin/Manager |
 | Admin — Thống kê | `GET /api/admin/analytics` | Doanh thu theo `granularity=day\|month\|year` + top sản phẩm — Admin/Manager |
 | | `GET /api/admin/logs` | Audit log, phân trang — chỉ Admin |
 | Admin — AI | `POST /api/admin/ai/generate-description` | Sinh tên gợi ý (nếu thiếu) + mô tả sản phẩm bằng Groq |
 | | `POST /api/admin/ai/extract-from-image` | Đọc tên/thương hiệu/CPU/RAM từ ảnh bằng Groq Vision |
+| | `POST /api/admin/ai/extract-specs` | Quét thông số (thương hiệu, RAM, ổ cứng, CPU, VGA, màn hình) từ tên Model máy đã nhập, chỉ điền vào trường đang trống |
 | | `POST /api/admin/ai/search-image` | Tìm ảnh web — trả lỗi 501 nếu chưa cấu hình key |
 | | `POST /api/admin/ai/remove-bg` | Xoá nền ảnh qua remove.bg — trả lỗi 501 nếu chưa cấu hình key |
 | | `POST /api/admin/ai/assistant` | Chatbot Groq kèm ngữ cảnh số liệu thật |
 | | `POST /api/admin/ai/report` | Phân tích bán hàng thật + Groq viết báo cáo/đề xuất giá |
 | Hệ thống | `GET /api/cron/keep-alive` | Ping Supabase, chống ngủ ở gói free |
+| | `GET /api/img-proxy?url=` | Proxy ảnh same-origin (chỉ http/https, chặn host nội bộ, giới hạn 8MB/8s) — phục vụ `useAutoTrimmedImage` đọc pixel qua canvas không bị chặn CORS |
 
 ---
 
@@ -394,6 +414,7 @@ Các biện pháp đang thực sự áp dụng trong code:
 - **Validate input phía server** cho mọi form (email, số điện thoại theo định dạng VN, độ dài tối đa từng trường) — không chỉ validate ở client.
 - **Đổi mật khẩu yêu cầu xác thực lại** mật khẩu hiện tại (tự đổi); Admin reset mật khẩu người khác thì không cần, nhưng chỉ áp dụng được cho Manager/Staff, không áp dụng được cho chính mình hay cho Customer qua endpoint này.
 - **Giới hạn upload ảnh**: chỉ nhận JPEG/PNG/WEBP(/GIF với upload thường), tối đa 5MB mỗi ảnh.
+- **`/api/img-proxy` chống SSRF cơ bản**: chỉ cho `http`/`https`, chặn hostname nội bộ/private (`localhost`, `127.*`, `10.*`, `192.168.*`, `172.16-31.*`, `169.254.*`, IPv6 loopback/link-local), bắt buộc response phải là `Content-Type: image/*`, giới hạn 8MB và timeout 8s.
 - **Secret AI ảnh không lưu qua DB**: khai báo tay trong `.env.local`/biến môi trường deploy, tránh lộ khi truy vấn DB.
 - **`.gitignore`** chặn toàn bộ file `.env*`, không để lọt secret vào Git.
 
