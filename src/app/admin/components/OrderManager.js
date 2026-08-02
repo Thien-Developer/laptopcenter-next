@@ -319,7 +319,7 @@ const OrderAdmin = () => {
           <div className="bg-white w-full max-w-2xl rounded-[40px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
             <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-white sticky top-0">
               <h2 className="font-black text-xl uppercase tracking-tighter text-slate-800">
-                {isAddingNew ? 'Tạo đơn Cloud' : isEditMode ? 'Cập nhật Cloud' : 'Chi tiết đơn'}
+                {isAddingNew ? 'Tạo đơn Cloud' : isEditMode ? `Cập nhật đơn #${selectedOrder.id}` : `Chi tiết đơn #${selectedOrder.id}`}
               </h2>
               <button onClick={() => {setIsDetailModal(false); setIsAddingNew(false);}} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center hover:bg-brand-50 hover:text-brand-500 transition-colors"><X size={20}/></button>
             </div>
@@ -368,7 +368,7 @@ const OrderAdmin = () => {
                     <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/20 rounded-full -mr-16 -mt-16 blur-3xl"></div>
                     <div className="flex justify-between items-start relative z-10">
                       <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase mb-4 italic tracking-widest">Customer Profile</p>
+                        <p className="text-[10px] font-black text-slate-400 uppercase mb-2 italic tracking-widest">Mã đơn hàng #{selectedOrder.id}</p>
                         <h4 className="text-3xl font-black uppercase italic tracking-tighter">{selectedOrder.full_name}</h4>
                         <p className="text-blue-400 font-bold mt-1 text-lg">{selectedOrder.phone}</p>
                       </div>
