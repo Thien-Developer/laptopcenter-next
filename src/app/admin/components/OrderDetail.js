@@ -100,10 +100,15 @@ export default function OrderDetail({ order: initialOrder }) {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700 max-w-4xl">
-      <header className="flex items-center justify-between gap-4">
-        <button onClick={() => router.push('/admin/orders')} className="flex items-center gap-2 text-slate-400 hover:text-slate-900 font-black text-xs uppercase tracking-widest transition-colors">
-          <ArrowLeft size={18} /> Danh sách đơn hàng
-        </button>
+      <header className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-4">
+          <button onClick={() => router.push('/admin/orders')} className="flex items-center gap-2 text-slate-400 hover:text-slate-900 font-black text-xs uppercase tracking-widest transition-colors">
+            <ArrowLeft size={18} /> Danh sách đơn hàng
+          </button>
+          <span className="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-black text-sm tracking-wide">
+            Mã đơn: #{order.id}
+          </span>
+        </div>
         <div className="flex items-center gap-3">
           <button
             onClick={handlePrintPdf}
@@ -126,7 +131,7 @@ export default function OrderDetail({ order: initialOrder }) {
         <div className="absolute top-0 right-0 w-32 h-32 bg-brand-600/20 rounded-full -mr-16 -mt-16 blur-3xl"></div>
         <div className="flex justify-between items-start relative z-10 flex-wrap gap-6">
           <div>
-            <p className="text-[10px] font-black text-slate-400 uppercase mb-4 italic tracking-widest">Đơn hàng #{order.id}</p>
+            <p className="inline-block px-3 py-1 mb-4 rounded-lg bg-white/10 text-white font-black text-sm tracking-wide">Mã đơn hàng #{order.id}</p>
             <h4 className="text-3xl font-black uppercase italic tracking-tighter">{order.full_name}</h4>
             <p className="text-brand-400 font-bold mt-1 text-lg">{order.phone}</p>
           </div>
