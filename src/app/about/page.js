@@ -16,7 +16,6 @@ const VALUES = [
 ];
 
 const STATS = [
-  { value: "12K+", label: "Khách hàng tin dùng" },
   { value: "100+", label: "Mẫu laptop đang phân phối" },
   { value: "8", label: "Năm kinh nghiệm" },
   { value: "24/7", label: "Hỗ trợ kỹ thuật" },
@@ -67,9 +66,9 @@ export default function AboutPage() {
 
       {/* STATS */}
       <section className="container mx-auto px-[5%] max-w-[1400px] -mt-14 relative z-20">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
           {STATS.map((s, i) => (
-            <div key={i} className="p-8 text-center border-r border-b lg:border-b-0 border-slate-50">
+            <div key={i} className="p-8 text-center border-r border-b sm:border-b-0 last:border-r-0 border-slate-50">
               <p className="text-3xl md:text-4xl font-black text-brand-600 tracking-tighter mb-2">{s.value}</p>
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{s.label}</p>
             </div>
