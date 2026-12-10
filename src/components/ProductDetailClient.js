@@ -113,9 +113,17 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
   const highlightSpecs = Array.isArray(product.highlight_specs) ? product.highlight_specs : [];
 
   // Gallery: ảnh chính + tối đa 4 ảnh phụ (bảng product_images)
+  // Ảnh phụ tải lỗi (link ngoài chết/bị chặn) sẽ bị bỏ khỏi gallery thay vì hiện ô trống.
+  const [brokenImages, setBrokenImages] = useState([]);
   const allImages = [product.display_image, ...(Array.isArray(product.gallery) ? product.gallery : [])]
-    .filter((url, idx, arr) => url && arr.indexOf(url) === idx);
+    .filter((url, idx, arr) => url && arr.indexOf(url) === idx)
+    .filter((url, idx) => idx === 0 || !brokenImages.includes(url));
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const markBroken = (url) => {
+    if (url === product.display_image) return; // ảnh chính đã có ảnh dự phòng
+    setBrokenImages((prev) => (prev.includes(url) ? prev : [...prev, url]));
+    setActiveImageIndex(0);
+  };
   const activeImage = allImages[activeImageIndex] || product.display_image;
   const showGalleryNav = allImages.length > 1;
   const goToImage = (idx) => setActiveImageIndex(((idx % allImages.length) + allImages.length) % allImages.length);
@@ -207,7 +215,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   src={activeImage}
                   alt={product.name}
                   className="w-full h-full object-contain hover:scale-105 transition-transform duration-700 ease-out"
-                  onError={handleImageError}
+                  onError={(e) => { if (activeImage === product.display_image) handleImageError(e); else markBroken(activeImage); }}
                 />
                 {product.is_featured === 1 && (
                   <span className="absolute top-6 left-6 bg-brand-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-brand-200">
@@ -250,7 +258,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                         idx === activeImageIndex ? 'border-brand-600 shadow-md' : 'border-slate-100 hover:border-slate-300'
                       }`}
                     >
-                      <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" onError={handleImageError} />
+                      <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" onError={(e) => { if (img === product.display_image) handleImageError(e); else markBroken(img); }} />
                     </button>
                   ))}
                 </div>
