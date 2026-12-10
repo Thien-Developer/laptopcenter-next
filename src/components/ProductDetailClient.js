@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError } from '@/lib/imageFallback';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -206,7 +207,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                   src={activeImage}
                   alt={product.name}
                   className="w-full h-full object-contain hover:scale-105 transition-transform duration-700 ease-out"
-                  onError={(e) => { e.target.src = '/no-image.png'; }}
+                  onError={handleImageError}
                 />
                 {product.is_featured === 1 && (
                   <span className="absolute top-6 left-6 bg-brand-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-brand-200">
@@ -249,7 +250,7 @@ const ProductDetailClient = ({ product, relatedProducts = [] }) => {
                         idx === activeImageIndex ? 'border-brand-600 shadow-md' : 'border-slate-100 hover:border-slate-300'
                       }`}
                     >
-                      <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" />
+                      <img src={img} alt={`${product.name} - ảnh ${idx + 1}`} className="max-w-full max-h-full object-contain" onError={handleImageError} />
                     </button>
                   ))}
                 </div>

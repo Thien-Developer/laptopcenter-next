@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError, FALLBACK_IMAGE } from '@/lib/imageFallback';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 
 // URL gốc của Supabase Storage
-const STORAGE_URL = "https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/";
+const STORAGE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/products/`;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function CheckoutPage() {
   // Hàm bổ trợ hiển thị ảnh trên giao diện hiện tại
   const getDisplayImageUrl = (item) => {
     const path = item.display_image || item.image_main || item.image_url || item.image;
-    if (!path) return "/placeholder.png";
+    if (!path) return FALLBACK_IMAGE;
     if (path.startsWith('http')) return path;
     return `${STORAGE_URL}${path.replace(/^\/+/, '')}`;
   };
@@ -209,7 +210,7 @@ export default function CheckoutPage() {
                         src={getDisplayImageUrl(item)} 
                         alt={item.name} 
                         className="w-full h-full object-contain" 
-                        onError={(e) => { e.target.src = "/placeholder.png"; }}
+                        onError={handleImageError}
                       />
                     </div>
                     <div className="flex-1 min-w-0">

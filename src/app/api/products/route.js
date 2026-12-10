@@ -31,7 +31,7 @@ export async function GET(request) {
 
       return NextResponse.json(data.map(product => ({
         ...product,
-        image_main: product.image_main || '/no-image.png'
+        image_main: product.image_main || '/no-image.svg'
       })));
     }
 
@@ -45,7 +45,7 @@ export async function GET(request) {
 
     const updatedRows = data.map(product => ({
       ...product,
-      image_main: product.image_main || '/no-image.png'
+      image_main: product.image_main || '/no-image.svg'
     }));
 
     return NextResponse.json(updatedRows);

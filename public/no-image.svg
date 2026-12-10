@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f1f5f9"/>
+  <g fill="none" stroke="#94a3b8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="120" y="80" width="160" height="104" rx="8"/>
+    <path d="M100 204h200l-14 16H114z"/>
+  </g>
+  <text x="200" y="258" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#64748b">Chưa có hình ảnh</text>
+</svg>

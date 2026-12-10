@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError } from '@/lib/imageFallback';
 import Link from 'next/link';
 import { useRef } from 'react';
 import useAutoTrimmedImage from '@/hooks/useAutoTrimmedImage';
@@ -31,6 +32,7 @@ export default function ProductCard({ product }) {
           src={imgSrc}
           alt={product.name}
           loading="lazy"
+          onError={handleImageError}
           className="w-full h-full object-contain p-2"
         />
         {hasDiscount && (

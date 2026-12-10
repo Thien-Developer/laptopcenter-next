@@ -38,7 +38,7 @@ export default async function Home() {
         finalImageUrl = p.image_main;
       } else {
         // Đường dẫn storage chuẩn của Supabase
-        finalImageUrl = `https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/${p.image_main}`;
+        finalImageUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/products/${p.image_main}`;
       }
     }
 

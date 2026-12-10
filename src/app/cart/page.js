@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError, FALLBACK_IMAGE } from '@/lib/imageFallback';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
@@ -22,7 +23,7 @@ export default function CartPage() {
 
   const getImageUrl = (item) => {
     const rawImage = item.image_url || item.image_main || item.image;
-    if (!rawImage) return '/no-image.png';
+    if (!rawImage) return FALLBACK_IMAGE;
     if (rawImage.startsWith('http')) return rawImage;
     return `${LOCAL_IMAGE_BASE}${rawImage}`;
   };
@@ -94,6 +95,7 @@ export default function CartPage() {
                       src={getImageUrl(item)} 
                       alt={item.name} 
                       className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      onError={handleImageError}
                     />
                   </div>
                   

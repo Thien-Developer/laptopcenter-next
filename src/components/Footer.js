@@ -73,6 +73,7 @@ const Footer = () => {
             <img 
               src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Logo_da_dang_ky_bo_cong_thuong.png/1200px-Logo_da_dang_ky_bo_cong_thuong.png" 
               alt="BCT" 
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
               style={bctImageStyle}
             />
           </div>

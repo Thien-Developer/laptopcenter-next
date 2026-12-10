@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError, FALLBACK_IMAGE } from '@/lib/imageFallback';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,7 +9,7 @@ import {
   Laptop, Phone, Info, Menu, X, Search
 } from 'lucide-react';
 
-const STORAGE_BASE_URL = "https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/";
+const STORAGE_BASE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/products/`;
 
 const Header = () => {
   const pathname = usePathname();
@@ -124,7 +125,7 @@ const Header = () => {
   };
 
   const getResultImage = (p) => {
-    if (!p.image_main) return '/no-image.png';
+    if (!p.image_main) return FALLBACK_IMAGE;
     return p.image_main.startsWith('http') ? p.image_main : `${STORAGE_BASE_URL}${p.image_main}`;
   };
 
@@ -230,7 +231,7 @@ const Header = () => {
                           className="search-result-item"
                           onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
                         >
-                          <img src={getResultImage(p)} alt={p.name} className="search-result-img" />
+                          <img src={getResultImage(p)} alt={p.name} className="search-result-img" onError={handleImageError} />
                           <div className="search-result-info">
                             <p className="search-result-name">{p.name}</p>
                             <p className="search-result-meta">{p.brand} · {p.cpu || 'Đang cập nhật'}</p>

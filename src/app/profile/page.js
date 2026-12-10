@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError } from '@/lib/imageFallback';
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
@@ -358,7 +359,7 @@ const Profile = () => {
                 <div key={idx} style={modalItemRow}>
                   <div style={modalItemThumb}>
                     {item.image_main ? (
-                      <img src={item.image_main} alt={item.product_name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      <img src={item.image_main} alt={item.product_name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={handleImageError} />
                     ) : (
                       <ShoppingBag size={20} color="#cbd5e1" />
                     )}

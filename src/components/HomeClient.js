@@ -1,5 +1,6 @@
 'use client';
 
+import { handleImageError } from '@/lib/imageFallback';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -267,6 +268,7 @@ export default function HomeClient({
                     src={heroImage}
                     alt={heroProduct?.name || 'Banner'}
                     className="w-full h-full object-contain"
+                    onError={handleImageError}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-300">
@@ -373,6 +375,7 @@ export default function HomeClient({
                       src={img}
                       alt={cat.name}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      onError={handleImageError}
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-slate-300" style={{ backgroundColor: GRAY_BG }}>

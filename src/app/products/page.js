@@ -32,7 +32,7 @@ export default async function ProductsPage({ searchParams }) {
     if (p.image_main) {
       finalImageUrl = p.image_main.startsWith('http') 
         ? p.image_main 
-        : `https://atwhdsrkopcymxltyqjy.supabase.co/storage/v1/object/public/products/${p.image_main}`;
+        : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/products/${p.image_main}`;
     }
     return { ...p, display_image: finalImageUrl };
   });
